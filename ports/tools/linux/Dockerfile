@@ -3,7 +3,7 @@
 # own folder first (RUNPATH $ORIGIN: the AppImage carries libxkbcommon); ninja built with 64-bit file offsets, to
 # read a Docker Desktop folder from Windows (whose inode numbers pass 32 bits); the AppImage's i686 type-2 runtime
 # (static, FUSE 3) and squashfs-tools; fuse3 runs an AppImage in the container
-#   docker build --platform linux/386 -t cvs2-linux-i386 tools/linux
+#   docker build --platform linux/386 -t doa2-linux-i386 tools/linux
 FROM python:3.11-slim-bullseye@sha256:9e25f400253a5fa3191813d6a67eb801ca1e6f012b3bd2588fa6920b59e3eba6
 RUN printf 'deb http://archive.debian.org/debian bullseye main\ndeb http://archive.debian.org/debian-security bullseye-security main\ndeb http://archive.debian.org/debian bullseye-backports main\n' > /etc/apt/sources.list \
     && apt-get -o Acquire::Check-Valid-Until=false update \

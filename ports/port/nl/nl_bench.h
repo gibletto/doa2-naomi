@@ -1,6 +1,6 @@
 /*
  * nl_bench.h  A frame's groups as send_runs takes them, saved by a counting build (DOA2_TADUMP's frames, groups_N.bin)
- * for port/mister/vr2_bench.c. Such a file holds the game's models: it is never put in a package or the repository
+ * to be timed on their own. Such a file holds the game's models: it is never put in a package or the repository
  */
 
 #ifndef NL_BENCH_H

@@ -1,0 +1,3 @@
+Put your own copy of the arcade game here: MAME's set doa2m, as doa2m.7z, with its files at the top of the archive. A set that
+also holds the clones, in folders doa2 and doa2a, is fine: they aren't needed.
+tools/setup.sh reads it in place and unpacks nothing. The ports take the set from a roms folder of their own.

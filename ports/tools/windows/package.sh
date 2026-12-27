@@ -8,7 +8,7 @@ v=${1:?usage: package.sh VERSION BUILD OUTDIR} build=${2:?} out=${3:?}
 port=$(cd "$(dirname "$0")/../.." && pwd)
 grep -q "^DOA2_VERSION:[A-Z]*=$v\$" "$build/CMakeCache.txt" && grep -q "^DOA2_NETPLAY:[A-Z]*=ON" "$build/CMakeCache.txt" ||
     { echo "$build isn't a build of $v with netplay" >&2; exit 1; }
-t=${SOURCE_DATE_EPOCH:-$(git -C "$port" log -1 --format=%ct 2> /dev/null || echo 0)}
+t=$(sh "$port/tools/when.sh")
 export SOURCE_DATE_EPOCH="$t"      # strip writes it into doa2.exe, else the time of day
 name=doa2-windows-$v
 mkdir -p "$out"

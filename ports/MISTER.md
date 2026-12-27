@@ -192,3 +192,9 @@ written when the game ends. As it comes, nothing is measured.
 At 15 kHz, with the ARM at 1000 MHz (the game sets that itself), fights keep the arcade's rate but for single frames. A tag
 battle with everything on the screen is the heaviest: there about one frame in 18 comes late. While a stage loads, the
 picture can stand for up to a tenth of a second or so; the sound goes on.
+
+## Licences
+
+The game's port is under the licence in `licenses/LICENSE.txt`. MiSTer_DOA2 is built from Main_MiSTer and is under the GNU AGPL 3.0; its
+source is in `licenses/MiSTer_DOA2`. Pinedra GPU is its author's and is not included; the port kit that the game talks to it by is in the
+game, under the LGPL 3.0 (`licenses/pinedra-port-kit`). `licenses/NOTICE.md` lists the rest.

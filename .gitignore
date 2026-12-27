@@ -1,3 +1,4 @@
 /build/
-/roms/
+/roms/*
+!/roms/README
 __pycache__/

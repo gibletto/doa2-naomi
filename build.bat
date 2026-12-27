@@ -82,7 +82,7 @@ exit /b 1
 
 :tecmo
 rem compile %1, one of Tecmo's modules, with its own release (MODULE.shc) and options
-rem (MODULE.options, SHC's subcommand file) if it has them, as tools/shc.py does; one with inline
+rem (MODULE.options, SHC's subcommand file) if it has them; one with inline
 rem assembler (plsway.c) is compiled to assembler source and assembled, as Sega's are below
 set OPTS=%COPTS%
 set MOD=%1
@@ -127,8 +127,7 @@ exit /b 0
 
 :release
 rem the compiler for module %2 in folder %1 (a library's, or src): SHC unless its own file MODULE.shc or
-rem the folder's file shc names the release that built it (5.1r04: the one in SHC_5_1R04), as
-rem tools/shc.py does
+rem the folder's file shc names the release that built it (5.1r04: the one in SHC_5_1R04)
 set CC=%SHC%
 set RELFILE=%1\shc
 if exist %~dpn2.shc set RELFILE=%~dpn2.shc

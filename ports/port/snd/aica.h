@@ -99,7 +99,7 @@ void aica_set_half(int on);         /* the plain chunks mixed at half the rate *
 void aica_set_mix_fast(int on);     /* no mixing work the output doesn't use: the same result */
 void aica_set_mix_simd(int on);     /* the plain mix in 32x16 multiplies, its gains made one: close, not the same */
 void aica_set_timer_fast(int on);   /* the timers' steps counted at once: the same result */
-void aica_trace(const char* path);  /* the registers' writes to a file, for tools/sndtrace.py */
+void aica_trace(const char* path);  /* the registers' writes to a file */
 void aica_set_lazy(int on);         /* 1: each channel made over many chunks at once, as long as the sound CPU
                                        touches nothing of it; 2: its samples read ahead up to a loop's end and
                                        mixed four at a time, with those sent to the DSP; 4: a channel with the

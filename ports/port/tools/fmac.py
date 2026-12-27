@@ -1,26 +1,12 @@
 """SHC's FMACs in the game's C, for a host to round them once as the SH-4 does.
 
-SHC turns some float `c + a * b` into one FMAC (a single rounding). `find` takes each `+`, `+=` and `a * b - K` with a
-product on a side and asks SHC which it fused, by compiling the module again with that product hidden in an instruction:
-a fused site's module has fewer FMACs. (Hidden in a call, it would also stop SHC unrolling and inlining.) Where both
-sides are products it doesn't show which was fused; the last tree SHC's optimizer writes does, with the fused one on its
-left (the decompilation's tools/trees.py). HAND has what was read there and in the ROM.
-
-The list, port/data/fmac.tsv: module, routine, the sum's place among the routine's sums with a product (n/total), the
-product's side, and how it was told (both: a product on each side; merged: one FMAC for the same sum in two branches;
-hand). host_copy.py writes these sums as FMAC( a, b, c ) through fused(), and stops when a routine's sums have changed:
-run `find` again then. find leaves the FMACs of each routine in SITES.tsv.counts, to hold against the ROM's.
-
-The trial modules, a copy of the headers and SHC's files go in the folder WORK, never in the decompilation.
-
-usage: fmac.py find DECOMP SITES.tsv WORK [MODULE.c ...]     (SHC, and the other releases' folders, in the environment)
+SHC turns some float `c + a * b` into one FMAC (a single rounding). port/data/fmac.tsv lists which: module, routine, the
+sum's place among the routine's sums with a product (n/total), the product's side, and how it was told (both: a product
+on each side; merged: one FMAC for the same sum in two branches; hand). host_copy.py writes these sums as
+FMAC( a, b, c ) through fused(), which stops when a routine's sums have changed.
 """
-import os
 import re
-import shutil
-import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 C_TEXT = dict(encoding="utf-8", errors="surrogateescape")
@@ -526,14 +512,6 @@ def find(n, i):
     return None
 
 
-def pairs(cands):
-    """The sites with a product on each side: op token -> (left site, right site)."""
-    by = {}
-    for site in cands:
-        by.setdefault(site[0], {})[site[1]] = site
-    return {i: (d["l"], d["r"]) for i, d in by.items() if len(d) == 2}
-
-
 def fmac_edit(mod, site):
     """The edit that writes one site as FMAC( a, b, c )."""
     i, side, a, b, c, node = site
@@ -552,182 +530,6 @@ def fmac_edit(mod, site):
         return ("FMAC( %s, %s, -( %s ) )" if node.op == "-" else "FMAC( %s, %s, %s )") % (ta, tb, tc)
 
     return node, text
-
-
-def block_edit(mod, site):
-    """The edit that hides one site's product in an instruction, so SHC cannot fuse it. (A call would do so too,
-    but it stops SHC unrolling the loop and inlining the routine it is in.)"""
-    i, side, a, b, c, node = site
-    prod = node.kids[1] if side == "r" else node.kids[0]
-    return prod, lambda go: "_builtin_fabsf( %s )" % go(*mod.span(prod))
-
-
-# what hiding a product cannot show, read from the ROM and SHC's trees: (module, routine, nth/total): side
-HAND = {
-    ("plfly", "edge_fly_ck", "1/2"): "r",   # add * h * 2.0F is a level deeper, and goes to the left in SHC's tree
-    ("camera", "bezier", "2/6"): "r",       # with it hidden SHC fuses the product before, through x: the count stays
-}
-
-
-# --- finding the sites with SHC --------------------------------------------------------------
-
-def shc_tool(decomp):
-    """The decomp's shc.py, for its options of a module (it is only read: nothing is compiled by it)."""
-    sys.dont_write_bytecode = True
-    sys.path.insert(0, str(decomp / "tools"))
-    import shc
-    return shc
-
-
-def headers(decomp, work):
-    """The headers copied into WORK: SHC refuses a path with a '-' in it, so it gets relative ones from there."""
-    for d, to in ((decomp / "include", "include"), (decomp / "build/gen", "gen"),
-                  (decomp / "build/gen/part", "gen/part")):
-        (work / to).mkdir(parents=True, exist_ok=True)
-        for p in d.glob("*.h"):
-            (work / to / p.name).write_bytes(p.read_bytes())
-
-
-def shc_count(tool, text, name, path, work):
-    """FMACs in the module at path compiled from text, by its own options: {routine: count}, None if it fails."""
-    release = tool.release_file(path)
-    folder = os.environ["SHC_" + release.read_text().strip().upper().replace(".", "_") if release else "SHC"]
-    opts, _ = tool.options(path)
-    asm = "#pragma inline_asm" in text or "-code=asmcode" in opts
-    if asm and "-code=asmcode" not in opts:
-        opts = opts + ["-code=asmcode"]
-    here = work / name
-    here.mkdir(parents=True, exist_ok=True)
-    try:
-        (here / "m.c").write_text(text, **C_TEXT)
-        for p in path.parent.glob("*.h"):
-            (here / p.name).write_bytes(p.read_bytes())
-        (here / "m.sub").write_text("\n".join([*opts, "-include=.,../include,../gen",
-                                               "-object=m." + ("src" if asm else "obj"), "-listfile=m.lis",
-                                               "-show=object,nosource,nostatistics"]) + "\n")
-        subprocess.run([str(Path(folder) / "shc.exe"), "m.c", "-subcommand=m.sub"], cwd=here, capture_output=True,
-                       env=dict(os.environ, SHC_LIB=folder, SHC_TMP=str(here)))
-        lis = here / ("m.src" if asm else "m.lis")
-        if not lis.exists() or not (here / ("m.src" if asm else "m.obj")).exists():
-            return None
-        out, fn = {}, "-"
-        for l in lis.read_text(errors="replace").splitlines():
-            m = re.search(r"; (?:function|static): (\w+)", l)
-            if m:
-                fn = m.group(1)
-                out.setdefault(fn, 0)
-            elif re.search(r"\bFMAC\b", l):
-                out[fn] = out.get(fn, 0) + 1
-        return out
-    finally:
-        shutil.rmtree(here, ignore_errors=True)
-
-
-def find_sites(decomp, srcs, out, work):
-    decomp, work = Path(decomp), Path(work)
-    tool = shc_tool(decomp)
-    headers(decomp, work)
-    whole = {}
-    inc = [source(p) for p in (decomp / "include").glob("*.h")]
-    types, macs = typedefs(inc), macros(inc)
-    jobs, mods, unread = [], {}, []
-    decl = ""
-    for path in srcs:
-        own = source(path)
-        mod = Module(path, types | typedefs([own]), {**macs, **macros([own])})
-        allc = mod.candidates()
-        for c in allc:
-            if not c[1] and c[2] is None and c[5] is None and mod.toks[c[0]][1] != "-":
-                line, col = mod.line_col(c[0])
-                unread.append("%s:%d:%d" % (mod.path.stem, line, col))
-        cands = [c for c in allc if c[1]]
-        if not cands:
-            jobs.append((mod.path.stem, -1, mod.text))
-            mods[mod.path.stem] = (mod, [])
-            continue
-        mods[mod.path.stem] = (mod, cands)
-        jobs.append((mod.path.stem, -1, decl + mod.text))
-        for k, site in enumerate(cands):
-            jobs.append((mod.path.stem, k, decl + mod.render([block_edit(mod, site)])))
-        for i, two in pairs(cands).items():
-            jobs.append((mod.path.stem, ("b", i), decl + mod.render([block_edit(mod, s) for s in two])))
-
-    def run(job):
-        stem, k, text = job
-        tag = "%s%d" % (k[0], k[1]) if isinstance(k, tuple) else "%d" % (k + 1)
-        n = shc_count(tool, text, "%s_%s" % (stem, tag), mods[stem][0].path, work)
-        whole[stem, k] = n
-        return stem, k, None if n is None else sum(n.values())
-
-    counts = {}
-    with ThreadPoolExecutor(int(os.environ.get("JOBS", "6"))) as ex:
-        for stem, k, n in ex.map(run, jobs):
-            counts[stem, k] = n
-        # sites SHC merged (the same sum at the end of two arms): one still fuses while the other is
-        # hidden, so hide all such sites of the module, then all but one
-        jobs, still = [], {}
-        for stem, (mod, cands) in mods.items():
-            base, two = counts[stem, -1], pairs(cands)
-            if base is None:
-                continue
-            same = [k for k, s in enumerate(cands) if counts[stem, k] == base and s[0] not in two]
-            got = sum(1 for k in range(len(cands)) if counts[stem, k] is not None and counts[stem, k] < base)
-            if same and got < base:
-                still[stem] = same
-                jobs.append((stem, ("a", 0), decl + mod.render([block_edit(mod, cands[k]) for k in same])))
-                for k in same:
-                    jobs.append((stem, ("a", k + 1), decl + mod.render([block_edit(mod, cands[j])
-                                                                        for j in same if j != k])))
-        for stem, k, n in ex.map(run, jobs):
-            counts[stem, k] = n
-    rows, odd = [], []
-    for stem, (mod, cands) in sorted(mods.items()):
-        base = counts[stem, -1]
-        got, two = 0, pairs(cands)
-        keys = mod.keys(cands)
-        for k in still.get(stem, []):
-            n = counts[stem, ("a", k + 1)]
-            if n is not None and counts[stem, ("a", 0)] is not None and n == counts[stem, ("a", 0)] + 1:
-                rows.append("%s\t%s\tmerged" % (stem, key_text(keys[cands[k][0]], cands[k][1])))
-                got = base - counts[stem, ("a", 0)]
-        for k, site in enumerate(cands):
-            n = counts[stem, k]
-            line, col = mod.line_col(site[0])
-            if n is None or base is None:
-                odd.append("%s:%d:%d does not compile" % (stem, line, col))
-            elif n < base:     # by one for each copy SHC made of the line, unrolling a loop or inlining a routine
-                rows.append("%s\t%s" % (stem, key_text(keys[site[0]], site[1])))
-                got += base - n
-            elif n != base and site[0] not in two:
-                odd.append("%s:%d:%d changes the count %d -> %d" % (stem, line, col, base, n))
-        for i, (l, r) in two.items():
-            n = counts[stem, ("b", i)]
-            singles = [counts[stem, cands.index(s)] for s in (l, r)]
-            if None not in (base, n, *singles) and n < base and min(singles) == base:
-                # a product on each side: SHC fuses the one its last tree has on the left (the decomp's tools/trees.py),
-                # the source's left one but for those in HAND
-                side = "l"
-                rows.append("%s\t%s\tboth" % (stem, key_text(keys[i], side)))
-                got += base - n
-        if got != base:
-            fn = whole[stem, -1] or {}
-            hidden = {f: sum(n - (whole[stem, k] or fn).get(f, 0) for k in [
-                *range(len(cands)), *(("b", i) for i, (l, r) in two.items() if min(
-                    counts[stem, cands.index(x)] or 0 for x in (l, r)) == base)]) for f, n in fn.items()}
-            odd.append("%s: SHC makes %s FMACs, %d sites found: %s" % (stem, base, got, " ".join(
-                "%s %d/%d" % (f, hidden[f], n) for f, n in fn.items() if hidden[f] != n)))
-    for (stem, name, nth), side in HAND.items():
-        if stem in mods:
-            rows = [r for r in rows if r.split("\t")[:3] != [stem, name, nth]]
-            rows.append("%s\t%s\t%s\t%s\thand" % (stem, name, nth, side))
-    rows.sort(key=lambda r: (r.split("\t")[:2], int(r.split("\t")[2].split("/")[0])))
-    Path(out).write_text("".join(r + "\n" for r in rows), newline="\n")
-    Path(str(out) + ".counts").write_text("".join("%s\t%s\t%d\n" % (m, f, n) for (m, k), d in sorted(whole.items(), key=str) if k == -1
-                                                 for f, n in (d or {}).items()), newline="\n")
-    for o in odd:
-        print(o)
-    print("%d + or += the parser could not read: %s" % (len(unread), " ".join(unread[:20])))
-    print("%d sites fused in %d modules" % (len(rows), len({r.split()[0] for r in rows})))
 
 
 def read_sites(path):
@@ -753,17 +555,6 @@ def fused(path, text, mine, inc):
             found.append(fmac_edit(mod, site))
             seen.add(keys[site[0]] + (site[1],))
     if seen != mine:
-        sys.exit("fmac: %s: these sums are not where SHC fused them (a changed routine: run fmac.py find): %s"
+        sys.exit("fmac: %s: these sums are not where SHC fused them (a changed routine: its rows of port/data/fmac.tsv are to be found anew): %s"
                  % (path, sorted(mine - seen)))
     return mod.render(found)
-
-
-# the modules of Sega's that the port compiles and SHC made FMACs in
-LIBRARY = ("libnaomi/nlmath.c", "libnaomi/nllight.c", "libnaomi/nlproj.c", "libnaomi/nlxmtr.c", "libnlobj/nlobjput.c",
-           "libspr/nlsprite.c", "libline/nlline.c")
-
-if __name__ == "__main__":
-    if sys.argv[1] == "find":
-        decomp = Path(sys.argv[2])
-        srcs = sorted((decomp / "src").glob("*.c")) + [decomp / "src/lib" / m for m in LIBRARY]
-        find_sites(decomp, [decomp / a for a in sys.argv[5:]] or srcs, sys.argv[3], sys.argv[4])

@@ -73,7 +73,7 @@ def read_symbols(paths):
     {(module, name): address} of the statics)."""
     out, names, starts, statics = {}, {}, set(), {}
     lines = [line for path in paths for line in open(path)]
-    # data the C declares that no row names, by its place in the image (port/tools/image_places.py)
+    # data the C declares that no row names, by its place in the image
     for line in open(Path(__file__).resolve().parent.parent / "data" / "image_tables.tsv"):
         p = line.split()
         if p and p[0] == "-":
@@ -108,7 +108,7 @@ def read_routines(path):
 
 
 def read_renamed(path):
-    """{name: address} of the unk_, func_ and loc_ names tools/rename.py renamed (tools/renames.txt) that no
+    """{name: address} of the unk_, func_ and loc_ names that were renamed (tools/renames.txt, where the tree has it) and that no
     row of the symbols gives: their old names held the address"""
     out = {}
     if not path.is_file():

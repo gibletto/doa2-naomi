@@ -1,0 +1,334 @@
+name: Release
+
+# A version tag (plain, as 0.1.1; not a -nightly one) builds the Windows, Linux and MiSTer packages and the netplay relay's, makes the tag's release with
+# notes from .github/notes.sh (the tag's or its commit's message) when there isn't one, and attaches them. A release published by
+# hand does the same; by hand with a tag it attaches them again, with none it only builds; nightly.yml calls it with a version to
+# build only. The ROM-exact build can't run here: Hitachi's compiler and Sega's SDK libraries can't be redistributed. The
+# decompilation's own checks that need neither (.github/tree_check.py) must pass.
+# Every file in the packages has the commit's time (SOURCE_DATE_EPOCH). The Linux and MiSTer packages come out the same each time;
+# the Windows one only with the same versions of MSYS2's compiler.
+on:
+  push:
+    tags: ["[0-9]*.[0-9]*", "!*-*", "[0-9]*.[0-9]*-rc[0-9]*"]    # 0.2, 0.1.1, and 0.2-rc1 as a pre-release; no nightly
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach the packages to (empty to only build)
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      version:
+        description: The packages' version
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag || inputs.version || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  # the version and the files' time, once for all
+  what:
+    name: Version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.what.outputs.version }}
+      time: ${{ steps.what.outputs.time }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+
+      - id: what
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag || inputs.version || github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          version="${TAG#v}"
+          # 0.2, 0.1.1, either with -rc1 or -nightly: what the lobby and the update notice can read. With no tag, the commit
+          if [ -n "$version" ] && ! echo "$version" | grep -q -x -E '[0-9]{1,3}(\.[0-9]{1,3}){1,2}(-rc[0-9]{1,2}|-nightly)?'; then
+            echo "$version isn't a version"
+            exit 1
+          fi
+          version="${version:-$(git rev-parse --short=7 HEAD)}"
+          time=$(git log -1 --format=%ct)
+          echo "version $version, time $time"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "time=$time" >> "$GITHUB_OUTPUT"
+
+  # what can be checked of the decompilation without the game's files and Hitachi's compiler
+  decomp:
+    name: Decomp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+
+      - name: Check
+        run: python3 -I .github/tree_check.py
+
+  # 32-bit: the game keeps addresses in 32 bits
+  windows:
+    name: Windows
+    needs: what
+    runs-on: windows-2025
+    timeout-minutes: 30
+    outputs:
+      id: ${{ steps.id.outputs.id }}
+    env:
+      SDL3_VERSION: 3.4.22
+      SDL3_SHA256: ae41d22d9ce52214e9d691415caaa1205d9e3eedd0a903a87b0202dba73975c0
+    defaults:
+      run:
+        shell: msys2 {0}
+        working-directory: ports
+    steps:
+      - uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
+        with:
+          msystem: MINGW32
+          update: false
+          install: >-
+            mingw-w64-i686-gcc
+            mingw-w64-i686-cmake
+            mingw-w64-i686-ninja
+            mingw-w64-i686-python
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+
+      - name: Get SDL3
+        working-directory: .
+        run: |
+          curl -fsSL -o sdl3.tar.gz "https://github.com/libsdl-org/SDL/releases/download/release-$SDL3_VERSION/SDL3-devel-$SDL3_VERSION-mingw.tar.gz"
+          echo "$SDL3_SHA256  sdl3.tar.gz" | sha256sum -c
+          dir="$(cygpath -u "$RUNNER_TEMP")/sdl3"
+          mkdir -p "$dir"
+          tar -xzf sdl3.tar.gz -C "$dir" --strip-components=1
+          rm sdl3.tar.gz
+
+      # MSYS2's packages aren't pinned: their versions, so that a doa2.exe unlike another build's can be explained
+      - name: The toolchain's versions
+        run: pacman -Q | grep -E '^mingw-w64-i686-(gcc|gcc-libs|binutils|crt|headers|winpthreads|libwinpthread|cmake|ninja)(-git)? ' || pacman -Q
+
+      - name: Build
+        env:
+          DOA2_VERSION: ${{ needs.what.outputs.version }}
+        run: |
+          cmake -G Ninja -B build/win -DCMAKE_C_COMPILER=gcc -DCMAKE_PREFIX_PATH="$(cygpath -m "$RUNNER_TEMP")/sdl3/i686-w64-mingw32" \
+            -DDOA2_NETPLAY=ON -DDOA2_VERSION="$DOA2_VERSION"
+          sh tools/ninja_check.sh build/win
+
+      # two sides play each other only when it is the same (port/tools/net_id.py)
+      - name: The game's id
+        id: id
+        working-directory: ports
+        run: |
+          id=$(sed -n 's/.*GAME_ID \(0x[0-9a-f]*\)ull.*/\1/p' build/win/gen/net/game_id.h)
+          echo "The game's id: ${id:?none}"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      # the time is written into the script itself: this shell has no git, and need not get the step's variables
+      - name: Package
+        env:
+          DOA2_VERSION: ${{ needs.what.outputs.version }}
+        run: |
+          export SOURCE_DATE_EPOCH=${{ needs.what.outputs.time }}
+          sh tools/windows/package.sh "$DOA2_VERSION" build/win ../dist
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: doa2-windows-${{ needs.what.outputs.version }}
+          path: |
+            dist/doa2-windows-*.zip
+            dist/doa2-windows-*.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  # 32-bit x86 as well, in Debian bullseye's i386 toolchain (glibc 2.31)
+  linux:
+    name: Linux
+    needs: what
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      id: ${{ steps.id.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+
+      - name: Build and package
+        env:
+          DOA2_VERSION: ${{ needs.what.outputs.version }}
+          SOURCE_DATE_EPOCH: ${{ needs.what.outputs.time }}
+          DOA2_CMAKE: -DDOA2_NETPLAY=ON
+        run: |
+          sh ports/tools/linux/build.sh
+          sh ports/tools/linux/package.sh "$DOA2_VERSION" dist
+
+      # two sides play each other only when it is the same (port/tools/net_id.py)
+      - name: The game's id
+        id: id
+        working-directory: ports
+        run: |
+          id=$(sed -n 's/.*GAME_ID \(0x[0-9a-f]*\)ull.*/\1/p' build/linux/gen/net/game_id.h)
+          echo "The game's id: ${id:?none}"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: doa2-linux-${{ needs.what.outputs.version }}
+          path: |
+            dist/doa2-linux-*.tar.gz
+            dist/doa2-linux-*.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  mister:
+    name: MiSTer
+    needs: what
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      id: ${{ steps.id.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+
+      - name: Build and package
+        env:
+          DOA2_VERSION: ${{ needs.what.outputs.version }}
+          SOURCE_DATE_EPOCH: ${{ needs.what.outputs.time }}
+        run: |
+          sh ports/tools/mister/build.sh
+          sh ports/tools/mister/build-hps.sh
+          sh ports/tools/mister/package.sh "$DOA2_VERSION" dist
+
+      # two sides play each other only when it is the same (port/tools/net_id.py)
+      - name: The game's id
+        id: id
+        working-directory: ports
+        run: |
+          id=$(sed -n 's/.*GAME_ID \(0x[0-9a-f]*\)ull.*/\1/p' build/mister/gen/net/game_id.h)
+          echo "The game's id: ${id:?none}"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: doa2-mister-${{ needs.what.outputs.version }}
+          path: |
+            dist/doa2-mister-*.tar.gz
+            dist/doa2-mister-*.sha256
+            dist/doa2_setup.sh
+          if-no-files-found: error
+          retention-days: 30
+
+  # the netplay relay for a 64-bit Linux server, one static file
+  relay:
+    name: Relay
+    needs: what
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+
+      - name: Build and package
+        env:
+          DOA2_VERSION: ${{ needs.what.outputs.version }}
+          SOURCE_DATE_EPOCH: ${{ needs.what.outputs.time }}
+        run: sh ports/tools/linux/relay.sh "$DOA2_VERSION" dist
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: doa2-relay-linux-x86_64-${{ needs.what.outputs.version }}
+          path: |
+            dist/doa2-relay-linux-x86_64-*.tar.gz
+            dist/doa2-relay-linux-x86_64-*.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  # a build that couldn't play the others isn't released
+  same:
+    name: One game's id
+    needs: [windows, linux, mister]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          IDS: ${{ needs.windows.outputs.id }} ${{ needs.linux.outputs.id }} ${{ needs.mister.outputs.id }}
+        run: |
+          echo "Windows, Linux, MiSTer: $IDS"
+          # shellcheck disable=SC2086
+          set -- $IDS
+          [ $# = 3 ] && [ "$1" = "$2" ] && [ "$1" = "$3" ]
+
+  publish:
+    name: Publish
+    needs: [what, decomp, windows, linux, mister, relay, same]
+    if: (github.event_name == 'release' || github.event_name == 'push' || inputs.tag != '') && !inputs.version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+          fetch-tags: true
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: doa2-*
+          merge-multiple: true
+          path: assets
+
+      - name: The packages are all there, and name no build machine's folder
+        env:
+          VERSION: ${{ needs.what.outputs.version }}
+        run: |
+          for f in "doa2-windows-$VERSION.zip" "doa2-windows-$VERSION.zip.sha256" "doa2-linux-$VERSION.tar.gz" \
+            "doa2-linux-$VERSION.tar.gz.sha256" "doa2-mister-$VERSION.tar.gz" "doa2-mister-$VERSION.sha256" doa2_setup.sh \
+            "doa2-relay-linux-x86_64-$VERSION.tar.gz" "doa2-relay-linux-x86_64-$VERSION.tar.gz.sha256"; do
+            [ -s "assets/$f" ] || { echo "no $f"; exit 1; }
+          done
+          (cd assets && sha256sum -c ./*.sha256)
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends squashfs-tools > /dev/null
+          # this repo's checkouts on the runners (Windows' has a drive before it), and the Linux and MiSTer builds' own
+          # (others' prebuilt libraries keep their own builders' folders)
+          r=${GITHUB_REPOSITORY#*/}
+          sh .github/pkg_check.sh assets "/home/runner/work/$r/" "\\a\\$r\\" "/a/$r/" /port/port/ /decomp/src/
+
+      - name: Make the release and attach the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            sh .github/notes.sh release "${TAG#v}" "$TAG" > notes.md
+            cat notes.md
+            # a release candidate is a pre-release, so it's never "the latest" that the games' update notice looks for
+            pre=()
+            case $TAG in *-rc*) pre=(--prerelease --latest=false) ;; esac
+            gh release create "$TAG" "${pre[@]}" --verify-tag --title "${TAG#v}" --notes-file notes.md
+          fi
+          gh release upload "$TAG" assets/* --clobber

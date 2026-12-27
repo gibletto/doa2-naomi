@@ -1,0 +1,97 @@
+name: Nightly
+
+# Every night, when main has changed: release.yml's packages of main, as the pre-release LATEST-nightly (0.1-nightly after 0.1;
+# 0.0.0-nightly before the first release), replacing the last nightly. A release made with the workflow's token starts no other
+# workflow. What the game makes of such a version: the lobby gets 0.1.0-nightly, another version than 0.1's, so the two don't
+# meet there; the update notice reads it as 0.1 and tells of 0.1.1, never of a nightly, which isn't GitHub's "latest".
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          latest=$(gh release view --json tagName -q .tagName 2> /dev/null || echo 0.0.0)
+          version="${latest#v}-nightly"
+          built=$(gh api "repos/$GH_REPO/git/ref/tags/$version" -q .object.sha 2> /dev/null || true)
+          if [ "$EVENT" = schedule ] && [ "$built" = "$GITHUB_SHA" ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    uses: ./.github/workflows/release.yml
+    # release.yml's own publish job asks for it, though it doesn't run here
+    permissions:
+      contents: write
+    with:
+      version: ${{ needs.check.outputs.version }}
+
+  publish:
+    needs: [check, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: doa2-*
+          merge-multiple: true
+          path: assets
+
+      - name: The packages are all there, and name no build machine's folder
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          for f in "doa2-windows-$VERSION.zip" "doa2-windows-$VERSION.zip.sha256" "doa2-linux-$VERSION.tar.gz" \
+            "doa2-linux-$VERSION.tar.gz.sha256" "doa2-mister-$VERSION.tar.gz" "doa2-mister-$VERSION.sha256" doa2_setup.sh \
+            "doa2-relay-linux-x86_64-$VERSION.tar.gz" "doa2-relay-linux-x86_64-$VERSION.tar.gz.sha256"; do
+            [ -s "assets/$f" ] || { echo "no $f"; exit 1; }
+          done
+          (cd assets && sha256sum -c ./*.sha256)
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends squashfs-tools > /dev/null
+          # this repo's checkouts on the runners (Windows' has a drive before it), and the Linux and MiSTer builds' own
+          # (others' prebuilt libraries keep their own builders' folders)
+          r=${GITHUB_REPOSITORY#*/}
+          sh .github/pkg_check.sh assets "/home/runner/work/$r/" "\\a\\$r\\" "/a/$r/" /port/port/ /decomp/src/
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          sh .github/notes.sh nightly "$VERSION" > notes.md
+          for tag in $(gh release list --limit 100 --json tagName -q '.[].tagName' | grep -- '-nightly$'); do
+            gh release delete "$tag" --yes --cleanup-tag
+          done
+          gh release create "$VERSION" assets/* --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "$VERSION ($(date -u +%F))" --notes-file notes.md

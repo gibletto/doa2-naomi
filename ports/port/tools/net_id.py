@@ -1,6 +1,6 @@
 """The game's id for netplay: a hash of every file that shapes how the fight plays, the same for each host built from one
 tree (line ends made the same), and of the options that change it: two sides play only when it is the same.
-A decompilation that still has the Dreamcast's lines is read as its own export (tools/export.py) writes it for the public, so
+A decompilation that still has the Dreamcast's lines is read as it goes out to the public, so
 that a build from either has the same id.
 
   python -I net_id.py OUT.h LIST.txt [OPTION=VALUE ...]     LIST.txt: a line for each file, ROOT<TAB>FILE

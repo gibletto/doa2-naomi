@@ -12,7 +12,7 @@ if [ "${1:-}" != --inside ]; then
     grep -q "^DOA2_VERSION:[A-Z]*=$v\$" "$build/CMakeCache.txt" && grep -q "^DOA2_NETPLAY:[A-Z]*=ON" "$build/CMakeCache.txt" ||
         { echo "$build isn't a build of $v with netplay" >&2; exit 1; }
     lic=$port/LICENSE; [ -f "$lic" ] || lic=$port/../LICENSE    # the public tree has it at its root
-    t=${SOURCE_DATE_EPOCH:-$(git -C "$port" log -1 --format=%ct 2> /dev/null || echo 0)}
+    t=$(sh "$port/tools/when.sh")
     mkdir -p "$out"
     host() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }
     MSYS_NO_PATHCONV=1 docker run --rm --platform linux/386 --network none -v "$(host "$port"):/port:ro" -v "$(host "$build"):/out" \

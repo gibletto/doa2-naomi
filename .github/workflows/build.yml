@@ -1,0 +1,202 @@
+name: Build
+
+# Builds and packages the ports for Windows, Linux and the MiSTer, and checks what of the decompilation can be checked without
+# the game's files: the ROM-exact build can't run here, as Hitachi's compiler and Sega's SDK libraries can't be redistributed.
+on:
+  push:
+    branches: ["**"]      # a tag is release.yml's
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # what can be checked of the decompilation without the game's files and Hitachi's compiler
+  decomp:
+    name: Decomp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check
+        run: python3 -I .github/tree_check.py
+
+  # 32-bit: the game keeps addresses in 32 bits
+  windows:
+    name: Windows
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      SDL3_VERSION: 3.4.22
+      SDL3_SHA256: ae41d22d9ce52214e9d691415caaa1205d9e3eedd0a903a87b0202dba73975c0
+    defaults:
+      run:
+        shell: msys2 {0}
+        working-directory: ports
+    steps:
+      - uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
+        with:
+          msystem: MINGW32
+          update: false
+          install: >-
+            mingw-w64-i686-gcc
+            mingw-w64-i686-cmake
+            mingw-w64-i686-ninja
+            mingw-w64-i686-python
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The commit's name and time
+        id: what
+        shell: bash
+        working-directory: .
+        run: |
+          echo "version=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "time=$(git log -1 --format=%ct)" >> "$GITHUB_OUTPUT"
+
+      - name: Get SDL3
+        working-directory: .
+        run: |
+          curl -fsSL -o sdl3.tar.gz "https://github.com/libsdl-org/SDL/releases/download/release-$SDL3_VERSION/SDL3-devel-$SDL3_VERSION-mingw.tar.gz"
+          echo "$SDL3_SHA256  sdl3.tar.gz" | sha256sum -c
+          dir="$(cygpath -u "$RUNNER_TEMP")/sdl3"
+          mkdir -p "$dir"
+          tar -xzf sdl3.tar.gz -C "$dir" --strip-components=1
+          rm sdl3.tar.gz
+
+      # MSYS2's packages aren't pinned: their versions, so that a doa2.exe unlike another build's can be explained
+      - name: The toolchain's versions
+        run: pacman -Q | grep -E '^mingw-w64-i686-(gcc|gcc-libs|binutils|crt|headers|winpthreads|libwinpthread|cmake|ninja)(-git)? ' || pacman -Q
+
+      - name: Build
+        env:
+          DOA2_VERSION: ${{ steps.what.outputs.version }}
+        run: |
+          cmake -G Ninja -B build/win -DCMAKE_C_COMPILER=gcc -DCMAKE_PREFIX_PATH="$(cygpath -m "$RUNNER_TEMP")/sdl3/i686-w64-mingw32" \
+            -DDOA2_NETPLAY=ON -DDOA2_VERSION="$DOA2_VERSION"
+          sh tools/ninja_check.sh build/win
+
+      # two sides play each other only when it is the same (port/tools/net_id.py)
+      - name: The game's id
+        id: id
+        working-directory: ports
+        run: |
+          id=$(sed -n 's/.*GAME_ID \(0x[0-9a-f]*\)ull.*/\1/p' build/win/gen/net/game_id.h)
+          echo "The game's id: ${id:?none}"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      # the time is written into the script itself: this shell has no git, and need not get the step's variables
+      - name: Package
+        env:
+          DOA2_VERSION: ${{ steps.what.outputs.version }}
+        run: |
+          export SOURCE_DATE_EPOCH=${{ steps.what.outputs.time }}
+          sh tools/windows/package.sh "$DOA2_VERSION" build/win ../dist
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: doa2-windows-${{ steps.what.outputs.version }}
+          path: |
+            dist/doa2-windows-*.zip
+            dist/doa2-windows-*.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  # 32-bit x86 as well, in Debian bullseye's i386 toolchain (glibc 2.31)
+  linux:
+    name: Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The commit's name and time
+        id: what
+        shell: bash
+        working-directory: .
+        run: |
+          echo "version=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "time=$(git log -1 --format=%ct)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and package
+        env:
+          DOA2_VERSION: ${{ steps.what.outputs.version }}
+          SOURCE_DATE_EPOCH: ${{ steps.what.outputs.time }}
+          DOA2_CMAKE: -DDOA2_NETPLAY=ON
+        run: |
+          sh ports/tools/linux/build.sh
+          sh ports/tools/linux/package.sh "$DOA2_VERSION" dist
+
+      # two sides play each other only when it is the same (port/tools/net_id.py)
+      - name: The game's id
+        id: id
+        working-directory: ports
+        run: |
+          id=$(sed -n 's/.*GAME_ID \(0x[0-9a-f]*\)ull.*/\1/p' build/linux/gen/net/game_id.h)
+          echo "The game's id: ${id:?none}"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: doa2-linux-${{ steps.what.outputs.version }}
+          path: |
+            dist/doa2-linux-*.tar.gz
+            dist/doa2-linux-*.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  mister:
+    name: MiSTer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The commit's name and time
+        id: what
+        shell: bash
+        working-directory: .
+        run: |
+          echo "version=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "time=$(git log -1 --format=%ct)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and package
+        env:
+          DOA2_VERSION: ${{ steps.what.outputs.version }}
+          SOURCE_DATE_EPOCH: ${{ steps.what.outputs.time }}
+        run: |
+          sh ports/tools/mister/build.sh
+          sh ports/tools/mister/build-hps.sh
+          sh ports/tools/mister/package.sh "$DOA2_VERSION" dist
+
+      # two sides play each other only when it is the same (port/tools/net_id.py)
+      - name: The game's id
+        id: id
+        working-directory: ports
+        run: |
+          id=$(sed -n 's/.*GAME_ID \(0x[0-9a-f]*\)ull.*/\1/p' build/mister/gen/net/game_id.h)
+          echo "The game's id: ${id:?none}"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: doa2-mister-${{ steps.what.outputs.version }}
+          path: |
+            dist/doa2-mister-*.tar.gz
+            dist/doa2-mister-*.sha256
+            dist/doa2_setup.sh
+          if-no-files-found: error
+          retention-days: 7

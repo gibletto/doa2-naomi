@@ -8,7 +8,7 @@ v=${1:?usage: package.sh VERSION OUTDIR} out=${2:?usage: package.sh VERSION OUTD
 port=$(cd "$(dirname "$0")/../.." && pwd)
 exe=${PND_EXE:-$port/build/mister/doa2-pinedra} wrapper=${WRAPPER:-$port/build/mister/MiSTer_DOA2}
 name=doa2-mister-$v
-t=${SOURCE_DATE_EPOCH:-$(git -C "$port" log -1 --format=%ct 2> /dev/null || echo 0)}
+t=$(sh "$port/tools/when.sh")
 grep -q "netplay on" "$exe" || { echo "$exe is a build without netplay: not what a player gets" >&2; exit 1; }
 s=$out/$name
 [ ! -e "$s" ] || { echo "$s is there: another OUTDIR, please" >&2; exit 1; }       # nothing is removed here
@@ -34,7 +34,10 @@ printf '%s\n' '<mistergamedescription>' '  <rbf>pinedra/vr2core/Pinedra SPEC VR2
 echo "$v" > "$s/games/doa2/VERSION"
 (cd "$s" && find . -type f ! -path ./games/doa2/MANIFEST | sed 's|^\./||' | LC_ALL=C sort |
     while IFS= read -r f; do sha256sum "$f"; done | sed 's/ \*/  /' > games/doa2/MANIFEST)
-# every file with the commit's time (or SOURCE_DATE_EPOCH), so one commit makes the same package
+# every file with the commit's time (or SOURCE_DATE_EPOCH), so one commit makes the same package; and the same modes from
+# Linux, whatever its checkout had (Git Bash's chmod does nothing: there a script shows as 755 and all else as 644, the same)
+find "$s" -type f -exec chmod 644 {} +
+chmod 755 "$s/Scripts/doa2_setup.sh" "$s/games/doa2/bin/clock.sh" "$s/games/doa2/doa2-pinedra" "$s/games/doa2/licenses/MiSTer_DOA2/source/build-hps.sh"
 tar --sort=name --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' --mtime="@$t" \
     -C "$s" -cf "$out/$name.tar" .
 gzip -9nf "$out/$name.tar"

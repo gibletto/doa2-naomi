@@ -33,7 +33,7 @@ all: check
 
 # each compile has its own folder for SHC's temporary files, so make -j works. A module built with
 # another release names it in src/MODULE.shc, and one built with other options has them in
-# src/MODULE.options (SHC's subcommand file), as tools/shc.py has them. One with inline assembler
+# src/MODULE.options (SHC's subcommand file). One with inline assembler
 # (plsway.c) is compiled to assembler source and assembled, as Sega's are below
 SRCASM := $(shell grep -l 'pragma inline_asm' src/*.c)
 .SECONDEXPANSION:
@@ -80,7 +80,7 @@ build/obj/%.obj: src/%.src | build/obj
 		grep '(E)\|(W)' $(@:.obj=.log); rm -f $(@:.obj=.log); [ $$r = 0 ]
 
 # the compiler for a library module $1: SHC, unless its own file MODULE.shc or its folder's file shc
-# names the release that built it (5.1r04: the one in SHC_5_1R04), as tools/shc.py does
+# names the release that built it (5.1r04: the one in SHC_5_1R04)
 shcfile = $(firstword $(wildcard $(basename $1).shc $(dir $1)shc))
 release = $(shell tr a-z. A-Z_ <$(call shcfile,$1))
 shcdir = $(if $(call shcfile,$1),$(or $(SHC_$(call release,$1)),$(error set SHC_$(call release,$1) to the folder of SHC $(shell cat $(call shcfile,$1)))),$(SHC))
