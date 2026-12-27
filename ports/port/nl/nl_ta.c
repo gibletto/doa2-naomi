@@ -6,7 +6,6 @@
 #include <string.h>
 
 #include "naomi_host.h"
-#include "nl_count.h"
 #include "nl_param.h"
 #include "nl_port.h"
 #include "state.h"
@@ -30,7 +29,6 @@ static uint8_t boxes[5][4];
 
 void nl_ta_state(RD_STATE* s, uint32_t pcw, uint32_t isp, uint32_t tsp, uint32_t tcw) {
     int list = pcw >> 24 & 7, tex = pcw >> 3 & 1;
-    NL_COUNT(nl_count_header(pcw, isp, tsp, tcw);)
     memset(s, 0, sizeof *s);
     s->list = list == 2 ? RD_TRANS : list == 4 ? RD_PUNCH : RD_OPAQUE;
     s->depth = (uint8_t)(isp >> 29);

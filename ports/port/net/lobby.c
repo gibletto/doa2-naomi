@@ -15,6 +15,7 @@
 #include "lobby_report.h"
 #include "lobby_turn.h"
 #include "net_opts.h"
+#include "net_play.h"
 #include "net_report.h"
 
 #ifndef DOA2_VERSION_STR
@@ -663,7 +664,9 @@ static int way_ask;                             /* no relay: 1 the player is ask
 static double meet_from, meet_retry;
 
 static int meet(const char* side, const char* id, const char* with) {
+    int seconds;
     lobby_meet_end();
+    net_end_why(&seconds);      /* one over the local network before it isn't this match's */
     if (strlen(id) >= sizeof meet_id || strspn(id, "abcdefghijklmnopqrstuvwxyz0123456789") != strlen(id) ||
         (strcmp(side, "host") != 0 && strcmp(side, "join") != 0)) {
         return 0;
@@ -674,7 +677,16 @@ static int meet(const char* side, const char* id, const char* with) {
     return 1;
 }
 
+void lobby_meet_cut(int failed) {
+    if (meet_id[0] != 0) {
+        int seconds;
+        const char* why = net_end_why(&seconds);
+        report_end(failed && strcmp(why, "quit") == 0 ? "failed" : why, seconds);
+    }
+}
+
 void lobby_meet_end(void) {
+    lobby_meet_cut(0);
     link_close(login_sock);
     login_sock = NULL;
     link_close(meet_sock);

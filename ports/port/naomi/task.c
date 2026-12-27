@@ -9,7 +9,6 @@
 
 #include "coro.h"
 #include "naomi_host.h"
-#include "nl_count.h"
 #include "state.h"
 #include "prof.h"
 
@@ -42,7 +41,6 @@ static coro* exec_co;
 /* the current task's turn: those of the fighters' drawing, the stage and the marks on the screen only draw */
 static void turn(coro* co) {
     sh4_drawing = task_no >= TASK_PL_DRAW && task_no <= TASK_HUD;
-    NL_COUNT(nl_count_who = task_no == TASK_PL_DRAW ? 0 : task_no == TASK_PL_DRAW + 1 ? 1 : 2;)
     PROF_TASK(task_no == TASK_PL_BONE ? PZ_BONES : task_no == TASK_PL_DRAW ? PZ_DRAW_PL : task_no == TASK_STG ? PZ_DRAW_STG :
               task_no == TASK_HUD ? PZ_DRAW_HUD : PZ_FIGHT);
     coro_switch(co);

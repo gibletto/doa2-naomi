@@ -306,18 +306,15 @@ Sint32 look_mode_get( Sint32 pl )
 	PL_INFO *p = &pl_info[pl] ;
 	Sint32 mode ;
 	Uint16 move ;
-	Sint32 scene ;
 
 	if( fight_stat == FS_REPLAY ) return LOOK_NONE ;
 	if( w->mode == LOOK_NONE ) return LOOK_OWN ;
 	if( game_hold != 0 ) return LOOK_NONE ;
-	if( 0 ) w->held = 0 ;	/* switched off, a guess; forced */
 	if( game_state == GS_PLAY || game_state == GS_ATTRACT ) {
 		move = p->move ;
 		mode = LOOK_EYES ;
 		if( conte_on && !conte_fight ) {
-			scene = scene_now ;
-			if( scene == SCENE_WARP || scene == SCENE_AYANE_EIN ) return LOOK_EYES ;
+			if( scene_now == SCENE_WARP || scene_now == SCENE_AYANE_EIN ) return LOOK_EYES ;
 			w->held = 1 ;
 		}
 		else w->held = 0 ;
@@ -329,7 +326,11 @@ Sint32 look_mode_get( Sint32 pl )
 		if( w->mode == LOOK_WAIT_TAG ) return LOOK_OWN ;
 		switch( p->act ) {
 		case ACT_STAND :
-			if( move == MOVE_STAND || move == MOVE_CROUCH ) {
+			if( move == MOVE_STAND ) {
+				mode = LOOK_HEAD | LOOK_EYES ;
+				break ;
+			}
+			else if( move == MOVE_CROUCH ) {
 				mode = LOOK_HEAD | LOOK_EYES ;
 				break ;
 			}

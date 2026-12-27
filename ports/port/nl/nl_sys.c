@@ -5,7 +5,6 @@
 #include <string.h>
 
 #include "naomi_host.h"
-#include "nl_count.h"
 #include "nl_param.h"
 #include "nl_port.h"
 #include "state.h"
@@ -59,7 +58,6 @@ int nlLoadDummyTexture(void);
 
 void nl_sys_reset(void) {
     int i;
-    NL_COUNT(nl_count_frame();)
     for (i = 0; i < 5; i++) {
         buffers[i] = NL_SQ_BASE + (uint32_t)i * NL_SQ_LIST;
     }

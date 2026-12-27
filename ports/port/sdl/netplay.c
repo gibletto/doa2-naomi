@@ -136,6 +136,7 @@ static void title(const char* text) {
 
 /* why the session ended or couldn't start, till the player has read it */
 void net_said(const char* text, int back) {
+    lobby_meet_cut(0);      /* a match that didn't begin: into the file before it's read */
     if (!screens()) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Dead or Alive 2", text, win);
         return;

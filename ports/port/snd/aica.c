@@ -1521,7 +1521,7 @@ static void render_channel(int c, int n) {
    or CHUNK samples are full: up to CHUNK samples of a channel at once in place of `chunk`. What the old way did chunk
    by chunk (the filter's envelope, an LFO's reset, a channel's end) is still done in those chunks.
    One thing is not watched: the DSP writes its ring in the RAM late too, and a sound CPU that read the ring would see
-   the words of up to CHUNK samples before. No driver has a reason to (snd_bench's `stores` counts such loads). */
+   the words of up to CHUNK samples before. No driver has a reason to (a bench counts such loads). */
 static int ep_on;                   /* the sound CPU runs a chunk of a stretch: its accesses are watched */
 /* ep_at: the stretch's samples before that chunk: the channels can be made up to here */
 static int ep_short;                /* the stretch ends with this chunk */

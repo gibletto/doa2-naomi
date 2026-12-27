@@ -216,6 +216,7 @@ static const char* const ja[][2] = {
     { "the package is cut short", "パッケージが途中で切れています" },
     { "the package won't unpack", "パッケージを展開できません" },
     { "the package is broken", "パッケージが壊れています" },
+    { "the download was cut short", "ダウンロードが途中で切れました" },
     { "the package has no doa2.exe", "パッケージにdoa2.exeがありません" },
     { "the package has no AppImage", "パッケージにAppImageがありません" },
     { "no thread for it", "処理を開始できません" },

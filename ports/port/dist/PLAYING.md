@@ -67,7 +67,7 @@ take the `#` off the start of its line and set the value. Some of them:
 ## Saves
 
 `backup.bin` has the arcade's settings, records and book-keeping, `doa2.cfg` your settings and controls, and `lobby.key` your sign-in to the
-lobby. Don't share `lobby.key`, which is like a password, nor `lobby.games`, the results not yet sent. They are beside the game, or, where that folder can't be written to, in your user
+lobby. Don't share `lobby.key`, which is like a password, nor `lobby.games`, the results and how matches ended, not yet sent. They are beside the game, or, where that folder can't be written to, in your user
 folder's own place for programs' data.
 
 ## The log
@@ -76,11 +76,23 @@ folder's own place for programs' data.
 ended and what went wrong; `last-run.log.1` is the run before. Send `last-run.log` with a report. It has no code, no address and no player's name
 in it, yours or the other player's. Nothing is written to the disk while a match is on, unless the game stops.
 
-## Upgrading
+## Updates
 
-At each start the game asks GitHub for the latest release's version (GitHub sees your IP address then). If yours is older it says so, once at the
-start and in the menus, with a button for the page to get it from. It downloads and installs nothing. `update_check = off` stops it,
-`update_remind = off` only the note at the start; **CHECK NOW** in the settings asks at once.
+On PC and Linux, the game checks GitHub for a newer release each time it starts. If there is one, it asks: UPDATE NOW, LATER, or DON'T
+REMIND ME. F1 also shows it at the top right on every tab, with UPDATE NOW, whatever you picked. Press up from a tab's top row to reach
+it, or click it.
 
-Unpack the new version over the old one. It has none of the files above in it, so your settings and saves stay. To play online, you both need
-the same one.
+UPDATE NOW downloads the release, checks its signature, installs it over this copy, and restarts the game. Your settings, saves and
+ROM set stay as they are. If anything goes wrong, nothing is changed. The signature is made with a key that only the maintainer holds, not
+GitHub, so a package changed on GitHub after it was signed won't install.
+
+The game can't update itself in a folder it can't write to, or on Linux when it isn't run from its AppImage. Then UPDATE NOW offers the
+releases page instead.
+
+- F1's CHECK NOW, under SETTINGS, looks for a newer release straight away.
+- F1's REMIND ME (or `update_remind = off` in `doa2.cfg`) turns off the question at the start. F1 still shows a new release.
+- `update_check = off` stops the check at the start. CHECK NOW still works. A check asks GitHub over HTTPS, so GitHub sees your IP
+  address, as with any web page.
+
+Version 0.1 can't install an update yet: get the next one by hand, once, and unpack it over the old one. It has none of your files in it.
+To play online, you both need the same version.

@@ -11,7 +11,7 @@
 #define SND_RATE 44100
 #define SND_FRAME_US 16683          /* the game's frame at 59.94 Hz, as the board's timer counts it */
 
-/* DOA2_SNDREC's record of what the game does to the sound chip (snd_nl.c), which snd_bench.c plays again */
+/* DOA2_SNDREC's record of what the game does to the sound chip (snd_nl.c), for a bench to play again */
 enum { SND_REC_INIT = 1, SND_REC_RAM, SND_REC_REG, SND_REC_CPU, SND_REC_FRAME };
 
 int snd_enabled(void);                      /* CVS2_SOUND=0 turns it off */

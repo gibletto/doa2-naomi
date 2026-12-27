@@ -12,8 +12,6 @@
 #include <string.h>
 
 #include "naomi_host.h"
-#include "nl_bench.h"
-#include "nl_count.h"
 #include "nl_late.h"
 #include "nl_mip.h"
 #include "nl_neon.h"
@@ -513,12 +511,6 @@ static void strip(const PUT* p, int n, int triangles) {
             behind |= vtx[i].w < p->near_w;
         }
     }
-    NL_COUNT(
-        for (i = 0; i < n; i++) {
-            place(&vtx[i], &out[i]);
-        }
-        nl_count_run(&p->state, out, n, triangles, behind);
-    )
     if (!behind) {
         for (i = 0; i < n; i++) {
             place(&vtx[i], &out[i]);
@@ -541,83 +533,6 @@ static void strip(const PUT* p, int n, int triangles) {
         }
     }
 }
-
-#ifdef DOA2_COUNT
-static void count_vertex(const PUT* p, const uint8_t* at) {
-    NL_ADD(C_VTX, 1);
-    NL_ADD(C_VTX_SHARED, !(at[0] & 1));
-    NL_ADD(p->g->shade == -3 ? C_VTX_COL : p->ml ? C_VTX_ML : C_VTX_LIT, 1);
-    NL_ADD(C_VTX_SPEC, p->g->shade != -3 && !p->ml && p->shade > 0);
-}
-
-/* the vertices of a group's runs */
-static int count_vertices(const uint8_t* at) {
-    int32_t head[2];
-    int sum = 0;
-    for (;;) {
-        int n;
-        memcpy(head, at, 8);
-        if (head[0] <= 0) {
-            return sum;
-        }
-        at += 8;
-        n = head[0] >> 3 & 1 ? head[1] * 3 : head[1];
-        for (sum += n; n > 0; n--) {
-            at += at[0] & 1 ? 32 : 8;
-        }
-    }
-}
-
-/* 1: a vertex with its own colour is lit too */
-static int count_normals(const uint8_t* at) {
-    int32_t head[2];
-    int n;
-    for (;;) {
-        memcpy(head, at, 8);
-        if (head[0] <= 0 || nl_objput_vtx_mode != NULL) {
-            return 0;
-        }
-        at += 8;
-        for (n = head[0] >> 3 & 1 ? head[1] * 3 : head[1]; n > 0; n--) {
-            if ((at[0] & 1) && (int8_t)at[15] > 0) {
-                return 1;
-            }
-            at += at[0] & 1 ? 32 : 8;
-        }
-    }
-}
-
-static void count_group(const PUT* p, const GROUP* g, int seen) {
-    int n = (int8_t)g->shade == -2 ? 0 : count_vertices((const uint8_t*)g + 80);
-    NL_ADD(C_GROUP, 1);
-    if (!seen) {
-        NL_ADD(C_GROUP_OUT, 1);
-        NL_ADD(C_OUT_VTX, n);
-        return;
-    }
-    if (p->ml) {
-        struct { float l[4], a[4]; NLLIGHT li[16]; } v;
-        memset(&v, 0, sizeof v);
-        memcpy(v.a, nl_global_ambient, 16);
-        memcpy(v.li, nl_light, sizeof v.li);
-        nl_count_group((const uint8_t*)g, 80 + g->len, &v, sizeof v, &cam, sizeof cam, n);
-    } else {
-        float v[11] = { p->light[0], p->light[1], p->light[2], p->ambient, p->trnsl, nl_fade_color[0], nl_fade_color[1],
-                        nl_fade_color[2], 0, 0, 0 };
-        int k;
-        if ((int8_t)g->shade > 0) {
-            memcpy(v + 8, p->specular, 12);
-        } else if ((int8_t)g->shade == -3 && !count_normals((const uint8_t*)g + 80)) {
-            memset(v, 0, 16);
-        }
-        /* to less than a colour's step: the light goes through the camera's matrix and back, and its last bits move */
-        for (k = 0; k < 11; k++) {
-            v[k] = floorf(v[k] * (k < 8 ? 256.0f : 1.0f) + 0.5f);
-        }
-        nl_count_group((const uint8_t*)g, 80 + g->len, v, sizeof v, &cam, sizeof cam, n);
-    }
-}
-#endif
 
 /* a group's runs: a word of flags, a count, the vertices; a word not above 0 ends them */
 static void runs(PUT* p, const uint8_t* at, uint32_t isp) {
@@ -643,7 +558,6 @@ static void runs(PUT* p, const uint8_t* at, uint32_t isp) {
         p->state.flat = !(head[0] >> 6 & 1);
         p->flat = p->state.flat;
         for (i = 0; i < n; i++) {
-            NL_COUNT(count_vertex(p, at);)
             at = vertex(p, at, &vtx[i]);
         }
         strip(p, n, triangles);
@@ -823,34 +737,6 @@ static void send_behind(PUT* p, const uint8_t* const* own, const uint16_t* at, i
         cut_triangle(p, &v[k], &v[!k], &v[2], &v[2]);
     }
 }
-
-#ifdef DOA2_COUNT
-static void save_group(const PUT* p, FILE* f) {
-    NL_BENCH_GROUP b;
-    memset(&b, 0, sizeof b);
-    b.bytes = (uint32_t)(80 + p->g->len + 3 + 8) & ~3u;        /* the word after it, which ends its runs, too */
-    memcpy(b.xm, &cam, sizeof b.xm);
-    b.near_w = p->near_w, b.ambient = p->ambient, b.trnsl = p->trnsl, b.lit_ambient = p->lit_ambient;
-    memcpy(b.light, p->light, 12), memcpy(b.specular, p->specular, 12), memcpy(b.box, p->box, 16);
-    memcpy(b.face, face, 16), memcpy(b.face_offset, face_offset, 16);
-    memcpy(b.fade, nl_fade_color, 12), memcpy(b.satu_threshold, nl_satu_threshold, 8);
-    b.lights = p->lights, b.gp0 = nl_or_GP[0];
-    b.ml = p->ml, b.satu = p->satu, b.shade = p->shade, b.cut = p->cut, b.boxed = p->boxed;
-    b.mode = nl_objput_vtx_mode == NULL ? 0 : nl_objput_vtx_mode == nlObjPut_vtxcolbridge_spd_ofst_x ? 2 : 1;
-    b.list = p->head.list;
-    memcpy(b.head, p->head.w, 32);
-    fwrite(&b, sizeof b, 1, f);
-    fwrite(p->g, b.bytes, 1, f);
-}
-
-void nl_count_groups_end(FILE* f) {
-    uint32_t none = 0;
-    fwrite(&none, 4, 1, f);
-    fwrite(nl_specular_tbl, sizeof nl_specular_tbl, 1, f);
-    fwrite(nl_light, sizeof nl_light, 1, f);
-    fwrite(nl_global_ambient, sizeof nl_global_ambient, 1, f);
-}
-#endif
 
 /* a mirrored model's strips turn the other way */
 static int turned_over(void) {
@@ -1032,7 +918,7 @@ static union {
     void* align;
 } keep;
 static uint32_t keep_used;
-static int keep_any;                    /* vr2_bench.c: those elsewhere too */
+static int keep_any;                    /* a test's: those elsewhere too */
 
 static void forget_all(void) {
     if (nkept != 0) {
@@ -1135,7 +1021,6 @@ static void send_runs(PUT* p, const uint8_t* at) {
     RUNS g, m;
     int more, i;
     PROF_DETAIL(t);
-    NL_COUNT(if (nl_count_groups() != NULL) { save_group(p, nl_count_groups()); })
     PROF_COUNT(PC_GROUPS, 1);
     if (keep_way < 0) {
         keep_way = getenv("DOA2_GROUPS") != NULL ? atoi(getenv("DOA2_GROUPS")) : 1;
@@ -1225,7 +1110,6 @@ static void model(const MODEL* m) {
     int k;
     scale = fabsf(scale);
     memset(&p, 0, sizeof p);
-    NL_ADD(C_PUT, 1);
     p.near_w = set.near_w;
     for (k = 0; k < 3; k++) {
         p.light[k] = m->light[k] * inv;
@@ -1254,7 +1138,6 @@ static void model(const MODEL* m) {
             tsp = ((tsp | 0x001000C0) & 0x03FFFFFF) | ((0xFCu ^ (uint32_t)set.blend) & 0xFC) << 24;
         }
         seen = in_sight(g->centre, g->radius * scale, p.near_w, &p.cut);
-        NL_COUNT(count_group(&p, g, seen);)
         if (!(pcw & 0x10) && (seen || (pcw & 0x20))) {
             face[0] = g->face[0] * trnsl;
             face_offset[0] = g->face_offset[0];
@@ -1661,7 +1544,6 @@ static void run_volume(const void* d) {
         if (!in_sight(g->centre, g->radius * scale, near_w, &near)) {
             continue;
         }
-        NL_ADD1(C_VOL_GROUP, 1);
         for (;;) {
             int i, n, triangles;
             memcpy(head, r, 8);

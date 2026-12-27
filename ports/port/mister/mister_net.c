@@ -76,6 +76,7 @@ static int waiting(void) {
 static void tell(const char* text) {
     if (pages) {
         lobby_meet_leave();
+        lobby_meet_cut(0);      /* into the file before it's read */
         mister_pages_said(text);
     }
 }
@@ -265,14 +266,19 @@ static int lost(const char* error) {
 
 /* over, left or not begun: the game alone again, with the lobby over it when the match was the lobby's */
 static int session_end(void) {
-    char left[40] = "";
+    char left[40] = "", why[320] = "";
     int lobby = lobby_meeting(), r;
+    lobby_meet_cut(0);      /* why, into the file before the goodbye, which takes a moment */
     if (lobby && net_over() && strncmp(net_over_text(), NET_LEFT, strlen(NET_LEFT)) == 0) {
         snprintf(left, sizeof left, "%s left the match", lobby_meet_name());
     } else if (net_over()) {
-        mister_pages_said(net_over_text());
+        snprintf(why, sizeof why, "%s", net_over_text());
     }
-    mister_net_end();
+    mister_net_end();       /* let go first, or the other side waits till this one has read it */
+    if (why[0] != 0) {
+        host_quiet_end();
+        mister_pages_said(why);
+    }
     lobby_meet_end();
     if (!lobby) {
         lobby_close();

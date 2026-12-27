@@ -7,7 +7,6 @@
 #include <string.h>
 
 #include "naomi_host.h"
-#include "nl_count.h"
 #include "nl_late.h"
 #include "nl_mip.h"
 #include "nl_param.h"
@@ -238,7 +237,6 @@ int kmLoadTexture(KMSURFACEDESC* d, const void* data) {
     if (i == 0 || i >= NL_MAX_TEX || !t->used || data == NULL) {
         return 1;
     }
-    NL_COUNT(nl_count_texture((int)i);)
     PROF_START(t0);
     nl_late_wait();
     if (t->made) {
@@ -329,7 +327,6 @@ void kmyEnableASyncCopy(int on) {
 static void capture(KMSURFACEDESC* d) {
     NL_TEX* t = &nl_tex[d->surface >> 3 & (NL_MAX_TEX - 1)];
     int x, y;
-    NL_ADD1(C_CAPTURE, 1);
     if (rd_discard) {
         nl_param_frame_put();   /* a frame not shown: the texture as it was */
         return;
@@ -423,7 +420,6 @@ void kmSetPaletteData(const uint32_t* p) {
         }
         rd_palette[i] = c;
     }
-    NL_ADD1(C_PAL, 1);
     rd_palette_serial++;
 }
 

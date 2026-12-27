@@ -19,7 +19,6 @@
 
 #include "coro.h"
 #include "naomi_host.h"
-#include "nl_count.h"
 #include "nl_late.h"
 #include "nl_param.h"
 #include "nl_port.h"
@@ -341,7 +340,6 @@ void nlWaitVSync(void) {
         nl_late_wait();
         nl_param_profile();
     }
-    NL_COUNT(nl_count_dump();)
     for (i = 0; i < RD_LISTS && !rd_discard; i++) {
         PROF_COUNT(PC_DRAWN + i, rd_frame->ntris[i]);
     }

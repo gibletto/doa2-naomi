@@ -63,7 +63,7 @@ use.
 
 ## port/sdl: the front end
 
-The menus, their look and words, the pacing, the start screens, the log's crash notes and the update check come from the
+The menus, their look and words, the pacing, the start screens, the log's crash notes and the updates come from the
 Capcom vs. SNK 2 port, by the same author, as does much of the board, the sound, the drawing and netplay.
 
 ## Libraries
@@ -72,7 +72,7 @@ The PC build links [SDL](https://libsdl.org) (zlib license), and the Windows and
 libxkbcommon (MIT) too, and starts by the [AppImage runtime](https://github.com/AppImage/type2-runtime) (MIT).
 
 `port/ext/libchdr` is [libchdr](https://github.com/rtissera/libchdr) (BSD-3-Clause). Only the decoders it carries are
-used, for the ROM set's .7z and .zip: the LZMA SDK's (public domain) and miniz (Unlicense). Their licenses are in
+used, for the ROM set's .7z and .zip: the LZMA SDK's (public domain) and miniz (MIT), which also unpacks an update. Their licenses are in
 their files there, and the packages have the texts of all these libraries in `licenses/`.
 
 `port/ext/gekkonet` is [GekkoNet](https://github.com/HeatXD/GekkoNet) (BSD-2-Clause), with zpp_bits (MIT), for

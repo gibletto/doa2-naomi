@@ -55,6 +55,11 @@ Build options:
 
 The game writes `doa2.cfg` on its first start, with every setting in it commented out at its default. PLAYING.md covers them.
 
+Each time it starts, the game checks GitHub for a newer release. When there is one, it offers to update itself, and F1 shows it too; the
+release is checked against its signature before it's installed (`port/sdl/update_install.c`). That needs a version and the public key
+(`port/dist/update_key.pub`) in the build; without the key it opens the releases page. `update_check = off` turns the check off. PLAYING.md's
+Updates has the rest.
+
 It runs at the arcade board's speed by default (59.79 frames a second), whatever your monitor's refresh rate. The picture is drawn on
 the GPU through SDL_GPU (Direct3D 12 or Vulkan). If that can't start, the game falls back to OpenGL, and then to software at 640 by 480.
 

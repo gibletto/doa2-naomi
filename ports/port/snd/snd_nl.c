@@ -108,7 +108,7 @@ void snd_save_volume(int percent) {
     config_set("volume", text);
 }
 
-/* ---- DOA2_SNDREC=file: all that reaches the sound chip from the game, in its order, for snd_bench.c ---- */
+/* ---- DOA2_SNDREC=file: all that reaches the sound chip from the game, in its order, for a bench ---- */
 
 /* The file: "SREC", 1, then a word and its own for each: SND_REC_INIT the limiter; SND_REC_RAM an offset, a length
    and that many bytes of the sound RAM (to a whole word); SND_REC_REG an address and a value for aica_sh4_write32;

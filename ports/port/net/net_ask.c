@@ -21,7 +21,7 @@ int ask_scripted(void) {
 
 /* the log has a server's name where it is the one every player asks, not one of a player's own */
 static const char* server_words(const char* host) {
-    static const char* const known[] = { "decomp-lobby.com", "stun.l.google.com", "api.github.com" };
+    static const char* const known[] = { "decomp-lobby.com", "stun.l.google.com", "api.github.com", "github.com" };
     size_t i;
     for (i = 0; i < sizeof known / sizeof known[0]; i++) {
         if (strcmp(host, known[i]) == 0) {

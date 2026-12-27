@@ -767,39 +767,3 @@ void nl_param_read(void) {
     }
 }
 
-#ifdef DOA2_COUNT
-void nl_param_dump(int frame) {
-    static uint8_t regs[0x2000], vols[0x100000], *low;
-    static const uint8_t zero[32];
-    static const int order[NL_LISTS] = { NL_LIST_OP, NL_LIST_PT, NL_LIST_TR };
-    char name[300];
-    const char* out = getenv("DOA2_OUT");
-    uint32_t head[8] = { 0x44525650u, 2, (uint32_t)frame, 0, sizeof regs, NL_VRAM, 0, 0 }, n;
-    FILE* f;
-    int i;
-    low = low != NULL ? low : calloc(1, NL_VRAM);
-    snprintf(name, sizeof name, "%s/tadump_%d.bin", out != NULL ? out : ".", frame);
-    f = fopen(name, "wb");
-    if (f == NULL || low == NULL) {
-        return;
-    }
-    fwrite(head, 32, 1, f);
-    for (i = 0; i < NL_LISTS; i++) {
-        if (i == 0 || list_len[order[i]] != 0) {
-            fwrite(list_at[order[i]], list_len[order[i]], 1, f), fwrite(zero, 32, 1, f);
-        }
-        if (i == 0 && (n = nl_param_volumes(vols, sizeof vols)) != 0) {
-            fwrite(vols, n, 1, f), fwrite(zero, 32, 1, f);
-        }
-    }
-    head[3] = (uint32_t)ftell(f) - 32;
-    memset(regs, 0, sizeof regs);
-    nl_param_registers(regs, low);
-    fwrite(regs, sizeof regs, 1, f);
-    fwrite(nl_vram, NL_VRAM, 1, f);
-    fwrite(low, NL_VRAM, 1, f);
-    fseek(f, 0, SEEK_SET);
-    fwrite(head, 32, 1, f);
-    fclose(f);
-}
-#endif

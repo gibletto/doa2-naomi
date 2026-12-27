@@ -1,4 +1,4 @@
-# header	type	name	address: written by port/tools/image_places.py
+# header	type	name	address
 part/ayane_c0_chest_rope0.h	VECTOR	c0_chest_rope0_vtx	0C1E9208
 part/ayane_c0_chest_rope0.h	Sint32	c0_chest_rope0_ofs	0C1E934C
 part/ayane_c0_chest_rope0.h	SWAY_SAME	c0_chest_rope0_same	0C1E93A0

@@ -26,11 +26,13 @@ int update_note_due(void);          /* 1 once, in the first minute, when a newer
 int update_get(const char* host, const char* path, char** buf, int* n, int most, volatile int* stop,
                volatile int* percent, char* why, size_t why_size);
 
+void update_tidy(void);             /* at the start: the files the last update swapped out */
 int update_can_install(void);       /* this build can put a newer one in, here; if not, update_install opens the page */
 const char* update_cannot(void);    /* why it can't, or NULL */
 void update_install(void);          /* the newer one downloaded, checked and installed, in the background */
 enum { UPDATE_IDLE, UPDATE_GETTING, UPDATE_READY, UPDATE_FAILED };
 int update_status(int* percent, const char** why);  /* UPDATE_*; UPDATE_READY: in place, waiting for the restart */
 void update_stop(void);             /* the download stopped, or a failure put away */
+void update_relaunch(char** argv);  /* at the very end: the new one started, when it's ready */
 
 #endif

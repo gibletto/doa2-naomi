@@ -231,7 +231,7 @@ static inline void code_written(uint32_t a) {
 }
 
 #ifdef ARM7_CENSUS
-void (*arm7_census_load)(uint32_t a);       /* each load from the RAM, for snd_bench */
+void (*arm7_census_load)(uint32_t a);       /* each load from the RAM, for a bench */
 #define CENSUS_LOAD(a) do { if (arm7_census_load) arm7_census_load((a) & aica_ram_mask); } while (0)
 #else
 #define CENSUS_LOAD(a) ((void)0)
@@ -948,7 +948,7 @@ INLINE int step(uint32_t op, uint32_t pc, int* branched) {
 #ifdef ARM7_JIT
 /* for the translated code: one instruction, as the interpreter runs it */
 #ifdef CVS2_PROF
-uint32_t arm7_jit_step_at[0x4000];      /* by the instruction's place, for snd_bench */
+uint32_t arm7_jit_step_at[0x4000];      /* by the instruction's place, for a bench */
 #endif
 
 int arm7_jit_step(uint32_t op, uint32_t pc) {

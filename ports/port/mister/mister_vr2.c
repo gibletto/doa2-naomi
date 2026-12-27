@@ -23,9 +23,6 @@
 #include "rd.h"
 #include "rd_gl1.h"
 #include "vr2.h"
-#ifdef DOA2_NETPLAY
-#include "net_play.h"
-#endif
 #ifdef __ARM_NEON
 #include <arm_neon.h>
 #endif
@@ -567,9 +564,6 @@ int mister_gl_init(void) {
     follow();
     core_words();
     back_init();
-#ifdef DOA2_NETPLAY
-    atexit(net_goodbye);            /* a stopped core ends the program from here or from the kit, in the middle of a match too */
-#endif
     return 1;
 }
 

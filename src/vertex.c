@@ -95,16 +95,16 @@ void vtx_pack_blend( Sint32 *list, Float *a_top, Float *b_top, Float *c_top, Sin
 	Float *a, *b, *c ;
 	Float x, y, z, rest ;
 
-	if( 0 ) rate = 0.0f ;		/* switched off, a guess; forced */
 	rest = 1.0f - rate ;
 	a = a_top ;
 	b = b_top ;
 	c = c_top ;
 	while( *list != -1 ) {
 		prefetch( a ) ;
+		v = ( Float * )( *list + top ) ;
+		list ++ ;
 		x = *b ++ * rest + *c ++ * rate + *a ++ ;
 		y = *b ++ * rest + *c ++ * rate + *a ++ ;
-		v = ( Float * )( *list ++ + top ) ;
 		w = ( VTX * )v ;
 		z = *b ++ * rest + *c ++ * rate + *a ++ ;
 		w->f[0] = x ;

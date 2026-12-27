@@ -163,6 +163,10 @@ static int fetch(const char* host, const char* path, SINK* sk, char* why, size_t
                     break;
                 }
             }
+            if (n == 0 && total > 0 && (DWORD)sk->n < total) {
+                snprintf(why, why_size, "the download was cut short");
+                n = -1;
+            }
             n = n < 0 ? -1 : sk->n;
         }
     } else if (r != NULL) {
@@ -183,7 +187,7 @@ static int fetch(const char* host, const char* path, SINK* sk, char* why, size_t
 /* libcurl's, as its curl.h numbers them */
 enum { OPT_WRITEDATA = 10001, OPT_URL = 10002, OPT_USERAGENT = 10018, OPT_WRITEFUNCTION = 20011, OPT_TIMEOUT = 13,
        OPT_CONNECTTIMEOUT = 78, OPT_NOSIGNAL = 99, OPT_FOLLOWLOCATION = 52, OPT_PROTOCOLS = 181,
-       OPT_REDIR_PROTOCOLS = 182, OPT_LOW_SPEED_LIMIT = 19, OPT_LOW_SPEED_TIME = 20, PROTO_HTTP = 1, PROTO_HTTPS = 2,
+       OPT_REDIR_PROTOCOLS = 182, OPT_LOW_SPEED_LIMIT = 19, OPT_LOW_SPEED_TIME = 20, PROTO_HTTP = 1, PROTO_HTTPS = 2, ERR_PARTIAL = 18,
        INFO_RESPONSE_CODE = 0x200002, INFO_CONTENT_LENGTH = 0x300000 + 15 };
 
 static void* curl;      /* the handle, for the length while it's read */
@@ -251,6 +255,10 @@ static int fetch(const char* host, const char* path, SINK* sk, char* why, size_t
     getinfo(curl, INFO_RESPONSE_CODE, &status);
     cleanup(curl);      /* libcurl stays loaded: unloading it can upset its TLS library */
     SDL_UnlockMutex(one);
+    if (err == ERR_PARTIAL) {
+        snprintf(why, why_size, "the download was cut short");
+        return -1;
+    }
     if (err != 0) {
         snprintf(why, why_size, sk->stop != NULL && *sk->stop ? "stopped" : "no answer from GitHub (curl error %d)", err);
         return -1;

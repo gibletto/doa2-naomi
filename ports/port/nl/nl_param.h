@@ -95,8 +95,4 @@ void nl_param_look(const NL_HEAD* h, const NL_TV* a, const NL_TV* b, const NL_TV
 void nl_param_levels_work(uint32_t us, uint32_t least);
 void nl_param_levels_said(const char* when);        /* into the log */
 
-#ifdef DOA2_COUNT
-void nl_param_dump(int frame);      /* DOA2_TADUMP's frames, for Pinedra's model */
-#endif
-
 #endif

@@ -38,6 +38,7 @@
 #include "state.h"
 #ifdef DOA2_NETPLAY
 #include "mister_net.h"
+#include "lobby.h"
 #include "net_play.h"
 #define NETPLAY "netplay on"        /* package.sh looks for it */
 #else
@@ -445,6 +446,18 @@ static int quit_asked(void) {
     return mister_input_quit() && !(player && net_play());
 }
 
+/* The program ends, first of all: once MiSTer has loaded another core the kit gives it three seconds. The player's files, then
+   why the match is over. Also when it ends from anywhere: a stopped core does that from mister_vr2.c or from the kit */
+static void match_cut(void) {
+    save_wait();
+    lobby_meet_cut(!stopping && !quit_asked());
+}
+
+static void end_anywhere(void) {
+    match_cut();
+    net_goodbye();
+}
+
 static char own_country[8];     /* DOA2_COUNTRY as the run began, and a player's own again after a session */
 
 const char* mister_game_again(void) {
@@ -521,6 +534,7 @@ int main(int argc, char** argv) {
         mister_audio_open();
     }
 #ifdef DOA2_NETPLAY
+    atexit(end_anywhere);
     snprintf(own_country, sizeof own_country, "%s", getenv("DOA2_COUNTRY") != NULL ? getenv("DOA2_COUNTRY") : "");
     if (net_play()) {
         /* the other side found and the settings agreed, then the game from its beginning with those */
@@ -618,6 +632,9 @@ int main(int argc, char** argv) {
         }
     }
     host_quiet_end();
+#ifdef DOA2_NETPLAY
+    match_cut();
+#endif
     state_test_report();
     mister_sample_end();
     prof_write();
@@ -625,6 +642,7 @@ int main(int argc, char** argv) {
     sums_close();
 #ifdef DOA2_NETPLAY
     mister_net_end();
+    lobby_meet_end();
 #endif
     if (sound) {
         mister_audio_close();

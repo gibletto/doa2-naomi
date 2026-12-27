@@ -127,7 +127,7 @@ static const struct {
     { "hud", "arcade", ON_PC, "The gauges, words and menus, by the GPU or GL: arcade (the arcade's own pixels), smooth or sharp" },
     { "profile", "off", ON_MISTER, "Where each frame's time goes, for finding out why it is slow: off, or log (doa2-profile.txt, written at the end)" },
     { "update_check", "on", ON_PC, "Whether a newer release is out: on or off. At each start it asks GitHub for the latest release's version\n"
-      "(GitHub sees your IP address). A newer one shows in F1, whose button opens its page. Nothing is downloaded" },
+      "(GitHub sees your IP address). A newer one shows in F1. It's downloaded and installed only when you pick UPDATE NOW" },
     { "update_remind", "on", ON_PC, "The note at the start when a newer release is out: on or off. F1 shows a newer one either way (F1's REMIND\n"
       "ME sets it too)" },
     { "profile", "off", ON_PC, "Where each frame's time goes: off, log (doa2-profile.txt, written at the end and at F4) or line (the log, and a\n"

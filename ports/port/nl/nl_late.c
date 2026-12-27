@@ -360,9 +360,6 @@ void nl_late_init(void) {
     } else if (v != NULL && nl_send == NL_SEND_CORE) {
         want = strcmp(v, "on") == 0 || atoi(v) != 0 ? THREAD : OFF;
     }
-#ifdef DOA2_COUNT
-    want = OFF;
-#endif
     if (!begun && (want != OFF || who_wanted())) {
         begun = 1;
         who_runs_begin();

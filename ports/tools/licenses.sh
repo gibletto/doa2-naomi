@@ -9,5 +9,6 @@ cp "$ext/gekkonet/thirdparty/zpp/LICENSE" "$to/zpp_bits.txt"
 cp "$ext/monocypher/LICENCE.md" "$to/Monocypher.txt"
 cp "$ext/libchdr/LICENSE.txt" "$to/libchdr.txt"
 cp "$ext/libchdr/deps/lzma-26.02/LICENSE" "$to/LZMA-SDK.txt"
-# the comment at its top, down to the licence's end
+# the comment at their tops, down to the licence's end
 sed '/^ \*\/$/q' "$ext/sh4fpu/sh4fpu.c" > "$to/sh4fpu.txt"
+sed -n '2,/^ \*\*\*.*\/$/p' "$ext/libchdr/deps/miniz-3.1.2/miniz.c" > "$to/miniz.txt"

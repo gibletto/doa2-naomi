@@ -517,6 +517,7 @@ static const char* session_end(int player) {
     char left[40] = "";
     const char* error;
     int lobby;
+    lobby_meet_cut(0);      /* why, into the file before the goodbye, which takes a moment */
     if (net_left_lobby()) {
         snprintf(left, sizeof left, "%s left the match", lobby_meet_name());
     }
@@ -670,6 +671,7 @@ int main(int argc, char** argv) {
     }
     if (!hidden) {
         sdl_audio_open();
+        update_tidy();
         update_start();
     }
     if (!hidden) {
@@ -727,6 +729,9 @@ int main(int argc, char** argv) {
             menu_open_update(0);
         }
         menu_turn();
+        if (update_status(NULL, NULL) == UPDATE_READY) {
+            break;      /* the new one is in: this one closes as ever, saves and all, then starts it */
+        }
         again = again == MENU_ASK_NONE ? menu_take_ask() : again;
         if (restart_at != 0 && naomi_frames() == restart_at) {
             restart_at = 0;
@@ -738,7 +743,7 @@ int main(int argc, char** argv) {
             break;
         }
 #ifdef DOA2_NETPLAY
-        if (player) {
+        if (player && !leave) {
             lobby_turn();
         }
         if (leave || net_asked()) {
@@ -799,7 +804,13 @@ int main(int argc, char** argv) {
             if (!net_turn(scripted)) {
                 if (net_over() && player) {
                     if (!net_left_lobby()) {
-                        net_said(net_over_text(), 1);
+                        /* let go first, or the other side waits till this one has read it */
+                        char why[320];
+                        snprintf(why, sizeof why, "%s", net_over_text());
+                        lobby_meet_cut(0);      /* and all of it on the disk, should the program be closed at the message */
+                        net_close();
+                        host_quiet_end();
+                        net_said(why, 1);
                     }
                     leave = 1;
                     running = !net_quit_asked();
@@ -844,8 +855,11 @@ int main(int argc, char** argv) {
     host_quiet_end();
     host_log("stopped");
 #ifdef DOA2_NETPLAY
+    save_wait();
+    lobby_meet_cut(0);      /* closed in a match: into the file before the goodbye, which takes a moment */
     net_report();
     net_close();
+    lobby_meet_end();
 #endif
     state_test_report();
     prof_write();
@@ -861,5 +875,6 @@ int main(int argc, char** argv) {
     }
     run_log_close();
     SDL_Quit();
+    update_relaunch(argv);
     return 0;
 }

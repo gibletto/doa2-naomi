@@ -8,7 +8,6 @@
 #include "host_cache.h"
 #include "rd.h"
 #include "rd_list.h"
-#include "nl_count.h"
 
 uint32_t rd_palette[1024];
 uint32_t rd_palette_serial;
@@ -129,7 +128,6 @@ void rd_volume(const RD_VTX* a, const RD_VTX* b, const RD_VTX* c) {
     if (rd_frame->nvols >= RD_MAX_VOLUMES - 1) {
         return;
     }
-    NL_ADD1(C_VOL, 1);
     t = &rd_frame->vols[rd_frame->nvols++];
     t->end = 0;
     for (i = 0; i < 3; i++) {
@@ -325,7 +323,6 @@ void rd_strip(const RD_STATE* s, const RD_VTX* v, int n) {
     if (rd_discard || (st = add_state(s)) < 0) {
         return;
     }
-    NL_COUNT(nl_count_strip(s, v, n);)
 #ifdef __PSP__
     if (rd_items) {
         strip_items(s, st, v, n);
@@ -391,7 +388,6 @@ void rd_quad(const RD_STATE* s, const RD_VTX* v) {
         }
     }
 #endif
-    NL_COUNT(RD_VTX z[4] = { v[0], v[1], v[3], v[2] }; nl_count_strip(s, z, 4);)
     first = add_tri(s->list, st, &v[0], &v[1], &v[2], 0, s->cull == 0, quad_culled(s, &v[0], &v[1], &v[2]));
     add_tri(s->list, st, &v[0], &v[2], &v[3], first ? RD_SHARE(0, 2) : 0, s->cull == 0, quad_culled(s, &v[0], &v[2], &v[3]));
 }

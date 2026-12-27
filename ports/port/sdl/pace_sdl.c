@@ -71,6 +71,8 @@ void pace_wait(void) {
         next_at = now;      /* after a stall, don't catch up */
     } else if (now > next_at + step * 4) {
         next_at += floor((now - next_at) / step) * step;
+    } else if (now > next_at && wait_longer > 0) {
+        next_at = now;      /* netplay, ahead of the other side: what is still owed is dropped */
     }
     sync_snap();
     at = sync_near(next_at);

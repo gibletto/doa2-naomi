@@ -157,7 +157,7 @@ endif()
 add_library(doa2_board OBJECT
     ${PORT}/naomi/naomi_board.c ${PORT}/naomi/naomi_rom.c ${PORT}/naomi/naomi_zip.c ${PORT}/naomi/naomi_7z.c ${PORT}/naomi/naomi_5881.c
     ${PORT}/ext/sh4fpu/sh4fpu.c
-    ${PORT}/nl/nl_param.c ${PORT}/nl/nl_neon.c ${PORT}/nl/nl_count.c ${PORT}/nl/nl_mip.c ${PORT}/nl/nl_late.c
+    ${PORT}/nl/nl_param.c ${PORT}/nl/nl_neon.c ${PORT}/nl/nl_mip.c ${PORT}/nl/nl_late.c
     ${PORT}/sys/host_log.c ${PORT}/sys/save_later.c ${PORT}/sys/prof.c ${PORT}/sys/who_runs.c ${PORT}/sys/restart.c ${PORT}/net/state.c ${PORT}/net/state_pages.c ${PORT}/net/state_sway.c
     ${PORT}/render/rd.c ${PORT}/render/rd_soft.c ${PORT}/snd/aica_dsp_jit.c)
 if(WIN32)
@@ -177,8 +177,9 @@ set_source_files_properties(${PORT}/nl/nl_matrix.c ${PORT}/nl/nl_obj.c ${PORT}/n
 # the sound CPU's own parts aren't timed, as there are too many a frame
 set_source_files_properties(${PORT}/snd/aica.c PROPERTIES COMPILE_DEFINITIONS PROF_OFF)
 set_source_files_properties(${PORT}/sys/prof.c ${PORT}/sdl/run_log.c PROPERTIES COMPILE_DEFINITIONS "DOA2_BUILD=\"${BUILD_WORDS}\"")
-add_library(doa2_ext STATIC ${LZMA}/src/LzmaDec.c)
-target_include_directories(doa2_ext PRIVATE ${LZMA}/include)
+set(MINIZ ${PORT}/ext/libchdr/deps/miniz-3.1.2)     # the update's package
+add_library(doa2_ext STATIC ${LZMA}/src/LzmaDec.c ${MINIZ}/miniz.c)
+target_include_directories(doa2_ext PRIVATE ${LZMA}/include ${MINIZ})
 target_compile_options(doa2_ext PRIVATE -O2 -w)
 
 # ---- what the game's image and the host give the game's objects (port/tools/gen_host.py) ----
@@ -307,6 +308,33 @@ endif()
 target_compile_options(doa2 PRIVATE -O2 -std=gnu17 -Wall)
 if(NOT DOA2_VERSION STREQUAL "")
     set_property(SOURCE ${PORT}/sdl/update_check.c ${PORT}/net/lobby.c APPEND PROPERTY COMPILE_DEFINITIONS "DOA2_VERSION_STR=\"${DOA2_VERSION}\"")
+endif()
+if(NOT CVS2_MISTER)
+    # an update is installed only when its signature checks against this public key (port/dist/update_key.pub, 64 hex
+    # digits; DOA2_UPDATE_KEY for a test's own); without one, UPDATE NOW opens the releases page
+    set(release_key)
+    if(EXISTS ${PORT}/dist/update_key.pub)
+        file(READ ${PORT}/dist/update_key.pub release_key)
+        string(STRIP "${release_key}" release_key)
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${PORT}/dist/update_key.pub)
+    endif()
+    if(NOT DEFINED DOA2_UPDATE_KEY)
+        set(DOA2_UPDATE_KEY "${release_key}")
+    elseif(NOT DOA2_UPDATE_KEY STREQUAL release_key)
+        message(WARNING "DOA2_UPDATE_KEY isn't port/dist/update_key.pub: this build takes updates signed with a test "
+                        "key only (cmake -UDOA2_UPDATE_KEY for the release's)")
+    endif()
+    if(DOA2_UPDATE_KEY)
+        string(LENGTH "${DOA2_UPDATE_KEY}" key_length)
+        if(NOT key_length EQUAL 64 OR NOT DOA2_UPDATE_KEY MATCHES "^[0-9a-f]+$")
+            message(FATAL_ERROR "DOA2_UPDATE_KEY: 64 hex digits, in lower case")
+        endif()
+        set_property(SOURCE ${PORT}/sdl/update_install.c APPEND PROPERTY COMPILE_DEFINITIONS "DOA2_UPDATE_KEY_STR=\"${DOA2_UPDATE_KEY}\"")
+    endif()
+    if(NOT DOA2_UPDATE_KEY AND NOT DOA2_VERSION STREQUAL "")
+        message(STATUS "no update_key.pub: this version can't install an update, and opens the releases page")
+    endif()
+    set_property(SOURCE ${PORT}/sdl/update_install.c APPEND PROPERTY INCLUDE_DIRECTORIES ${MINIZ} ${PORT}/ext/monocypher)
 endif()
 target_link_libraries(doa2 PRIVATE doa2_board doa2_ext m)
 target_link_options(doa2 PRIVATE @${OUT}/host_defsyms.rsp)

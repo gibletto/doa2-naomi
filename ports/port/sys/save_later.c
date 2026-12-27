@@ -36,10 +36,10 @@ static enum { NO_THREAD, RUNS, NONE_TO_BE_HAD } state;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t wake = PTHREAD_COND_INITIALIZER, idle = PTHREAD_COND_INITIALIZER;
 
-/* the first job that is due, or -1 (lock held) */
+/* a job that is due, or -1 (lock held). The log's was the first asked for, and is the last to go: the player's files come before it */
 static int due(void) {
     int i;
-    for (i = 0; i < njobs; i++) {
+    for (i = njobs - 1; i >= 0; i--) {
         if (jobs[i].due) {
             return i;
         }

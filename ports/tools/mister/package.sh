@@ -2,14 +2,18 @@
 # usage: tools/mister/package.sh VERSION OUTDIR   (Git Bash)
 # The MiSTer package: OUTDIR/doa2-mister-VERSION.tar.gz (files below /media/fat, with games/doa2/MANIFEST) and
 # doa2_setup.sh beside it, which installs it. PND_EXE: the game (build/mister/doa2-pinedra); WRAPPER: MiSTer_DOA2
-# (build-hps.sh's, in build/mister).
+# (build-hps.sh's, in build/mister), which must be the one built and tried on a MiSTer; WRAPPER_SHA: another's sha256.
 set -e
 v=${1:?usage: package.sh VERSION OUTDIR} out=${2:?usage: package.sh VERSION OUTDIR}
 port=$(cd "$(dirname "$0")/../.." && pwd)
 exe=${PND_EXE:-$port/build/mister/doa2-pinedra} wrapper=${WRAPPER:-$port/build/mister/MiSTer_DOA2}
 name=doa2-mister-$v
+sha=${WRAPPER_SHA:-79b5738ceab833661a269dce0e8cc9d074eeecf7257ab1c0a3b5b5006536077d}
 t=$(sh "$port/tools/when.sh")
 grep -q "netplay on" "$exe" || { echo "$exe is a build without netplay: not what a player gets" >&2; exit 1; }
+[ -s "$wrapper" ] || { echo "$wrapper is missing or empty: no package" >&2; exit 1; }
+is=$(sha256sum < "$wrapper" | cut -c1-64)
+[ "$is" = "$sha" ] || { echo "$wrapper isn't the wrapper to ship: its sha256 is $is, not $sha: no package" >&2; exit 1; }
 s=$out/$name
 [ ! -e "$s" ] || { echo "$s is there: another OUTDIR, please" >&2; exit 1; }       # nothing is removed here
 mkdir -p "$s/games/doa2/bin" "$s/games/doa2/licenses/MiSTer_DOA2/source" "$s/_Other" "$s/Scripts"
