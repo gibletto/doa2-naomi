@@ -1,0 +1,8 @@
+; The end of the cart's program, which the link doesn't make: two zero bytes, then 0xFF up to the loader's 16
+; blocks. The clones' programs end the same way. No tool of the SDK writes this, so whoever made the ROMs did.
+
+          .SECTION  TAIL,DATA,ALIGN=4
+          .DATA.W   0
+          .DATAB.B  H'76,H'FF
+
+          .END

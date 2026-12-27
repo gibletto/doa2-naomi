@@ -1,0 +1,2115 @@
+; matrix: hand-written matrix and vector routines, on the SH-4's back bank of registers (XMTRX),
+; which is also the NAOMI library's current matrix. A MATRIX is four rows of four Floats, a VECTOR
+; three Floats, an angle H'10000 to the turn. "The matrix" is the current one. Floats come in fr4 on
+; and integers and addresses in r4 on, as a C routine's arguments do. Each routine starts a cache line.
+
+          .SECTION  P$32,CODE,ALIGN=32
+          .EXPORT   _fsca_sin, _fsca_cos, _mtx_mul2, _mtx_load_pref, _mtx_load_d
+          .EXPORT   _mtx_store_d, _mtx_load, _mtx_mul_store, _mtx_store, _mtx_load_gbr
+          .EXPORT   _mtx_list_set, _mtx_list_mul, _mtx_mul_pref, _mtx_mul, _mtx_mul_d
+          .EXPORT   _vec_turn_unit, _fsrra_rsqrt, _vec_normal, _vec_calc_n
+          .EXPORT   _vec_turn_n, _vec_mix_unit, _vec_sub_unit, _vec_add_scale
+          .EXPORT   _vec_add, _mtx_mix, _vec_normal2, _mtx_load_top, _vec_scale
+          .EXPORT   _vec_scale_to, _vec_set_length, _vec_set_length_to, _obj_put_lit_a
+          .EXPORT   _obj_put_lit, _obj_put, _obj_put_a, _mtx_load33
+          .EXPORT   _mtx_store33, _mtx_rot_x, _mtx_rot_y, _mtx_rot_z, _mtx_move_y
+          .EXPORT   _vec_set_ang, _mtx_load_calc, _mtx_load_turned, _mtx_copy
+          .EXPORT   _mtx_copy_load, _mtx_scale_xy, _swing_pos_set, _vec_ofs
+          .EXPORT   _vec_follow, _vec_step, _vec_calc_xyz, _vec_calc_self, _vec_calc
+          .EXPORT   _vtx_mix, _vtx_mix2, _vtx_add, _vtx_copy, _fatan2, _fatan
+          .EXPORT   _xyz_length, _cache_invalidate, _cache_purge, _cache_write_back
+          .EXPORT   _vec_look_ang, _obj_put_ml_a, _obj_put_ml, _obj_put_ml_unlit
+          .IMPORT   _displaypolygondata_sidx_trnsl, _displaypolygondata_trnsl_ml
+          .IMPORT   _nlLightModelTrans, _nlMatrixStack, _nlPopMatrix, _nlPushMatrix
+          .IMPORT   _nl_light_direction, _nl_objput_param
+          .IMPORT   _nl_projConvMat, _nl_projectMatrix
+
+          .ALIGN    32
+; Float fsca_sin( Sint32 ang )
+_fsca_sin:
+          lds       r4,fpul
+          .DATA.W   H'F0FD              ; fsca fpul,dr0
+          rts
+          nop
+
+          .ALIGN    32
+; Float fsca_cos( Sint32 ang )
+_fsca_cos:
+          lds       r4,fpul
+          .DATA.W   H'F0FD              ; fsca fpul,dr0
+          rts
+          fmov      fr1,fr0
+
+          .ALIGN    32
+; void mtx_mul2( MATRIX *m, MATRIX *n ): current = n * m
+_mtx_mul2:
+          fmov.s    fr15,@-r15
+          fmov.s    fr14,@-r15
+          fmov.s    fr13,@-r15
+          flds      fr12,fpul
+          fschg
+          fmov.d    @r4+,xd0
+          fmov.d    @r4+,xd2
+          fmov.d    @r4+,xd4
+          fmov.d    @r4+,xd6
+          fmov.d    @r4+,xd8
+          fmov.d    @r4+,xd10
+          fmov.d    @r4+,xd12
+          fmov.d    @r4+,xd14
+          fschg
+          fmov.s    @r5+,fr0
+          fmov.s    @r5+,fr1
+          fmov.s    @r5+,fr2
+          fmov.s    @r5+,fr3
+          fmov.s    @r5+,fr4
+          fmov.s    @r5+,fr5
+          fmov.s    @r5+,fr6
+          ftrv      xmtrx,fv0
+          fmov.s    @r5+,fr7
+          fmov.s    @r5+,fr8
+          fmov.s    @r5+,fr9
+          fmov.s    @r5+,fr10
+          ftrv      xmtrx,fv4
+          fmov.s    @r5+,fr11
+          fmov.s    @r5+,fr12
+          fmov.s    @r5+,fr13
+          fmov.s    @r5+,fr14
+          ftrv      xmtrx,fv8
+          fmov.s    @r5+,fr15
+          ftrv      xmtrx,fv12
+          frchg
+          fsts      fpul,fr12
+          fmov.s    @r15+,fr13
+          fmov.s    @r15+,fr14
+          rts
+          fmov.s    @r15+,fr15
+
+          .ALIGN    32
+; void mtx_load_pref( MATRIX *m ): current = m, prefetched
+_mtx_load_pref:
+          pref      @r4
+          frchg
+          fmov.s    @r4+,fr0
+          fmov.s    @r4+,fr1
+          fmov.s    @r4+,fr2
+          fmov.s    @r4+,fr3
+          fmov.s    @r4+,fr4
+          fmov.s    @r4+,fr5
+          fmov.s    @r4+,fr6
+          fmov.s    @r4+,fr7
+          fmov.s    @r4+,fr8
+          fmov.s    @r4+,fr9
+          fmov.s    @r4+,fr10
+          fmov.s    @r4+,fr11
+          fmov.s    @r4+,fr12
+          fmov.s    @r4+,fr13
+          fmov.s    @r4+,fr14
+          fmov.s    @r4+,fr15
+          frchg
+          rts
+          nop
+
+          .ALIGN    32
+; void mtx_load_d( MATRIX *m ): current = m, by doubles
+_mtx_load_d:
+          fschg
+          fmov.d    @r4+,xd0
+          fmov.d    @r4+,xd2
+          fmov.d    @r4+,xd4
+          fmov.d    @r4+,xd6
+          fmov.d    @r4+,xd8
+          fmov.d    @r4+,xd10
+          fmov.d    @r4+,xd12
+          fmov.d    @r4+,xd14
+          fschg
+          rts
+          nop
+
+          .ALIGN    32
+; void mtx_store_d( MATRIX *m ): m = current, by doubles
+_mtx_store_d:
+          add       #64,r4
+          fschg
+          fmov.d    xd14,@-r4
+          fmov.d    xd12,@-r4
+          fmov.d    xd10,@-r4
+          fmov.d    xd8,@-r4
+          fmov.d    xd6,@-r4
+          fmov.d    xd4,@-r4
+          fmov.d    xd2,@-r4
+          fmov.d    xd0,@-r4
+          fschg
+          rts
+          nop
+
+          .ALIGN    32
+; void mtx_load( MATRIX *m ): current = m
+_mtx_load:
+          frchg
+          fmov.s    @r4+,fr0
+          fmov.s    @r4+,fr1
+          fmov.s    @r4+,fr2
+          fmov.s    @r4+,fr3
+          fmov.s    @r4+,fr4
+          fmov.s    @r4+,fr5
+          fmov.s    @r4+,fr6
+          fmov.s    @r4+,fr7
+          fmov.s    @r4+,fr8
+          fmov.s    @r4+,fr9
+          fmov.s    @r4+,fr10
+          fmov.s    @r4+,fr11
+          fmov.s    @r4+,fr12
+          fmov.s    @r4+,fr13
+          fmov.s    @r4+,fr14
+          fmov.s    @r4+,fr15
+          frchg
+          rts
+          nop
+
+          .ALIGN    32
+; void mtx_mul_store( MATRIX *m, MATRIX *dst ): dst = current = m * current
+_mtx_mul_store:
+          pref      @r4
+          fmov.s    fr15,@-r15
+          fmov.s    fr14,@-r15
+          fmov.s    fr13,@-r15
+          flds      fr12,fpul
+          add       #16,r5
+          fmov.s    @r4+,fr0
+          fmov.s    @r4+,fr1
+          fmov.s    @r4+,fr2
+          fmov.s    @r4+,fr3
+          fmov.s    @r4+,fr4
+          fmov.s    @r4+,fr5
+          fmov.s    @r4+,fr6
+          ftrv      xmtrx,fv0
+          fmov.s    @r4+,fr7
+          fmov.s    @r4+,fr8
+          fmov.s    fr3,@-r5
+          fmov.s    fr2,@-r5
+          fmov.s    fr1,@-r5
+          fmov.s    fr0,@-r5
+          fmov.s    @r4+,fr9
+          fmov.s    @r4+,fr10
+          add       #32,r5
+          ftrv      xmtrx,fv4
+          fmov.s    @r4+,fr11
+          fmov.s    @r4+,fr12
+          fmov.s    fr7,@-r5
+          fmov.s    fr6,@-r5
+          fmov.s    fr5,@-r5
+          fmov.s    fr4,@-r5
+          fmov.s    @r4+,fr13
+          fmov.s    @r4+,fr14
+          add       #32,r5
+          ftrv      xmtrx,fv8
+          fmov.s    @r4+,fr15
+          fmov.s    fr11,@-r5
+          fmov.s    fr10,@-r5
+          fmov.s    fr9,@-r5
+          fmov.s    fr8,@-r5
+          ftrv      xmtrx,fv12
+          add       #32,r5
+          fmov.s    fr15,@-r5
+          fmov.s    fr14,@-r5
+          fmov.s    fr13,@-r5
+          fmov.s    fr12,@-r5
+          frchg
+          fsts      fpul,fr12
+          fmov.s    @r15+,fr13
+          fmov.s    @r15+,fr14
+          rts
+          fmov.s    @r15+,fr15
+
+          .ALIGN    32
+; void mtx_store( MATRIX *m ): m = current
+_mtx_store:
+          mov       r4,r0
+          add       #64,r4
+          frchg
+          add       #32,r0
+          fmov.s    fr15,@-r4
+          fmov.s    fr7,@-r0
+          fmov.s    fr14,@-r4
+          fmov.s    fr6,@-r0
+          fmov.s    fr13,@-r4
+          fmov.s    fr5,@-r0
+          fmov.s    fr12,@-r4
+          fmov.s    fr4,@-r0
+          fmov.s    fr11,@-r4
+          fmov.s    fr3,@-r0
+          fmov.s    fr10,@-r4
+          fmov.s    fr2,@-r0
+          fmov.s    fr9,@-r4
+          fmov.s    fr1,@-r0
+          fmov.s    fr8,@-r4
+          fmov.s    fr0,@-r0
+          rts
+          frchg
+
+          .ALIGN    32
+; void mtx_load_gbr( void ): current = the matrix GBR is on
+_mtx_load_gbr:
+          stc       gbr,r0
+          frchg
+          fmov.s    @r0+,fr0
+          fmov.s    @r0+,fr1
+          fmov.s    @r0+,fr2
+          fmov.s    @r0+,fr3
+          fmov.s    @r0+,fr4
+          fmov.s    @r0+,fr5
+          fmov.s    @r0+,fr6
+          fmov.s    @r0+,fr7
+          fmov.s    @r0+,fr8
+          fmov.s    @r0+,fr9
+          fmov.s    @r0+,fr10
+          fmov.s    @r0+,fr11
+          fmov.s    @r0+,fr12
+          fmov.s    @r0+,fr13
+          fmov.s    @r0+,fr14
+          fmov.s    @r0+,fr15
+          frchg
+          rts
+          nop
+
+          .ALIGN    32
+; void mtx_list_set( MATRIX *m ): the matrices mtx_list_mul takes in turn
+_mtx_list_set:
+          mov.l     mtx_list_adr,r0
+          pref      @r4
+          rts
+          mov.l     r4,@r0
+mtx_list_adr: .DATA.L   mtx_list
+
+; void mtx_list_mul( void ): current = the next one * current
+_mtx_list_mul:
+          fmov.s    fr15,@-r15
+          mov.l     mtx_list_adr2,r1
+          fmov.s    fr14,@-r15
+          mov.l     @r1,r0
+          fmov.s    fr13,@-r15
+          flds      fr12,fpul
+          fmov.s    @r0+,fr0
+          fmov.s    @r0+,fr1
+          fmov.s    @r0+,fr2
+          fmov.s    @r0+,fr3
+          fmov.s    @r0+,fr4
+          fmov.s    @r0+,fr5
+          fmov.s    @r0+,fr6
+          ftrv      xmtrx,fv0
+          fmov.s    @r0+,fr7
+          fmov.s    @r0+,fr8
+          fmov.s    @r0+,fr9
+          fmov.s    @r0+,fr10
+          ftrv      xmtrx,fv4
+          fmov.s    @r0+,fr11
+          fmov.s    @r0+,fr12
+          fmov.s    @r0+,fr13
+          fmov.s    @r0+,fr14
+          ftrv      xmtrx,fv8
+          fmov.s    @r0+,fr15
+          pref      @r0
+          ftrv      xmtrx,fv12
+          mov.l     r0,@r1
+          frchg
+          fsts      fpul,fr12
+          fmov.s    @r15+,fr13
+          fmov.s    @r15+,fr14
+          rts
+          fmov.s    @r15+,fr15
+mtx_list_adr2: .DATA.L   mtx_list
+mtx_list: .DATA.L   0                         ; the next matrix mtx_list_mul takes
+
+          .ALIGN    32
+; void mtx_mul_pref( MATRIX *m ): current = m * current, m prefetched
+_mtx_mul_pref:
+          fmov.s    fr15,@-r15
+          pref      @r4
+          fmov.s    fr14,@-r15
+          fmov.s    fr13,@-r15
+          flds      fr12,fpul
+          fmov.s    @r4+,fr0
+          fmov.s    @r4+,fr1
+          fmov.s    @r4+,fr2
+          fmov.s    @r4+,fr3
+          fmov.s    @r4+,fr4
+          fmov.s    @r4+,fr5
+          fmov.s    @r4+,fr6
+          fmov.s    @r4+,fr7
+          ftrv      xmtrx,fv0
+          pref      @r4
+          fmov.s    @r4+,fr8
+          fmov.s    @r4+,fr9
+          fmov.s    @r4+,fr10
+          ftrv      xmtrx,fv4
+          fmov.s    @r4+,fr11
+          fmov.s    @r4+,fr12
+          fmov.s    @r4+,fr13
+          fmov.s    @r4+,fr14
+          ftrv      xmtrx,fv8
+          fmov.s    @r4+,fr15
+          ftrv      xmtrx,fv12
+          frchg
+          fsts      fpul,fr12
+          fmov.s    @r15+,fr13
+          fmov.s    @r15+,fr14
+          rts
+          fmov.s    @r15+,fr15
+
+          .ALIGN    32
+; void mtx_mul( MATRIX *m ): current = m * current
+_mtx_mul:
+          fmov.s    fr15,@-r15
+          fmov.s    fr14,@-r15
+          fmov.s    fr13,@-r15
+          flds      fr12,fpul
+          fmov.s    @r4+,fr0
+          fmov.s    @r4+,fr1
+          fmov.s    @r4+,fr2
+          fmov.s    @r4+,fr3
+          fmov.s    @r4+,fr4
+          fmov.s    @r4+,fr5
+          fmov.s    @r4+,fr6
+          fmov.s    @r4+,fr7
+          ftrv      xmtrx,fv0
+          fmov.s    @r4+,fr8
+          fmov.s    @r4+,fr9
+          fmov.s    @r4+,fr10
+          ftrv      xmtrx,fv4
+          fmov.s    @r4+,fr11
+          fmov.s    @r4+,fr12
+          fmov.s    @r4+,fr13
+          fmov.s    @r4+,fr14
+          ftrv      xmtrx,fv8
+          fmov.s    @r4+,fr15
+          ftrv      xmtrx,fv12
+          frchg
+          fsts      fpul,fr12
+          fmov.s    @r15+,fr13
+          fmov.s    @r15+,fr14
+          rts
+          fmov.s    @r15+,fr15
+
+          .ALIGN    32
+; void mtx_mul_d( MATRIX *m ): the same, by doubles
+_mtx_mul_d:
+          fmov.s    fr15,@-r15
+          fmov.s    fr14,@-r15
+          fmov.s    fr13,@-r15
+          fmov.s    fr12,@-r15
+          fschg
+          fmov.d    @r4+,dr0
+          fmov.d    @r4+,dr2
+          fmov.d    @r4+,dr4
+          fmov.d    @r4+,dr6
+          ftrv      xmtrx,fv0
+          fmov.d    @r4+,dr8
+          fmov.d    @r4+,dr10
+          ftrv      xmtrx,fv4
+          fmov.d    @r4+,dr12
+          fmov.d    @r4+,dr14
+          ftrv      xmtrx,fv8
+          ftrv      xmtrx,fv12
+          frchg
+          fschg
+          fmov.s    @r15+,fr12
+          fmov.s    @r15+,fr13
+          fmov.s    @r15+,fr14
+          rts
+          fmov.s    @r15+,fr15
+
+          .ALIGN    32
+; void vec_turn_unit( VECTOR *v ): turned by the matrix, to length 1
+_vec_turn_unit:
+          fmov.s    @r4+,fr4
+          fmov.s    @r4+,fr5
+          fmov.s    @r4+,fr6
+          fldi0     fr7
+          ftrv      xmtrx,fv4
+          fldi0     fr7
+          fipr      fv4,fv4
+          .DATA.W   H'F77D              ; fsrra fr7
+          fmul      fr7,fr6
+          fmul      fr7,fr5
+          fmul      fr7,fr4
+          fmov.s    fr6,@-r4
+          fmov.s    fr5,@-r4
+          rts
+          fmov.s    fr4,@-r4
+
+          .ALIGN    32
+; Float fsrra_rsqrt( Float x ): 1 / sqrt( x )
+_fsrra_rsqrt:
+          .DATA.W   H'F47D              ; fsrra fr4
+          rts
+          fmov      fr4,fr0
+
+          .ALIGN    32
+; void vec_normal( VECTOR *a, VECTOR *b, VECTOR *c, VECTOR *dst ): a triangle's normal
+_vec_normal:
+          fmov.s    @r6+,fr0
+          fmov.s    @r5+,fr8
+          fmov.s    @r4+,fr1
+          fsub      fr8,fr0
+          fsub      fr1,fr8
+          fmov.s    @r6+,fr5
+          fmov.s    @r5+,fr9
+          fmov.s    @r4+,fr1
+          fsub      fr9,fr5
+          fsub      fr1,fr9
+          fmov.s    @r6,fr6
+          fmov.s    @r5,fr10
+          fmov.s    @r4,fr1
+          fmov      fr5,fr2
+          fsub      fr10,fr6
+          fsub      fr1,fr10
+          fmul      fr8,fr2
+          fmov      fr0,fr1
+          fmov      fr6,fr4
+          fmul      fr10,fr1
+          fmul      fr9,fr4
+          fneg      fr2
+          fneg      fr1
+          fmac      fr0,fr9,fr2
+          fmov      fr6,fr0
+          fneg      fr4
+          fmac      fr0,fr8,fr1
+          fmov      fr5,fr0
+          fldi0     fr3
+          fmac      fr0,fr10,fr4
+          fmov      fr4,fr0
+          fipr      fv0,fv0
+          add       #12,r7
+          .DATA.W   H'F37D              ; fsrra fr3
+          fmul      fr3,fr2
+          fmul      fr3,fr1
+          fmov.s    fr2,@-r7
+          fmul      fr3,fr0
+          fmov.s    fr1,@-r7
+          rts
+          fmov.s    fr0,@-r7
+
+          .ALIGN    32
+; void vec_calc_n( VECTOR *src, VECTOR *dst, Sint32 n ): n + 1 points by the matrix
+_vec_calc_n:
+          fmov.s    @r4+,fr4
+          fmov.s    @r4+,fr5
+          fmov.s    @r4+,fr6
+          fldi1     fr7
+          add       #-1,r6
+          ftrv      xmtrx,fv4
+          add       #12,r5
+          cmp/pz    r6
+          fmov.s    fr6,@-r5
+          fmov.s    fr5,@-r5
+          fmov.s    fr4,@-r5
+          bt/s      _vec_calc_n
+          add       #12,r5
+          rts
+          nop
+
+          .ALIGN    32
+; void vec_turn_n( VECTOR *src, VECTOR *dst, Sint32 n ): n + 1 vectors turned by it
+_vec_turn_n:
+          fmov.s    @r4+,fr4
+          fmov.s    @r4+,fr5
+          fmov.s    @r4+,fr6
+          fldi0     fr7
+          add       #-1,r6
+          ftrv      xmtrx,fv4
+          add       #12,r5
+          cmp/pz    r6
+          fmov.s    fr6,@-r5
+          fmov.s    fr5,@-r5
+          fmov.s    fr4,@-r5
+          bt/s      _vec_turn_n
+          add       #12,r5
+          rts
+          nop
+
+          .ALIGN    32
+; void vec_mix_unit( VECTOR *a, VECTOR *b, VECTOR *dst, Float s, Float t ): a * s + b * t, to length 1
+_vec_mix_unit:
+          fmov      fr5,fr0
+          fmov.s    @r4+,fr8
+          fmov.s    @r5+,fr5
+          fmul      fr4,fr8
+          fmov.s    @r4+,fr1
+          fmac      fr0,fr5,fr8
+          fmov.s    @r5+,fr6
+          fmul      fr4,fr1
+          fmov.s    @r4,fr2
+          fmac      fr0,fr6,fr1
+          fmov.s    @r5,fr7
+          fmul      fr4,fr2
+          fldi0     fr3
+          fmac      fr0,fr7,fr2
+          fmov      fr8,fr0
+          fipr      fv0,fv0
+          .DATA.W   H'F37D              ; fsrra fr3
+          add       #12,r6
+          fmul      fr3,fr2
+          fmul      fr3,fr1
+          fmov.s    fr2,@-r6
+          fmul      fr3,fr0
+          fmov.s    fr1,@-r6
+          rts
+          fmov.s    fr0,@-r6
+
+          .ALIGN    32
+; void vec_sub_unit( VECTOR *a, VECTOR *b, VECTOR *dst, Float s ): ( a - b ) * s, to length 1
+_vec_sub_unit:
+          fmov      fr4,fr0
+          fmov.s    @r4+,fr8
+          fneg      fr0
+          fmov.s    @r5+,fr5
+          fmul      fr4,fr8
+          fmov.s    @r4+,fr1
+          fmac      fr0,fr5,fr8
+          fmov.s    @r5+,fr6
+          fmul      fr4,fr1
+          fmov.s    @r4,fr2
+          fmac      fr0,fr6,fr1
+          fmov.s    @r5,fr7
+          fmul      fr4,fr2
+          fldi0     fr3
+          fmac      fr0,fr7,fr2
+          fmov      fr8,fr0
+          fipr      fv0,fv0
+          .DATA.W   H'F37D              ; fsrra fr3
+          add       #12,r6
+          fmul      fr3,fr2
+          fmul      fr3,fr1
+          fmov.s    fr2,@-r6
+          fmul      fr3,fr0
+          fmov.s    fr1,@-r6
+          rts
+          fmov.s    fr0,@-r6
+
+          .ALIGN    32
+; void vec_add_scale( VECTOR *a, VECTOR *b, VECTOR *dst, Float s ): ( a + b ) * s
+_vec_add_scale:
+          fldi1     fr0
+          fmov      fr4,fr0
+          fmov.s    @r4+,fr8
+          fmov.s    @r5+,fr5
+          fmul      fr4,fr8
+          fmov.s    @r4+,fr1
+          fmac      fr0,fr5,fr8
+          fmov.s    @r5+,fr6
+          fmul      fr4,fr1
+          fmov.s    @r4,fr2
+          fmac      fr0,fr6,fr1
+          fmov.s    @r5,fr7
+          fmul      fr4,fr2
+          add       #12,r6
+          fmac      fr0,fr7,fr2
+          fmov.s    fr2,@-r6
+          fmov.s    fr1,@-r6
+          rts
+          fmov.s    fr8,@-r6
+
+          .ALIGN    32
+; void vec_add( VECTOR *v, VECTOR *a ): v += a
+_vec_add:
+          fmov.s    @r4+,fr0
+          fmov.s    @r5+,fr4
+          fmov.s    @r4+,fr1
+          fmov.s    @r5+,fr5
+          fmov.s    @r4,fr2
+          fmov.s    @r5,fr6
+          fadd      fr5,fr1
+          fadd      fr6,fr2
+          fadd      fr4,fr0
+          fmov.s    fr2,@r4
+          fmov.s    fr1,@-r4
+          rts
+          fmov.s    fr0,@-r4
+
+          .ALIGN    32
+; void mtx_mix( Float *a, Float *b, MATRIX *dst, Float t ): two 3 x 3 turns, a * t + b * ( 1 - t )
+_mtx_mix:
+          fldi1     fr9
+          mov.l     rows,r0
+          fsub      fr4,fr9
+mix_row:
+          fmov.s    @r4+,fr8
+          fmov.s    @r5+,fr5
+          fmul      fr4,fr8
+          fmov      fr9,fr0
+          fmov.s    @r4+,fr1
+          fmac      fr0,fr5,fr8
+          fmov.s    @r5+,fr6
+          fmul      fr4,fr1
+          fmov.s    @r4+,fr2
+          fmac      fr0,fr6,fr1
+          fmov.s    @r5+,fr7
+          fmul      fr4,fr2
+          fldi0     fr3
+          fmac      fr0,fr7,fr2
+          fmov      fr8,fr0
+          fipr      fv0,fv0
+          add       #12,r6
+          .DATA.W   H'F37D              ; fsrra fr3
+          dt        r0
+          fmul      fr3,fr2
+          fmul      fr3,fr1
+          fmov.s    fr2,@-r6
+          fmul      fr3,fr0
+          fmov.s    fr1,@-r6
+          fmov.s    fr0,@-r6
+          bf/s      mix_row
+          add       #16,r6
+          rts
+          nop
+rows:     .DATA.L   3
+
+          .ALIGN    32
+; void vec_normal2( VECTOR *a, VECTOR *b, VECTOR *c, VECTOR *dst ): as vec_normal
+_vec_normal2:
+          fmov.s    @r6+,fr8
+          fmov.s    @r5+,fr0
+          fmov.s    @r4+,fr1
+          fsub      fr0,fr8
+          fsub      fr1,fr0
+          fmov.s    @r6+,fr9
+          fmov.s    @r5+,fr5
+          fmov.s    @r4+,fr1
+          fsub      fr5,fr9
+          fsub      fr1,fr5
+          fmov.s    @r6,fr10
+          fmov.s    @r5,fr6
+          fmov.s    @r4,fr1
+          fmov      fr5,fr2
+          fsub      fr6,fr10
+          fsub      fr1,fr6
+          fmul      fr8,fr2
+          fmov      fr0,fr1
+          fmov      fr6,fr4
+          fmul      fr10,fr1
+          fmul      fr9,fr4
+          fneg      fr2
+          fneg      fr1
+          fmac      fr0,fr9,fr2
+          fmov      fr6,fr0
+          fneg      fr4
+          fmac      fr0,fr8,fr1
+          fmov      fr5,fr0
+          fldi0     fr3
+          fmac      fr0,fr10,fr4
+          fmov      fr4,fr0
+          fipr      fv0,fv0
+          add       #12,r7
+          .DATA.W   H'F37D              ; fsrra fr3
+          fmul      fr3,fr2
+          fmul      fr3,fr1
+          fmov.s    fr2,@-r7
+          fmul      fr3,fr0
+          fmov.s    fr1,@-r7
+          rts
+          fmov.s    fr0,@-r7
+
+          .ALIGN    32
+; void mtx_load_top( MATRIX *m ): as mtx_load_d; the library's stack is looked up and not used
+_mtx_load_top:
+          mov.l     stack_top,r0
+          mov.l     @r0,r0
+          add       #-64,r0
+          fschg
+          fmov.d    @r4+,xd0
+          fmov.d    @r4+,xd2
+          fmov.d    @r4+,xd4
+          fmov.d    @r4+,xd6
+          fmov.d    @r4+,xd8
+          fmov.d    @r4+,xd10
+          fmov.d    @r4+,xd12
+          fmov.d    @r4+,xd14
+          rts
+          fschg
+stack_top: .DATA.L   _nlMatrixStack+8
+
+          .ALIGN    32
+; a line left empty
+          .AREPEAT  16
+          nop
+          .AENDR
+
+; void vec_scale( VECTOR *v, Float s )
+_vec_scale:
+          fmov.s    @r4+,fr0
+          fmov.s    @r4+,fr1
+          fmov.s    @r4+,fr2
+          fmul      fr4,fr1
+          fmul      fr4,fr2
+          fmul      fr4,fr0
+          fmov.s    fr2,@-r4
+          fmov.s    fr1,@-r4
+          rts
+          fmov.s    fr0,@-r4
+
+          .ALIGN    32
+; void vec_scale_to( VECTOR *dst, VECTOR *v, Float s )
+_vec_scale_to:
+          fmov.s    @r5+,fr0
+          fmov.s    @r5+,fr1
+          fmov.s    @r5,fr2
+          fmul      fr4,fr1
+          fmul      fr4,fr2
+          add       #12,r4
+          fmul      fr4,fr0
+          fmov.s    fr2,@-r4
+          fmov.s    fr1,@-r4
+          rts
+          fmov.s    fr0,@-r4
+
+          .ALIGN    32
+; void vec_set_length( VECTOR *v, Float len )
+_vec_set_length:
+          fmov.s    @r4+,fr0
+          fmov.s    @r4+,fr1
+          fmov.s    @r4+,fr2
+          fldi0     fr3
+          fipr      fv0,fv0
+          fsqrt     fr3
+          fdiv      fr3,fr4
+          fmul      fr4,fr2
+          fmul      fr4,fr1
+          fmov.s    fr2,@-r4
+          fmul      fr4,fr0
+          fmov.s    fr1,@-r4
+          rts
+          fmov.s    fr0,@-r4
+
+          .ALIGN    32
+; void vec_set_length_to( VECTOR *dst, VECTOR *v, Float len )
+_vec_set_length_to:
+          fmov.s    @r5+,fr0
+          fmov.s    @r5+,fr1
+          fmov.s    @r5,fr2
+          fldi0     fr3
+          fipr      fv0,fv0
+          add       #12,r4
+          fsqrt     fr3
+          fdiv      fr3,fr4
+          fmul      fr4,fr2
+          fmul      fr4,fr1
+          fmov.s    fr2,@-r4
+          fmul      fr4,fr0
+          fmov.s    fr1,@-r4
+          rts
+          fmov.s    fr0,@-r4
+
+          .ALIGN    32
+; void obj_put_lit_a( Sint32 *obj, Float a )
+_obj_put_lit_a:
+          mov.l     r14,@-r15
+          mov.l     light_vec,r6
+          sts.l     pr,@-r15
+          bra       put_lit
+          fmov.s    fr4,@-r15
+          .DATA.W   0
+light_vec: .DATA.L   _nl_objput_param+24
+; an empty routine
+          rts
+          nop
+
+          .ALIGN    32
+; void obj_put_lit( Sint32 *obj ): the light turned into the model's matrix, then as obj_put
+_obj_put_lit:
+          mov.l     r14,@-r15
+          fldi1     fr0
+          sts.l     pr,@-r15
+          mov.l     light_vec2,r6
+          fmov.s    fr0,@-r15
+put_lit:
+          mov.l     nl_light_direction_adr,r5
+          frchg
+          flds      fr1,fpul
+          fmov      fr4,fr1
+          fsts      fpul,fr4
+          flds      fr2,fpul
+          fmov      fr8,fr2
+          fsts      fpul,fr8
+          flds      fr6,fpul
+          fmov      fr9,fr6
+          fsts      fpul,fr9
+          frchg
+          fmov.s    @r5+,fr0
+          fldi0     fr3
+          fmov.s    @r5+,fr1
+          fmov      fr0,fr4
+          fmov.s    @r5+,fr2
+          fmov      fr1,fr5
+          fmov.s    @r5,fr6
+          ftrv      xmtrx,fv0
+          fldi0     fr7
+          fmov.s    fr2,@r6
+          ftrv      xmtrx,fv4
+          fmov.s    fr1,@-r6
+          fldi0     fr7
+          mova      light_len,r0
+          fipr      fv4,fv4
+          mov       r6,r5
+          fmov.s    @r0,fr2
+          .DATA.W   H'F77D              ; fsrra fr7
+          mov       r4,r14
+          fmul      fr7,fr2
+          fmov.s    fr0,@-r6
+          add       #-12,r5
+          fmul      fr2,fr6
+          fmul      fr2,fr5
+          fmov.s    fr6,@r5
+          fmul      fr2,fr4
+          fmov.s    fr5,@-r5
+          fmov.s    fr4,@-r5
+          frchg
+          flds      fr1,fpul
+          fmov      fr4,fr1
+          fsts      fpul,fr4
+          flds      fr2,fpul
+          fmov      fr8,fr2
+          fsts      fpul,fr8
+          flds      fr6,fpul
+          fmov      fr9,fr6
+          fsts      fpul,fr9
+          mov.l     view_top,r4
+          fschg
+          mov.l     stack_top2,r1
+          mov.l     @r1,r2
+          mov       r1,r3
+          add       #64,r2
+          add       #-8,r3
+          mov.l     r2,@r1
+          mov.w     @r3,r0
+          fmov.d    dr14,@-r2
+          add       #1,r0
+          fmov.d    dr12,@-r2
+          mov.w     r0,@r3
+          fmov.d    dr10,@-r2
+          mov.l     @r4,r3
+          fmov.d    dr8,@-r2
+          fmov.d    dr6,@-r2
+          fmov.d    dr4,@-r2
+          fmov.d    dr2,@-r2
+          fmov.d    dr0,@-r2
+          fmov.d    @r3+,dr0
+          add       #64,r2
+          fmov.d    @r3+,dr2
+          mov       r2,r4
+          fmov.d    @r3+,dr4
+          fmov.d    @r3+,dr6
+          fmov.d    @r3+,dr8
+          fmov.d    @r3+,dr10
+          fmov.d    @r3+,dr12
+          fmov.d    @r3+,dr14
+          fschg
+          frchg
+          bsr       _mtx_mul_d
+          add       #-64,r4
+          mov.l     nl_projConvMat_adr,r3
+          fschg
+          fmov.d    xd14,@-r3
+          fmov.d    xd12,@-r3
+          fmov.d    xd10,@-r3
+          fmov.d    xd8,@-r3
+          fmov.d    xd6,@-r3
+          fmov.d    xd4,@-r3
+          fmov.d    xd2,@-r3
+          fmov.d    xd0,@-r3
+          fschg
+          bra       obj_put_sub
+          nop
+light_vec2: .DATA.L   _nl_objput_param+24
+nl_light_direction_adr: .DATA.L   _nl_light_direction
+view_top: .DATA.L   _nlMatrixStack+44
+stack_top2: .DATA.L   _nlMatrixStack+8
+nl_projConvMat_adr: .DATA.L   _nl_projConvMat
+light_len: .DATA.L   H'43DA4000          ; 436.5
+          .DATA.L   0, 0, 0
+; an empty routine
+          rts
+          nop
+
+          .ALIGN    32
+; void obj_put( Sint32 *obj ): a model with the current matrix
+_obj_put:
+          fldi1     fr0
+          mov.l     r14,@-r15
+          mov.l     nlPushMatrix_adr,r3
+          sts.l     pr,@-r15
+          mov       r4,r14
+          fmov.s    fr0,@-r15
+          jsr       @r3
+          mov       #0,r4
+          bra       obj_put_sub
+          nop
+nlPushMatrix_adr: .DATA.L   _nlPushMatrix
+
+          .ALIGN    32
+; void obj_put_a( Sint32 *obj, Float a )
+_obj_put_a:
+          mov.l     r14,@-r15
+          mov.l     nlPushMatrix_adr2,r3
+          sts.l     pr,@-r15
+          mov       r4,r14
+          fmov.s    fr4,@-r15
+          jsr       @r3
+          mov       #0,r4
+          bra       obj_put_sub
+          nop
+          .DATA.W   0
+nlPushMatrix_adr2: .DATA.L   _nlPushMatrix
+
+          .ALIGN    32
+; the end of all four: the screen's matrix made, the model's polygons, the matrix put back
+obj_put_sub:
+          mov.l     nl_projConvMat_adr2,r4
+          frchg
+          fmov.s    @r4+,fr1
+          fmov.s    @r4,fr2
+          add       #8,r4
+          fmov.s    @r4,fr3
+          fmov.s    @r4+,fr0
+          fneg      fr3
+          fmov.s    @r4+,fr5
+          fmov.s    @r4,fr6
+          add       #8,r4
+          fmov.s    @r4,fr7
+          fmov.s    @r4+,fr4
+          fneg      fr7
+          fmov.s    @r4+,fr9
+          fmov.s    @r4,fr10
+          add       #8,r4
+          fmov.s    @r4,fr11
+          fmov.s    @r4+,fr8
+          fneg      fr11
+          fmov.s    @r4+,fr13
+          fmov.s    @r4,fr14
+          add       #8,r4
+          fmov.s    @r4,fr15
+          fmov.s    @r4+,fr12
+          fneg      fr15
+          frchg
+          mov.l     nl_projectMatrix_adr,r4
+          bsr       _mtx_mul_d
+          nop
+          mov.l     nl_objput_param_adr,r5
+          fmov.s    @r15+,fr4
+          mov.l     displaypolygondata_sidx_trnsl_adr,r3
+          jsr       @r3
+          mov       r14,r4
+          mov.l     nlPopMatrix_adr,r3
+          mov       #1,r4
+          lds.l     @r15+,pr
+          jmp       @r3
+          mov.l     @r15+,r14
+nl_projConvMat_adr2: .DATA.L   _nl_projConvMat
+nl_projectMatrix_adr: .DATA.L   _nl_projectMatrix
+nl_objput_param_adr: .DATA.L   _nl_objput_param
+displaypolygondata_sidx_trnsl_adr: .DATA.L   _displaypolygondata_sidx_trnsl
+nlPopMatrix_adr: .DATA.L   _nlPopMatrix
+
+          .ALIGN    32
+; void mtx_load33( Float *m ): the current one's turn from 3 x 3
+_mtx_load33:
+          frchg
+          fmov.s    @r4+,fr0
+          fmov.s    @r4+,fr1
+          fmov.s    @r4+,fr2
+          fldi0     fr3
+          fmov.s    @r4+,fr4
+          fmov.s    @r4+,fr5
+          fmov.s    @r4+,fr6
+          fldi0     fr7
+          fmov.s    @r4+,fr8
+          fmov.s    @r4+,fr9
+          fmov.s    @r4+,fr10
+          fldi0     fr11
+          rts
+          frchg
+
+          .ALIGN    32
+; void mtx_store33( Float *m )
+_mtx_store33:
+          add       #36,r4
+          frchg
+          fmov.s    fr10,@-r4
+          fmov.s    fr9,@-r4
+          fmov.s    fr8,@-r4
+          fmov.s    fr6,@-r4
+          fmov.s    fr5,@-r4
+          fmov.s    fr4,@-r4
+          fmov.s    fr2,@-r4
+          fmov.s    fr1,@-r4
+          fmov.s    fr0,@-r4
+          rts
+          frchg
+
+          .ALIGN    32
+; void mtx_rot_x( Sint32 ang )
+_mtx_rot_x:
+          lds       r4,fpul
+          fldi0     fr4
+          .DATA.W   H'F0FD              ; fsca fpul,dr0
+          fldi0     fr3
+          fmov      fr0,fr2
+          fmov      fr1,fr6
+          fldi0     fr0
+          fmov      fr2,fr5
+          fldi0     fr7
+          ftrv      xmtrx,fv0
+          fneg      fr5
+          ftrv      xmtrx,fv4
+          fschg
+          fmov      dr0,xd4
+          fmov      dr2,xd6
+          fmov      dr4,xd8
+          fmov      dr6,xd10
+          rts
+          fschg
+
+          .ALIGN    32
+; void mtx_rot_y( Sint32 ang )
+_mtx_rot_y:
+          lds       r4,fpul
+          fldi0     fr1
+          .DATA.W   H'F4FD              ; fsca fpul,dr4
+          fldi0     fr3
+          fmov      fr4,fr2
+          fmov      fr5,fr0
+          fneg      fr2
+          fldi0     fr7
+          ftrv      xmtrx,fv0
+          fmov      fr5,fr6
+          fldi0     fr5
+          ftrv      xmtrx,fv4
+          fschg
+          fmov      dr0,xd0
+          fmov      dr2,xd2
+          fmov      dr4,xd8
+          fmov      dr6,xd10
+          rts
+          fschg
+
+          .ALIGN    32
+; void mtx_rot_z( Sint32 ang )
+_mtx_rot_z:
+          lds       r4,fpul
+          fldi0     fr2
+          .DATA.W   H'F4FD              ; fsca fpul,dr4
+          fldi0     fr3
+          fldi0     fr6
+          fmov      fr5,fr0
+          fmov      fr4,fr1
+          fneg      fr4
+          ftrv      xmtrx,fv0
+          fldi0     fr7
+          ftrv      xmtrx,fv4
+          fschg
+          fmov      dr0,xd0
+          fmov      dr2,xd2
+          fmov      dr4,xd4
+          fmov      dr6,xd6
+          rts
+          fschg
+
+          .ALIGN    32
+; void mtx_move_y( Float y )
+_mtx_move_y:
+          fmov      fr4,fr5
+          fldi0     fr6
+          fldi0     fr4
+          fldi1     fr7
+          ftrv      xmtrx,fv4
+          fschg
+          fmov      dr4,xd12
+          fmov      dr6,xd14
+          rts
+          fschg
+
+          .ALIGN    32
+; void vec_set_ang( VECTOR *v, Sint32 ang ): x and z turned to an angle, as long as they were
+_vec_set_ang:
+          mov.l     z_ofs,r0
+          fmov.s    @r4,fr2
+          lds       r5,fpul
+          fmov.s    @(r0,r4),fr3
+          fmov      fr2,fr4
+          fmov      fr3,fr5
+          fmul      fr4,fr2
+          fmul      fr5,fr3
+          .DATA.W   H'F0FD              ; fsca fpul,dr0
+          fadd      fr2,fr3
+          fsqrt     fr3
+          fmul      fr3,fr0
+          fmul      fr3,fr1
+          fmov.s    fr0,@(r0,r4)
+          rts
+          fmov.s    fr1,@r4
+z_ofs:    .DATA.L   8
+
+          .ALIGN    32
+; void mtx_load_calc( MATRIX *m, VECTOR *src, VECTOR *dst ): current = m, and a point by it
+_mtx_load_calc:
+          sts.l     pr,@-r15
+          bsr       _mtx_load_d
+          nop
+          fmov.s    @r5+,fr4
+          fmov.s    @r5+,fr5
+          fmov.s    @r5,fr6
+          fldi0     fr7
+          add       #8,r6
+          ftrv      xmtrx,fv4
+          fmov.s    fr6,@r6
+          fmov.s    fr5,@-r6
+          lds.l     @r15+,pr
+          rts
+          fmov.s    fr4,@-r6
+
+          .ALIGN    32
+; void mtx_load_turned( MATRIX *m ): current = m, rows for columns
+_mtx_load_turned:
+          frchg
+          fmov.s    @r4+,fr0
+          fmov.s    @r4+,fr4
+          fmov.s    @r4+,fr8
+          fmov.s    @r4+,fr12
+          fmov.s    @r4+,fr1
+          fmov.s    @r4+,fr5
+          fmov.s    @r4+,fr9
+          fmov.s    @r4+,fr13
+          fmov.s    @r4+,fr2
+          fmov.s    @r4+,fr6
+          fmov.s    @r4+,fr10
+          fmov.s    @r4+,fr14
+          fmov.s    @r4+,fr3
+          fmov.s    @r4+,fr7
+          fmov.s    @r4+,fr11
+          fmov.s    @r4+,fr15
+          rts
+          frchg
+
+          .ALIGN    32
+; void mtx_copy( MATRIX *dst, MATRIX *src )
+_mtx_copy:
+          mov.l     @r5+,r0
+          mov.l     @r5+,r1
+          mov.l     @r5+,r2
+          mov.l     @r5+,r3
+          add       #16,r4
+          mov.l     @r5+,r6
+          mov.l     @r5+,r7
+          mov.l     r3,@-r4
+          mov.l     r2,@-r4
+          mov.l     r1,@-r4
+          mov.l     r0,@-r4
+          mov.l     @r5+,r2
+          mov.l     @r5+,r3
+          add       #32,r4
+          mov.l     @r5+,r0
+          mov.l     @r5+,r1
+          mov.l     r3,@-r4
+          mov.l     r2,@-r4
+          mov.l     r7,@-r4
+          mov.l     r6,@-r4
+          mov.l     @r5+,r2
+          mov.l     @r5+,r3
+          add       #32,r4
+          mov.l     @r5+,r6
+          mov.l     @r5+,r7
+          mov.l     r3,@-r4
+          mov.l     r2,@-r4
+          mov.l     r1,@-r4
+          mov.l     r0,@-r4
+          mov.l     @r5+,r2
+          add       #32,r4
+          mov.l     @r5+,r3
+          mov.l     r3,@-r4
+          mov.l     r2,@-r4
+          mov.l     r7,@-r4
+          rts
+          mov.l     r6,@-r4
+
+          .ALIGN    32
+; void mtx_copy_load( MATRIX *dst, MATRIX *src ): the same, by doubles; current = src
+_mtx_copy_load:
+          fmov.s    fr15,@-r15
+          fmov.s    fr14,@-r15
+          fmov.s    fr13,@-r15
+          fmov.s    fr12,@-r15
+          fschg
+          frchg
+          fmov.d    @r5+,dr0
+          fmov.d    @r5+,dr2
+          fmov.d    @r5+,dr4
+          fmov.d    @r5+,dr6
+          fmov.d    @r5+,dr8
+          fmov.d    @r5+,dr10
+          fmov.d    @r5+,dr12
+          fmov.d    @r5+,dr14
+          add       #64,r4
+          frchg
+          fmov.d    xd14,@-r4
+          fmov.d    xd12,@-r4
+          fmov.d    xd10,@-r4
+          fmov.d    xd8,@-r4
+          fmov.d    xd6,@-r4
+          fmov.d    xd4,@-r4
+          fmov.d    xd2,@-r4
+          fmov.d    xd0,@-r4
+          fschg
+          fmov.s    @r15+,fr12
+          fmov.s    @r15+,fr13
+          fmov.s    @r15+,fr14
+          rts
+          fmov.s    @r15+,fr15
+
+          .ALIGN    32
+; void mtx_scale_xy( Float x, Float y )
+_mtx_scale_xy:
+          fmov.s    fr5,@-r15
+          fmov.s    fr4,@-r15
+          frchg
+          flds      fr15,fpul
+          fmov.s    @r15+,fr15
+          fmul      fr15,fr0
+          fmul      fr15,fr1
+          fmul      fr15,fr2
+          fmul      fr15,fr3
+          fmov.s    @r15+,fr15
+          fmul      fr15,fr4
+          fmul      fr15,fr5
+          fmul      fr15,fr6
+          fmul      fr15,fr7
+          fsts      fpul,fr15
+          rts
+          frchg
+
+          .ALIGN    32
+; the current matrix moved to a place that swings, and the place kept in the vector; what follows the
+; return turned, scaled and drew the piece, and is never reached
+_swing_pos_set:
+          mov       r5,r7
+          sts.l     pr,@-r15
+          add       #24,r5
+          fmov.s    @r7+,fr4
+          mov.l     @r5+,r1
+          fmov.s    @r7+,fr5
+          mov.l     @r5+,r2
+          lds       r1,fpul
+          fmov.s    @r7+,fr6
+          .DATA.W   H'F0FD              ; fsca fpul,dr0
+          fmov.s    @r7+,fr2
+          add       #12,r4
+          lds       r2,fpul
+          fmov.s    @r7+,fr3
+          fmac      fr0,fr2,fr6
+          .DATA.W   H'F8FD              ; fsca fpul,dr8
+          fmov      fr1,fr0
+          mov       #-8,r0
+          fmac      fr0,fr2,fr4
+          fmov      fr8,fr0
+          fmov.s    fr6,@-r4
+          fmac      fr0,fr3,fr5
+          add       #32,r1
+          fmov.s    fr5,@-r4
+          add       #48,r2
+          fmov.s    fr4,@-r4
+          fldi1     fr7
+          ftrv      xmtrx,fv4
+          mov.l     r2,@-r5
+          fschg
+          fmov      dr4,xd12
+          fmov      dr6,xd14
+          mov.l     r1,@-r5
+          lds.l     @r15+,pr
+          rts
+          fschg
+          mov.l     @r0+,r2
+          bsr       _mtx_rot_y
+          mov.l     @r0,r4
+          bsr       _mtx_rot_x
+          neg       r2,r4
+          frchg
+          add       #-4,r5
+          flds      fr15,fpul
+          fmov.s    @r5,fr15
+          fmul      fr15,fr0
+          fmul      fr15,fr1
+          fmul      fr15,fr2
+          fmul      fr15,fr3
+          fmul      fr15,fr4
+          fmul      fr15,fr5
+          fmul      fr15,fr6
+          fmul      fr15,fr7
+          fsts      fpul,fr15
+          mov       r6,r4
+          bsr       _obj_put_lit
+          frchg
+          lds.l     @r15+,pr
+          rts
+          nop
+
+          .ALIGN    32
+; void vec_ofs( VECTOR *dst, VECTOR *p, VECTOR *sub, VECTOR *add, Float y ): dst = p[0] + p[2] + add - sub, less y in height
+_vec_ofs:
+          mov       r5,r0
+          add       #24,r5
+          fmov.s    @r0+,fr0
+          fmov.s    @r5+,fr5
+          fmov.s    @r0+,fr1
+          fmov.s    @r5+,fr6
+          fadd      fr5,fr0
+          fadd      fr6,fr1
+          fmov.s    @r0+,fr2
+          fmov.s    @r5+,fr7
+          fmov.s    @r7+,fr5
+          fadd      fr7,fr2
+          fmov.s    @r7+,fr6
+          fadd      fr5,fr0
+          fmov.s    @r7+,fr7
+          fadd      fr6,fr1
+          fmov.s    @r6+,fr5
+          fadd      fr7,fr2
+          fmov.s    @r6+,fr6
+          fsub      fr5,fr0
+          fmov.s    @r6+,fr7
+          fsub      fr6,fr1
+          fsub      fr7,fr2
+          fsub      fr4,fr1
+          add       #12,r4
+          fmov.s    fr2,@-r4
+          fmov.s    fr1,@-r4
+          rts
+          fmov.s    fr0,@-r4
+
+          .ALIGN    32
+; void vec_follow( VECTOR *v, VECTOR *p, Float s ): p[2] = ( p[2] + v - p[3] ) * s ; p[3] = v
+_vec_follow:
+          fmov      fr4,fr0
+          mov       r5,r6
+          add       #24,r5
+          fmov.s    @r4+,fr8
+          add       #36,r6
+          fmov.s    @r5+,fr1
+          fmov.s    @r6+,fr5
+          fmov.s    @r4+,fr9
+          fsub      fr5,fr8
+          fmov.s    @r6+,fr6
+          fadd      fr8,fr1
+          fmov.s    @r5+,fr2
+          fmul      fr0,fr1
+          fsub      fr6,fr9
+          fmov.s    @r4+,fr10
+          fadd      fr9,fr2
+          fmov.s    @r6,fr7
+          fmul      fr0,fr2
+          fsub      fr7,fr10
+          fmov.s    @r5+,fr3
+          add       #-12,r4
+          fadd      fr10,fr3
+          mov.l     @r4+,r0
+          fmul      fr0,fr3
+          mov.l     @r4+,r1
+          fmov.s    fr3,@-r5
+          mov.l     @r4,r2
+          fmov.s    fr2,@-r5
+          mov.l     r2,@r6
+          fmov.s    fr1,@-r5
+          mov.l     r1,@-r6
+          rts
+          mov.l     r0,@-r6
+
+          .ALIGN    32
+; void vec_step( VECTOR *v, VECTOR *p, VECTOR *pos ): p[1] = v ; p[0] = pos ; pos += v
+_vec_step:
+          mov       r5,r0
+          fmov.s    @r4+,fr4
+          add       #12,r5
+          fmov.s    @r6+,fr0
+          add       #24,r0
+          fmov.s    @r4+,fr5
+          fmov.s    @r6+,fr1
+          fmov.s    @r4+,fr6
+          fmov.s    @r6+,fr2
+          fmov.s    fr6,@-r0
+          fmov.s    fr2,@-r5
+          fadd      fr6,fr2
+          fmov.s    fr5,@-r0
+          fmov.s    fr2,@-r6
+          fmov.s    fr1,@-r5
+          fadd      fr5,fr1
+          fmov.s    fr4,@-r0
+          fmov.s    fr1,@-r6
+          fmov.s    fr0,@-r5
+          fadd      fr4,fr0
+          rts
+          fmov.s    fr0,@-r6
+
+          .ALIGN    32
+; void vec_calc_xyz( Float x, Float y, Float z, VECTOR *dst ): a point by the matrix
+_vec_calc_xyz:
+          fldi1     fr7
+          add       #8,r4
+          ftrv      xmtrx,fv4
+          fmov.s    fr6,@r4
+          fmov.s    fr5,@-r4
+          rts
+          fmov.s    fr4,@-r4
+
+          .ALIGN    32
+; void vec_calc_self( VECTOR *v )
+_vec_calc_self:
+          fmov.s    @r4+,fr4
+          fmov.s    @r4+,fr5
+          fldi1     fr7
+          fmov.s    @r4,fr6
+          mov       #-4,r0
+          ftrv      xmtrx,fv4
+          fmov.s    fr6,@r4
+          fmov.s    fr5,@-r4
+          rts
+          fmov.s    fr4,@-r4
+
+          .ALIGN    32
+; void vec_calc( VECTOR *src, VECTOR *dst ): in place if dst is NULL
+_vec_calc:
+          tst       r5,r5
+          fldi1     fr7
+          bt/s      calc_self
+          fmov.s    @r4+,fr4
+          add       #8,r5
+          fmov.s    @r4+,fr5
+          fmov.s    @r4,fr6
+          ftrv      xmtrx,fv4
+          fmov.s    fr6,@r5
+          fmov.s    fr5,@-r5
+          rts
+          fmov.s    fr4,@-r5
+calc_self:
+          fmov.s    @r4+,fr5
+          fmov.s    @r4,fr6
+          ftrv      xmtrx,fv4
+          fmov.s    fr6,@r4
+          fmov.s    fr5,@-r4
+          rts
+          fmov.s    fr4,@-r4
+
+          .ALIGN    32
+; void vtx_mix( Sint32 *ofs, VECTOR *a, VECTOR *b, Uint8 *model, Float t ): a model's vertices, a + b * t
+_vtx_mix:
+          mov.l     r14,@-r15
+          mov       r5,r14
+          mov.l     r13,@-r15
+          mov       r6,r13
+          mov.l     @r4,r0
+          cmp/eq    #-1,r0
+          pref      @r14
+          bt/s      mix_end
+          mov       #1,r1
+mix_vtx:
+          fmov.s    @r14+,fr7
+          fmov.s    @r13+,fr3
+          fmov      fr4,fr0
+          fmac      fr0,fr3,fr7
+          fmov.s    @r14+,fr6
+          fmov.s    @r13+,fr3
+          fmov.s    @r14+,fr5
+          fmac      fr0,fr3,fr6
+          fmov.s    @r13+,fr3
+          mov.l     @r4+,r5
+          fmac      fr0,fr3,fr5
+          add       r7,r5
+          mov       r5,r6
+          add       #8,r5
+          fmov.s    fr7,@r6
+          fmov.s    fr5,@r5
+          mov.l     @r6,r3
+          fmov.s    fr6,@-r5
+          or        r1,r3
+          mov.l     @r4,r0
+          mov.l     r3,@r6
+          cmp/eq    #-1,r0
+          bf/s      mix_vtx
+          pref      @r14
+mix_end:
+          mov.l     @r15+,r13
+          rts
+          mov.l     @r15+,r14
+
+          .ALIGN    32
+; void vtx_mix2( Sint32 *ofs, VECTOR *a, VECTOR *b, VECTOR *c, Uint8 *model, Float t ): a + b * ( 1 - t ) + c * t
+_vtx_mix2:
+          fldi1     fr5
+          fsub      fr4,fr5
+          mov.l     r14,@-r15
+          mov       r7,r1
+          mov.l     r12,@-r15
+          mov       r5,r14
+          mov.l     @r4,r0
+          mov       r6,r12
+          cmp/eq    #-1,r0
+          pref      @r14
+          bt/s      mix2_end
+          mov       #1,r7
+mix2_vtx:
+          fmov.s    @r1+,fr3
+          fmov.s    @r12+,fr2
+          fmul      fr4,fr3
+          fmov      fr5,fr0
+          mov.l     @r4+,r5
+          mov.l     @(8,r15),r3
+          fmac      fr0,fr2,fr3
+          fmov.s    @r14+,fr2
+          add       r3,r5
+          mov       r5,r6
+          add       #8,r5
+          fmov      fr3,fr6
+          fadd      fr2,fr6
+          fmov.s    @r1+,fr3
+          fmov.s    @r12+,fr2
+          fmul      fr4,fr3
+          fmac      fr0,fr2,fr3
+          fmov.s    @r14+,fr2
+          fmov      fr3,fr7
+          fadd      fr2,fr7
+          fmov.s    @r1+,fr3
+          fmov.s    @r12+,fr2
+          fmul      fr4,fr3
+          fmac      fr0,fr2,fr3
+          fmov.s    @r14+,fr2
+          fmov.s    fr6,@r6
+          fmov      fr3,fr8
+          mov.l     @r4,r0
+          fadd      fr2,fr8
+          fmov.s    fr8,@r5
+          mov.l     @r6,r3
+          fmov.s    fr7,@-r5
+          or        r7,r3
+          cmp/eq    #-1,r0
+          mov.l     r3,@r6
+          bf/s      mix2_vtx
+          pref      @r14
+mix2_end:
+          mov.l     @r15+,r12
+          rts
+          mov.l     @r15+,r14
+
+          .ALIGN    32
+; void vtx_add( Sint32 *ofs, VECTOR *a, Uint8 *model, Float t ): the vertices += a * t
+_vtx_add:
+          mov       r5,r7
+          mov.l     @r4,r0
+          pref      @r7
+          cmp/eq    #-1,r0
+          fmov      fr4,fr0
+          bt/s      add_end
+          mov       #1,r1
+add_vtx:
+          mov.l     @r4+,r5
+          fmov.s    @r7+,fr3
+          add       r6,r5
+          mov       r5,r2
+          fmov.s    @r5+,fr6
+          fmac      fr0,fr3,fr6
+          fmov.s    @r5+,fr5
+          fmov.s    @r7+,fr3
+          fmov.s    @r5+,fr7
+          fmac      fr0,fr3,fr5
+          fmov.s    @r7+,fr3
+          fmov.s    fr6,@r2
+          fmac      fr0,fr3,fr7
+          mov.l     @r2,r3
+          fmov.s    fr7,@-r5
+          or        r1,r3
+          fmov.s    fr5,@-r5
+          mov.l     @r4,r0
+          mov.l     r3,@r2
+          cmp/eq    #-1,r0
+          bf/s      add_vtx
+          pref      @r7
+add_end:
+          rts
+          nop
+
+          .ALIGN    32
+; void vtx_copy( Sint32 *ofs, VECTOR *a, Uint8 *model )
+_vtx_copy:
+          mov       r5,r7
+          pref      @r7
+          mov.l     @r4,r0
+          cmp/eq    #-1,r0
+          bt/s      set_end
+          mov       #1,r1
+set_vtx:
+          fmov.s    @r7+,fr5
+          mov.l     @r4+,r5
+          add       r6,r5
+          fmov.s    @r7+,fr4
+          mov       r5,r2
+          add       #8,r5
+          fmov.s    @r7+,fr6
+          fmov.s    fr5,@r2
+          fmov.s    fr6,@r5
+          mov.l     @r2,r3
+          fmov.s    fr4,@-r5
+          mov.l     @r4,r0
+          or        r1,r3
+          cmp/eq    #-1,r0
+          mov.l     r3,@r2
+          bf/s      set_vtx
+          pref      @r7
+set_end:
+          rts
+          nop
+
+          .ALIGN    32
+; Sint32 fatan2( Float y, Float x ): 0 to H'FFFF
+_fatan2:
+          fmov      fr4,fr8
+          fcmp/gt   fr5,fr4
+          fldi0     fr3
+          fdiv      fr5,fr8
+          sts.l     pr,@-r15
+          mov       #-1,r2
+          fmov      fr4,fr6
+          extu.w    r2,r2
+          fneg      fr6
+          fmov      fr5,fr7
+          bt/s      atan2_up
+          fdiv      fr4,fr7
+          fcmp/gt   fr5,fr6
+          bt        atan2_low
+          fcmp/eq   fr3,fr5
+          bf/s      atan2_right
+          lds.l     @r15+,pr
+          rts
+          mov       #0,r0
+atan2_right:
+          bra       _fatan
+          fmov      fr8,fr4
+atan2_low:
+          fcmp/eq   fr3,fr4
+          mov.l     three_quarters,r0
+          bf        atan2_low2
+          nop
+          lds.l     @r15+,pr
+          rts
+          nop
+three_quarters: .DATA.L   H'C000
+atan2_low2:
+          mov       r0,r6
+          bsr       _fatan
+          fmov      fr7,fr4
+          bra       atan2_add
+          neg       r0,r0
+atan2_up:
+          fcmp/gt   fr5,fr6
+          bt        atan2_left
+          fcmp/eq   fr3,fr4
+          mov.w     quarter,r0
+          bf/s      atan2_up2
+          nop
+          lds.l     @r15+,pr
+          rts
+          nop
+quarter:  .DATA.W   H'4000
+atan2_up2:
+          mov       r0,r6
+          bsr       _fatan
+          fmov      fr7,fr4
+          bra       atan2_add
+          neg       r0,r0
+atan2_left:
+          fcmp/eq   fr3,fr5
+          mov.w     quarter2,r0
+          bf/s      atan2_left2
+          nop
+          lds.l     @r15+,pr
+          rts
+          shll      r0
+quarter2: .DATA.W   H'4000
+atan2_left2:
+          mov       r0,r6
+          bsr       _fatan
+          fmov      fr8,fr4
+          shll      r6
+atan2_add:
+          add       r6,r0
+          lds.l     @r15+,pr
+          rts
+          and       r2,r0
+
+          .ALIGN    32
+; Sint32 fatan( Float x ): by a continued fraction
+_fatan:
+          fmov      fr4,fr3
+          fabs      fr3
+          fldi1     fr6
+          fcmp/gt   fr6,fr3
+          bt/s      atan_small
+          fldi0     fr7
+          bra       atan_start
+          fmov      fr4,fr5
+atan_small:
+          fmov      fr6,fr5
+          fdiv      fr4,fr5
+atan_start:
+          mov       #5,r4
+          mov       #1,r5
+atan_step:
+          lds       r4,fpul
+          mov       r4,r3
+          shll      r3
+          float     fpul,fr3
+          lds       r3,fpul
+          fmov      fr3,fr8
+          float     fpul,fr2
+          add       #-1,r4
+          fmul      fr8,fr3
+          fadd      fr7,fr2
+          fmul      fr5,fr3
+          fadd      fr6,fr2
+          fmul      fr5,fr3
+          cmp/ge    r5,r4
+          fmov      fr3,fr7
+          bt/s      atan_step
+          fdiv      fr2,fr7
+          fadd      fr6,fr7
+          mova      atan_tbl,r0
+          mov       #-1,r3
+          fdiv      fr7,fr5
+          extu.w    r3,r3
+          fmov.s    @r0+,fr7
+          fmov      fr5,fr3
+          fadd      fr7,fr3
+          fmov.s    @r0+,fr2
+          fmul      fr2,fr3
+          fmov.s    @r0,fr1
+          fdiv      fr7,fr3
+          fadd      fr1,fr3
+          fcmp/gt   fr6,fr4
+          ftrc      fr3,fpul
+          fneg      fr6
+          sts       fpul,r4
+          bf/s      atan_neg
+          and       r3,r4
+          mov.w     quarter3,r0
+          bra       atan_sub
+          nop
+quarter3: .DATA.W   H'4000
+atan_tbl: .DATA.L   H'40C90FDB          ; 6.28319
+          .DATA.L   H'47800000          ; 65536
+          .DATA.L   H'3F000000          ; 0.5
+atan_neg:
+          fcmp/gt   fr4,fr6
+          bf        atan_as_is
+          mov.l     three_quarters2,r0
+atan_sub:
+          sub       r4,r0
+          rts
+          extu.w    r0,r0
+three_quarters2: .DATA.L   H'C000
+atan_as_is:
+          mov       r4,r0
+          rts
+          nop
+
+          .ALIGN    32
+; Float xyz_length( Float x, Float y, Float z )
+_xyz_length:
+          fldi0     fr7
+          fipr      fv4,fv4
+          fsqrt     fr7
+          rts
+          fmov      fr7,fr0
+
+          .ALIGN    32
+; void cache_invalidate( void *adrs, Sint32 size ): the lines dropped, not written back
+_cache_invalidate:
+          mov       r5,r3
+          mov       #31,r0
+          and       r0,r3
+          not       r0,r0
+          and       r0,r4
+          mov       r4,r0
+          shlr2     r5
+          tst       r3,r3
+          shlr2     r5
+          bt/s      purge_line
+          shlr      r5
+          add       #1,r5
+purge_line:
+          ocbi      @r0
+          dt        r5
+          add       #32,r0
+          bf        purge_line
+          nop
+          rts
+          nop
+
+          .ALIGN    32
+; void cache_purge( Uint32 adr, Uint32 size ): writes back and drops the lines of an area. A size
+; that isn't whole lines counts one more, but adr's own place in its line isn't counted: the area's
+; last line can be missed.
+_cache_purge:
+          mov       r5,r3
+          mov       #31,r0
+          and       r0,r3               ; the bytes past the last whole line
+          not       r0,r0
+          and       r0,r4               ; back to the start of the line
+          mov       r4,r0
+          shlr2     r5                  ; size / 32: the lines
+          tst       r3,r3
+          shlr2     r5
+          bt/s      write_line
+          shlr      r5
+          add       #1,r5
+write_line:
+          ocbp      @r0
+          dt        r5
+          add       #32,r0
+          bf        write_line
+          nop
+          rts
+          nop
+
+          .ALIGN    32
+; void cache_write_back( void *adr ): writes back the line adr is in, which stays in the cache
+_cache_write_back:
+          ocbwb     @r4
+          rts
+          nop
+
+          .ALIGN    32
+; void vec_look_ang( VECTOR *a, VECTOR *b, Sint16 *ang ): from a to b, the slope in ang[0] and the turn in ang[1]
+_vec_look_ang:
+          fmov.s    @r4+,fr0
+          fmov.s    @r5+,fr9
+          fmov.s    @r5+,fr1
+          fmov.s    @r4+,fr10
+          sts       pr,r1
+          fmov.s    @r5+,fr11
+          mov       r6,r7
+          fmov.s    @r4+,fr2
+          fsub      fr0,fr9
+          add       #2,r7
+          fsub      fr2,fr11
+          fmov      fr9,fr4
+          fsub      fr1,fr10
+          bsr       _fatan2
+          fmov      fr11,fr5
+          lds       r0,fpul
+          mov.w     r0,@r7
+          .DATA.W   H'F0FD              ; fsca fpul,dr0
+          fmov      fr10,fr4
+          fmul      fr9,fr0
+          fmul      fr11,fr1
+          fmov      fr0,fr5
+          bsr       _fatan2
+          fadd      fr1,fr5
+          lds       r1,pr
+          rts
+          mov.w     r0,@-r7
+
+          .ALIGN    32
+; void obj_put_ml_a( Sint32 *obj, Float a )
+_obj_put_ml_a:
+          mov.l     r14,@-r15
+          mov.l     light_vec_ml,r6
+          sts.l     pr,@-r15
+          bra       put_lit_ml
+          fmov.s    fr4,@-r15
+          .DATA.W   0
+light_vec_ml: .DATA.L   _nl_objput_param+24
+; an empty routine
+          rts
+          nop
+
+          .ALIGN    32
+; void obj_put_ml( Sint32 *obj ): the lights turned into the model's matrix, then as obj_put_ml_unlit
+_obj_put_ml:
+          mov.l     r14,@-r15
+          fldi1     fr0
+          sts.l     pr,@-r15
+          mov.l     light_vec2_ml,r6
+          fmov.s    fr0,@-r15
+put_lit_ml:
+          mov.l     nl_light_direction_adr_ml,r5
+          frchg
+          flds      fr1,fpul
+          fmov      fr4,fr1
+          fsts      fpul,fr4
+          flds      fr2,fpul
+          fmov      fr8,fr2
+          fsts      fpul,fr8
+          flds      fr6,fpul
+          fmov      fr9,fr6
+          fsts      fpul,fr9
+          frchg
+          fmov.s    @r5+,fr0
+          fldi0     fr3
+          fmov.s    @r5+,fr1
+          fmov      fr0,fr4
+          fmov.s    @r5+,fr2
+          fmov      fr1,fr5
+          fmov.s    @r5,fr6
+          ftrv      xmtrx,fv0
+          fldi0     fr7
+          fmov.s    fr2,@r6
+          ftrv      xmtrx,fv4
+          fmov.s    fr1,@-r6
+          fldi0     fr7
+          mova      light_len_ml,r0
+          fipr      fv4,fv4
+          mov       r6,r5
+          fmov.s    @r0,fr2
+          .DATA.W   H'F77D              ; fsrra fr7
+          mov       r4,r14
+          fmul      fr7,fr2
+          fmov.s    fr0,@-r6
+          add       #-12,r5
+          fmul      fr2,fr6
+          fmul      fr2,fr5
+          fmov.s    fr6,@r5
+          fmul      fr2,fr4
+          fmov.s    fr5,@-r5
+          fmov.s    fr4,@-r5
+          frchg
+          flds      fr1,fpul
+          fmov      fr4,fr1
+          fsts      fpul,fr4
+          flds      fr2,fpul
+          fmov      fr8,fr2
+          fsts      fpul,fr8
+          flds      fr6,fpul
+          fmov      fr9,fr6
+          mov.l     nlLightModelTrans_adr,r1
+          fsts      fpul,fr9
+          jsr       @r1
+          frchg
+          frchg
+          mov.l     view_top_ml,r4
+          fschg
+          mov.l     stack_top2_ml,r1
+          mov.l     @r1,r2
+          mov       r1,r3
+          add       #64,r2
+          add       #-8,r3
+          mov.l     r2,@r1
+          mov.w     @r3,r0
+          fmov.d    dr14,@-r2
+          add       #1,r0
+          fmov.d    dr12,@-r2
+          mov.w     r0,@r3
+          fmov.d    dr10,@-r2
+          mov.l     @r4,r3
+          fmov.d    dr8,@-r2
+          fmov.d    dr6,@-r2
+          fmov.d    dr4,@-r2
+          fmov.d    dr2,@-r2
+          fmov.d    dr0,@-r2
+          fmov.d    @r3+,dr0
+          add       #64,r2
+          fmov.d    @r3+,dr2
+          mov       r2,r4
+          fmov.d    @r3+,dr4
+          fmov.d    @r3+,dr6
+          fmov.d    @r3+,dr8
+          fmov.d    @r3+,dr10
+          fmov.d    @r3+,dr12
+          fmov.d    @r3+,dr14
+          fschg
+          frchg
+          bsr       _mtx_mul_d
+          add       #-64,r4
+          mov.l     nl_projConvMat_adr_ml,r3
+          fschg
+          fmov.d    xd14,@-r3
+          fmov.d    xd12,@-r3
+          fmov.d    xd10,@-r3
+          fmov.d    xd8,@-r3
+          fmov.d    xd6,@-r3
+          fmov.d    xd4,@-r3
+          fmov.d    xd2,@-r3
+          fmov.d    xd0,@-r3
+          fschg
+          bra       obj_put_sub_ml
+          nop
+light_vec2_ml: .DATA.L   _nl_objput_param+24
+nl_light_direction_adr_ml: .DATA.L   _nl_light_direction
+nlLightModelTrans_adr: .DATA.L   _nlLightModelTrans
+view_top_ml: .DATA.L   _nlMatrixStack+44
+stack_top2_ml: .DATA.L   _nlMatrixStack+8
+nl_projConvMat_adr_ml: .DATA.L   _nl_projConvMat
+light_len_ml: .DATA.L   H'43DA4000          ; 436.5
+          .DATA.L   0, 0, 0
+; an empty routine
+          rts
+          nop
+
+          .ALIGN    32
+; void obj_put_ml_unlit( Sint32 *obj ): with the current matrix, the lights as they are
+_obj_put_ml_unlit:
+          fldi1     fr0
+          mov.l     r14,@-r15
+          mov.l     nlPushMatrix_adr_ml,r3
+          sts.l     pr,@-r15
+          mov       r4,r14
+          fmov.s    fr0,@-r15
+          jsr       @r3
+          mov       #0,r4
+          bra       obj_put_sub_ml
+          nop
+nlPushMatrix_adr_ml: .DATA.L   _nlPushMatrix
+
+          .ALIGN    32
+; the end of these three: the screen's matrix made, the model's polygons, the matrix put back
+obj_put_sub_ml:
+          mov.l     nl_projConvMat_adr2_ml,r4
+          frchg
+          fmov.s    @r4+,fr1
+          fmov.s    @r4,fr2
+          add       #8,r4
+          fmov.s    @r4,fr3
+          fmov.s    @r4+,fr0
+          fneg      fr3
+          fmov.s    @r4+,fr5
+          fmov.s    @r4,fr6
+          add       #8,r4
+          fmov.s    @r4,fr7
+          fmov.s    @r4+,fr4
+          fneg      fr7
+          fmov.s    @r4+,fr9
+          fmov.s    @r4,fr10
+          add       #8,r4
+          fmov.s    @r4,fr11
+          fmov.s    @r4+,fr8
+          fneg      fr11
+          fmov.s    @r4+,fr13
+          fmov.s    @r4,fr14
+          add       #8,r4
+          fmov.s    @r4,fr15
+          fmov.s    @r4+,fr12
+          fneg      fr15
+          frchg
+          mov.l     nl_projectMatrix_adr_ml,r4
+          bsr       _mtx_mul_d
+          nop
+          mov.l     nl_objput_param_adr_ml,r5
+          fmov.s    @r15+,fr4
+          mov.l     displaypolygondata_trnsl_ml_adr,r3
+          jsr       @r3
+          mov       r14,r4
+          mov.l     nlPopMatrix_adr_ml,r3
+          mov       #1,r4
+          lds.l     @r15+,pr
+          jmp       @r3
+          mov.l     @r15+,r14
+nl_projConvMat_adr2_ml: .DATA.L   _nl_projConvMat
+nl_projectMatrix_adr_ml: .DATA.L   _nl_projectMatrix
+nl_objput_param_adr_ml: .DATA.L   _nl_objput_param
+displaypolygondata_trnsl_ml_adr: .DATA.L   _displaypolygondata_trnsl_ml
+nlPopMatrix_adr_ml: .DATA.L   _nlPopMatrix
+          .ALIGN    32
+          .END

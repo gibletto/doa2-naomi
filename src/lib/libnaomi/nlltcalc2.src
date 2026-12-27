@@ -1,0 +1,259 @@
+; nlltcalc2: turns a model's vertices and lights them with every light that reaches it, in
+; assembler.
+
+          .SECTION  P$32,CODE,ALIGN=32
+          .EXPORT   _nlScreenTransLight
+          .IMPORT   _nlLightCheckEffective, _nl_global_ambient, _nl_light, _nl_lit_end_ptr
+          .IMPORT   _nl_lit_ptr, _nl_vertex_end_ptr, _nl_vertex_ptr
+
+; nlScreenTransLight: r6 vertices (position and normal) at r4 become screen position and 1/z, and a
+; packed colour each: the ambient light and, for the lights nlLightCheckEffective found near the
+; model r7, a directional, point or spot light.
+_nlScreenTransLight:
+          mov.l     r14,@-r15
+          mov.l     r13,@-r15
+          mov.l     r12,@-r15
+          mov.l     r6,@-r15
+          mov       r4,r14
+          sts       pr,r12
+          mov       r7,r4
+          mov.l     nllightcheckeffective_adr,r3
+          jsr       @r3
+          add       #16,r4
+          mov       r0,r9
+          lds       r12,pr
+          mov       r14,r4
+          mov.l     @r15+,r6
+          mov.l     vertex_ptr_adr,r5
+          mov.l     lit_ptr_adr,r8
+          mov.l     @r5,r5
+          mov.l     @r8,r8
+          add       #12,r5
+          add       #8,r8
+nlScreenTransLight_2:
+          fmov      @r4+,fr0
+          fmov      @r4+,fr1
+          fmov      @r4+,fr2
+          fldi1     fr3
+          fmov      @r4+,fr4
+          fmov      @r4+,fr5
+          fmov      @r4+,fr6
+          mov.l     global_ambient_adr,r0
+          mov.l     light_adr,r14
+          add       #4,r0
+          fmov      @r0+,fr12
+          mov       r9,r13
+          fmov      @r0+,fr13
+          tst       r13,r13
+          fmov      @r0,fr14
+          bf        nlScreenTransLight_3
+          bra       nlScreenTransLight_10
+nlScreenTransLight_3:
+          shlr      r13
+          bt        nlScreenTransLight_4
+          bra       nlScreenTransLight_9
+          nop
+          .ALIGN    32
+nlScreenTransLight_4:
+          mov       #2,r0
+          mov.w     @(r0,r14),r0
+          mov       #-128,r1
+          cmp/eq    #2,r0
+          extu.b    r1,r1
+          bf/s      nlScreenTransLight_5
+          fldi0     fr11
+          add       r14,r1
+          fmov      @r1+,fr8
+          fmov      @r1+,fr9
+          fmov      @r1+,fr10
+          fipr      fv8,fv4
+          fcmp/gt   fr7,fr11
+          bf        nlScreenTransLight_8
+          bra       nlScreenTransLight_9
+          nop
+nlScreenTransLight_5:
+          add       #-12,r1
+          fldi0     fr3
+          add       r14,r1
+          fldi0     fr7
+          fmov      @r1+,fr8
+          fmov      @r1+,fr9
+          fmov      @r1+,fr10
+          fsub      fr0,fr8
+          add       #24,r1
+          fsub      fr1,fr9
+          fmov      @r1,fr15
+          fsub      fr2,fr10
+          fipr      fv8,fv4
+          fcmp/gt   fr7,fr3
+          bt        nlScreenTransLight_9
+          fipr      fv8,fv8
+          fcmp/gt   fr11,fr15
+          bf        nlScreenTransLight_9
+          cmp/eq    #3,r0
+          bt        nlScreenTransLight_6
+          fmov      fr0,fr15
+          add       #-24,r1
+          fmov      @r1+,fr3
+          fmov      @r1+,fr0
+          flds      fr11,fpul
+          fmul      fr8,fr3
+          .DATA.W   H'FB7D              ; fsrra fr11
+          fmac      fr0,fr9,fr3
+          fmov      @r1,fr0
+          add       #-48,r1
+          fmac      fr0,fr10,fr3
+          fmov      fr15,fr0
+          fmov      @r1,fr15
+          fneg      fr3
+          add       #68,r1
+          fmul      fr11,fr3
+          fmul      fr11,fr7
+          fcmp/gt   fr3,fr15
+          fsub      fr15,fr3
+          fmov      @r1,fr15
+          bt        nlScreenTransLight_9
+          fmul      fr15,fr3
+          fmov      fr0,fr15
+          add       #-72,r1
+          fsts      fpul,fr0
+          flds      fr15,fpul
+          bra       nlScreenTransLight_7
+          fmul      fr3,fr7
+nlScreenTransLight_6:
+          flds      fr0,fpul
+          add       #-68,r1
+          fmov      fr11,fr0
+          .DATA.W   H'FB7D              ; fsrra fr11
+          fmul      fr11,fr7
+nlScreenTransLight_7:
+          fmov      @r1,fr3
+          add       #-8,r1
+          fmov      @r1,fr15
+          add       #4,r1
+          fmac      fr0,fr3,fr15
+          fmov      @r1,fr3
+          fmul      fr11,fr0
+          fmac      fr0,fr3,fr15
+          fldi1     fr3
+          fcmp/gt   fr3,fr15
+          bf/s      nlScreenTransLight_8
+          fsts      fpul,fr0
+          fmul      fr15,fr15
+          .DATA.W   H'FF7D              ; fsrra fr15
+          fmul      fr15,fr7
+nlScreenTransLight_8:
+          mov       r14,r0
+          fmov      fr0,fr15
+          fmov      fr7,fr0
+          add       #24,r0
+          fmov      @r0+,fr8
+          fmov      @r0+,fr9
+          fmov      @r0+,fr10
+          fmac      fr0,fr8,fr12
+          fmac      fr0,fr9,fr13
+          fmac      fr0,fr10,fr14
+          fmov      fr15,fr0
+nlScreenTransLight_9:
+          mov       #-80,r0
+          tst       r13,r13
+          extu.b    r0,r0
+          bt/s      nlScreenTransLight_10
+          fldi1     fr3
+          shlr      r13
+          add       r0,r14
+          bf        nlScreenTransLight_9
+          bra       nlScreenTransLight_4
+          pref      @r14
+          .ALIGN    32
+nlScreenTransLight_10:
+          ftrv      xmtrx,fv0
+          mov       #67,r0
+          shll8     r0
+          or        #127,r0
+          shll16    r0
+          lds       r0,fpul
+          mov       #-1,r14
+          fsts      fpul,fr15
+          fmul      fr15,fr12
+          fldi1     fr2
+          fmul      fr15,fr13
+          fdiv      fr3,fr2
+          extu.b    r14,r0
+          fmul      fr15,fr14
+          mov       #0,r14
+          ftrc      fr12,fpul
+          sts       fpul,r11
+          ftrc      fr13,fpul
+          sts       fpul,r12
+          ftrc      fr14,fpul
+          sts       fpul,r13
+          cmp/gt    r0,r11
+          bf        nlScreenTransLight_11
+          mov       r0,r11
+nlScreenTransLight_11:
+          cmp/pz    r11
+          bt        nlScreenTransLight_12
+          mov       #0,r11
+nlScreenTransLight_12:
+          cmp/gt    r0,r12
+          or        r11,r14
+          bf        nlScreenTransLight_13
+          mov       r0,r12
+nlScreenTransLight_13:
+          cmp/pz    r12
+          fmov      fr2,@-r5
+          bt        nlScreenTransLight_14
+          mov       #0,r12
+nlScreenTransLight_14:
+          cmp/gt    r0,r13
+          shll8     r12
+          bf        nlScreenTransLight_15
+          mov       r0,r13
+nlScreenTransLight_15:
+          cmp/pz    r13
+          fmul      fr2,fr1
+          bt        nlScreenTransLight_16
+          mov       #0,r13
+nlScreenTransLight_16:
+          shll16    r14
+          fmul      fr2,fr0
+          or        r13,r12
+          fmov      fr1,@-r5
+          or        r12,r14
+          fmov      fr0,@-r5
+          dt        r6
+          mov.l     r14,@-r8
+          add       #28,r5
+          mov.l     r14,@-r8
+          bt        nlScreenTransLight_17
+          bra       nlScreenTransLight_2
+nlScreenTransLight_17:
+          add       #16,r8
+          mov.l     vertex_end_ptr_adr,r0
+          mov.l     lit_end_ptr_adr,r1
+          add       #-12,r5
+          mov.l     r5,@r0
+          add       #-8,r8
+          mov.l     r8,@r1
+          mov.l     @r15+,r12
+          mov.l     @r15+,r13
+          rts
+          mov.l     @r15+,r14
+          .ALIGN    32
+global_ambient_adr:
+          .DATA.L   _nl_global_ambient
+light_adr:
+          .DATA.L   _nl_light
+vertex_ptr_adr:
+          .DATA.L   _nl_vertex_ptr
+lit_ptr_adr:
+          .DATA.L   _nl_lit_ptr
+vertex_end_ptr_adr:
+          .DATA.L   _nl_vertex_end_ptr
+lit_end_ptr_adr:
+          .DATA.L   _nl_lit_end_ptr
+nllightcheckeffective_adr:
+          .DATA.L   _nlLightCheckEffective
+
+          .END

@@ -1,0 +1,5 @@
+; libline: the modules the program takes, in their order in the library
+create build\lib\libline.lib
+add build\obj\nlline.obj
+add build\obj\nllinef.obj
+exit

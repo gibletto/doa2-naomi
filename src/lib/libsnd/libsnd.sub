@@ -1,0 +1,4 @@
+; libsnd: the modules the program takes, in their order in the library
+create build\lib\libsnd.lib
+add build\obj\nlsnd.obj
+exit

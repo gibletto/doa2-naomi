@@ -1,0 +1,14 @@
+; The work of task.src: the tasks' table and their stacks. A unit of its own, as it lies above all
+; the other modules' work.
+
+          .EXPORT   _task_tbl, _cur_task, _main_sp, _task_stack
+
+TASK_MAX:       .EQU      18
+TASK_STACK:     .EQU      H'800                 ; bytes of stack per task
+
+          .SECTION  B,DATA,ALIGN=4
+_task_tbl:      .RES.W    TASK_MAX*4
+_cur_task:      .RES.L    1                     ; the task running
+_main_sp:       .RES.L    1                     ; the scheduler's stack while a task runs
+_task_stack:    .RES.B    TASK_MAX*TASK_STACK
+          .END

@@ -1,0 +1,20 @@
+; libnlobj: the modules the program takes, in their order in the library
+create build\lib\libnlobj.lib
+add build\obj\nlobjput.obj
+add build\obj\nlobjasm.obj
+add build\sdk\3\libnlobj.lib(nlobjputml)
+add build\obj\nlobjasmml.obj
+add build\obj\nlobjputmlpr.obj
+add build\obj\nlobjasmmlpr.obj
+add build\obj\nlobjtex.obj
+add build\obj\nlobjmv.obj
+add build\obj\nlobjasmst.obj
+add build\obj\nlobjvtx.obj
+add build\obj\nlobjvtxspd.obj
+add build\obj\nlobjvtxspdofst.obj
+add build\obj\nlobjbmp.obj
+add build\obj\nlobjasmmlst.obj
+add build\obj\nlobjtcb.obj
+add build\obj\nlobjmva.obj
+add build\obj\nlobjcem.obj
+exit

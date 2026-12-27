@@ -1,0 +1,1095 @@
+bounce	bounce_init	1/1	r
+bounce	bounce_move	1/1	r
+bounce	bounce_pos	1/1	r
+camera	bezier	2/6	r	hand
+camera	bezier	4/6	r
+camera	bezier	6/6	r
+camera	cam_view_set	1/1	l
+camera	camera_disp	1/4	r
+camera	camera_disp	2/4	r
+camera	camera_disp	3/4	r
+camera	camera_disp	4/4	r
+camera	camera_end	1/1	l
+camera	camera_pos_set	1/1	l	both
+camera	camera_step	1/3	r
+camera	camera_step	2/3	r
+camera	camera_step	3/3	r
+camera	camera_test	1/4	r
+camera	camera_test	2/4	r
+camera	camera_test	3/4	r
+camera	camera_test	4/4	r
+camera	line_ck	2/3	l	both
+camera	line_ck	3/3	r
+camera	line_cross	13/30	r
+camera	line_cross	14/30	r
+camera	line_cross	15/30	r
+camera	line_cross	28/30	r
+camera	line_cross	29/30	r
+camera	line_cross	30/30	r
+camera	line_pos	1/5	l	both
+camera	line_pos	2/5	r
+camera	line_pos	3/5	r
+camera	line_pos	4/5	r
+camera	line_pos	5/5	r
+camera	view_calc	1/1	l	both
+camera	view_lift_get	1/2	l
+camera	view_lift_get	2/2	l
+camera	win_view_get	1/1	r
+camkind	clip_flip	1/2	r
+camkind	clip_flip	2/2	r
+camkind	edge_church_main	1/3	r
+camkind	edge_church_main	2/3	r
+camkind	edge_church_main	3/3	r
+camkind	edge_spiral_main	1/1	r
+camkind	edge_valley_main	1/1	r
+camkind	edge_water_main	1/3	r
+camkind	edge_water_main	2/3	r
+camkind	edge_water_main	3/3	r
+camkind	fight_main	1/2	r
+camkind	fight_main	2/2	r
+camkind	fight_view_set	1/8	r
+camkind	fight_view_set	2/8	r
+camkind	fight_view_set	3/8	r
+camkind	fight_view_set	4/8	r
+camkind	fight_view_set	5/8	r
+camkind	fight_view_set	6/8	r
+camkind	fight_view_set	7/8	r
+camkind	fight_view_set	8/8	r
+camkind	lie_wall_ck	1/2	r
+camkind	lie_wall_ck	2/2	r
+camkind	loser_main	1/2	r
+camkind	loser_main	2/2	r
+camkind	opp_main	1/2	r
+camkind	opp_main	2/2	r
+camkind	path_main	1/4	l	both
+camkind	path_main	3/4	l	both
+camkind	pl_floor_main	1/1	r
+camkind	place_main	1/10	r
+camkind	place_main	2/10	r
+camkind	place_main	3/10	r
+camkind	place_main	4/10	r
+camkind	place_main	5/10	r
+camkind	place_main	6/10	r
+camkind	place_main	7/10	r
+camkind	place_main	8/10	r
+camkind	place_main	9/10	r
+camkind	place_main	10/10	l	both
+camkind	side_main	1/2	r
+camkind	side_main	2/2	r
+camkind	side_pos_get	1/1	r
+camkind	track_line_get	1/3	r
+camkind	track_line_get	2/3	r
+camkind	track_line_get	3/3	r
+camkind	track_val_line_get	1/1	r
+camkind	turn_main	1/20	r
+camkind	turn_main	2/20	r
+camkind	turn_main	3/20	l
+camkind	turn_main	4/20	l	both
+camkind	turn_main	5/20	l	both
+camkind	turn_main	6/20	l	both
+camkind	turn_main	7/20	l
+camkind	turn_main	8/20	l	both
+camkind	turn_main	9/20	l	both
+camkind	turn_main	10/20	r
+camkind	turn_main	11/20	r
+camkind	turn_main	12/20	l
+camkind	turn_main	13/20	l	both
+camkind	turn_main	14/20	l	both
+camkind	turn_main	15/20	l	both
+camkind	turn_main	16/20	l	both
+camkind	turn_main	17/20	l
+camkind	turn_main	18/20	l	both
+camkind	turn_main	19/20	l	both
+camkind	turn_main	20/20	l	both
+camkind	win_key_main	1/1	r
+camkind	win_round_main	1/5	r
+camkind	win_round_main	2/5	r
+camkind	win_round_main	3/5	l	both
+camkind	win_round_main	4/5	l	both
+camkind	win_round_main	5/5	l	both
+command	cmd_place_set	1/1	r
+command	wall_ck	1/1	r
+envpart	env_part_put	1/8	l	both
+envpart	env_part_put	2/8	r
+envpart	env_part_put	3/8	l	both
+envpart	env_part_put	4/8	r
+envpart	env_part_put	5/8	l	both
+envpart	env_part_put	6/8	r
+envpart	env_part_put	7/8	l	both
+envpart	env_part_put	8/8	r
+fight	pl_place	1/1	r
+fight	round_place_set	1/2	r
+fight	round_place_set	2/2	r
+file	dist2	1/1	l	both
+file	dist3	1/2	l	both
+file	dist3	2/2	r
+game	pos_move	1/10	r
+game	pos_move	2/10	r
+game	pos_move	3/10	r
+game	pos_move	4/10	r
+game	pos_move	5/10	r
+game	pos_move	6/10	r
+game	pos_move	7/10	r
+game	pos_move	8/10	r
+game	pos_move	9/10	r
+game	pos_move	10/10	r
+ground	edge_find	1/7	l	both
+ground	edge_find	2/7	l	both
+ground	edge_find	4/7	l	both
+ground	edge_find	6/7	l	both
+ground	edge_find	7/7	l	both
+ground	edge_line_ck	1/3	l	both
+ground	edge_line_ck	2/3	l	both
+ground	edge_line_ck	3/3	r
+ground	edge_look	1/1	l	both
+ground	ground_main	1/2	l
+ground	ground_main	2/2	l
+ground	near_pos_get	1/1	l	both
+ground	push_hit	1/1	l
+ground	rail_hit	1/3	l	both
+ground	rail_hit	2/3	l
+ground	rail_hit	3/3	l
+ground	stage_change	1/32	l	both
+ground	stage_change	3/32	l	both
+ground	stage_change	5/32	l	both
+ground	stage_change	7/32	l	both
+ground	stage_change	9/32	l	both
+ground	stage_change	11/32	l	both
+ground	stage_change	13/32	l	both
+ground	stage_change	15/32	l	both
+ground	stage_change	17/32	l	both
+ground	stage_change	19/32	l	both
+ground	stage_change	21/32	l	both
+ground	stage_change	23/32	l	both
+ground	stage_change	25/32	l	both
+ground	stage_change	27/32	l	both
+ground	stage_change	29/32	l	both
+ground	stage_change	31/32	l	both
+ground	throw_pos_set	1/4	l	both
+ground	throw_pos_set	3/4	l	both
+ground	throw_wall_search	1/4	r
+ground	throw_wall_search	2/4	r
+ground	throw_wall_search	3/4	r
+ground	throw_wall_search	4/4	r
+ground	wall_foot_hit	1/3	l	both
+ground	wall_foot_hit	2/3	l	merged
+ground	wall_foot_hit	3/3	l	merged
+ground	wall_pos_fit	1/2	l
+ground	wall_pos_fit	2/2	l
+hitmap	floor_disp	1/11	r
+hitmap	floor_disp	2/11	r
+hitmap	floor_disp	3/11	r
+hitmap	floor_disp	5/11	l	both
+hitmap	floor_disp	6/11	r
+hitmap	floor_disp	9/11	r
+hitmap	floor_norm_get	2/29	r
+hitmap	floor_norm_get	3/29	r
+hitmap	floor_norm_get	4/29	r
+hitmap	floor_norm_get	5/29	r
+hitmap	floor_norm_get	7/29	r
+hitmap	floor_norm_get	9/29	r
+hitmap	floor_norm_get	13/29	l	both
+hitmap	floor_norm_get	14/29	l	both
+hitmap	floor_norm_get	15/29	l	both
+hitmap	floor_norm_get	16/29	r
+hitmap	floor_norm_get	18/29	r
+hitmap	floor_norm_get	22/29	l	both
+hitmap	floor_norm_get	23/29	l	both
+hitmap	floor_norm_get	24/29	l	both
+hitmap	floor_norm_get	25/29	l	both
+hitmap	floor_norm_get	26/29	l	both
+hitmap	floor_norm_get	27/29	l	both
+hitmap	floor_norm_get	28/29	r
+hitmap	floor_norm_get	29/29	r
+hitmap	floor_y	2/5	r
+hitmap	floor_y	3/5	l	both
+hitmap	floor_y	4/5	r
+hitmap	floor_y	5/5	r
+hitmap	floor_y_near	1/2	r
+hitmap	stg_wall_dist_get	1/4	l	both
+hitmap	stg_wall_dist_get	2/4	r
+hitmap	stg_wall_dist_get	4/4	l	both
+hitmap	stg_wall_near	1/1	l	both
+hitmap	stg_wall_push	1/2	l	both
+hitmap	stg_wall_push	2/2	l	both
+hitmap	tri_in_ck	1/1	l	both
+hitmap	wall_disp	1/2	l
+hitmap	wall_disp	2/2	l
+hitmap	wall_line_cross	1/5	r
+hitmap	wall_line_cross	2/5	r
+hitmap	wall_line_cross	3/5	l	both
+hitmap	wall_line_cross	4/5	l	both
+hitmap	wall_line_dist	1/6	l	both
+hitmap	wall_line_dist	2/6	l	both
+hitmap	wall_line_dist	3/6	l	both
+hitmap	wall_line_dist	4/6	l	both
+hitmap	wall_line_dist	5/6	r
+hitmap	wall_line_dist	6/6	r
+hitmap	wall_line_get	1/10	l	both
+hitmap	wall_line_get	2/10	l	both
+hitmap	wall_line_get	3/10	l	both
+hitmap	wall_line_get	4/10	l	both
+hitmap	wall_line_get	5/10	l	both
+hitmap	wall_line_get	6/10	l	both
+hitmap	wall_line_get	7/10	l	both
+hitmap	wall_line_get	8/10	l	both
+hitmap	wall_line_get	9/10	l	both
+hitmap	wall_line_get	10/10	l	both
+hitmap	wall_line_range	1/5	l	both
+hitmap	wall_line_range	3/5	l	both
+hitmap	wall_line_range	5/5	l
+hitmap	wall_search	1/2	l	both
+hitmap	wall_search	2/2	l	both
+hud	spr_anim_draw	1/1	r
+hudgame	bar_break_disp	2/2	l
+hudgame	clock_disp	1/6	r
+hudgame	clock_disp	2/6	r
+hudgame	clock_disp	3/6	r
+hudgame	clock_disp	4/6	r
+hudgame	clock_disp	5/6	r
+hudgame	clock_disp	6/6	r
+hudgame	life_disp	3/15	r
+hudgame	life_disp	6/15	r
+hudgame	life_disp	7/15	r	merged
+hudgame	life_disp	8/15	r	merged
+hudgame	life_disp	9/15	r
+hudgame	life_disp	10/15	r
+hudgame	life_disp	11/15	r
+hudgame	life_disp	13/15	l
+hudgame	life_disp	14/15	l
+hudgame	life_disp	15/15	l
+hudgame	time_disp	1/2	r
+hudgame	time_disp	2/2	r
+light	ml_fade	1/9	r
+light	ml_fade	2/9	r
+light	ml_fade	3/9	r
+light	ml_fade	4/9	r
+light	ml_fade	5/9	r
+light	ml_fade	6/9	r
+light	ml_fade	7/9	r
+light	ml_fade	8/9	r
+light	ml_fade	9/9	r
+light	mlt_edit_pos	1/4	r
+light	mlt_edit_pos	2/4	r
+light	mlt_edit_pos	3/4	r
+light	mlt_edit_pos	4/4	r
+nllight	nlLightGlobalAmbient	1/2	l	both
+nllight	nlLightGlobalAmbient	2/2	r
+nlline	nlli_line	1/1	l	both
+nlline	nlli_multi_line	1/4	r
+nlline	nlli_multi_line	2/4	r
+nlline	nlli_multi_line	3/4	r
+nlline	nlli_multi_line	4/4	r
+nlline	nlli_near_point	1/2	r
+nlline	nlli_near_point	2/2	r
+nlline	nlli_single_line	1/4	r
+nlline	nlli_single_line	2/4	r
+nlline	nlli_single_line	3/4	r
+nlline	nlli_single_line	4/4	r
+nlmath	nlSin	1/1	l
+nlmath	nlSinf	1/1	l
+nlmath	sinf_sub	1/1	r
+nlmath	tanf_sub	1/1	r
+nlobjput	nlObjPutCheckSideCulling	1/2	l
+nlobjput	nlObjPutCheckSideCulling	2/2	l
+nlobjput	nlObjPutCheckSideFarCulling	1/2	l
+nlobjput	nlObjPutCheckSideFarCulling	2/2	l
+nlproj	nlMakeProjConvMat	1/2	r
+nlproj	nlMakeProjConvMat	2/2	r
+nlproj	nlProjectScreen	1/2	l
+nlproj	nlProjectScreen	2/2	l
+nlsprite	nlSprPutPosSet	1/3	r
+nlsprite	nlSprPutPosSet	2/3	r
+nlsprite	nlSprPutPosSet	3/3	r
+nlxmtr	nlLookAt	1/2	l	both
+nlxmtr	nlLookAt	2/2	r
+nlxmtr	nlPerspectiveProj	1/2	l	both
+nlxmtr	nlPerspectiveProj	2/2	r
+nlxmtr	nlRotateAxeSC	1/3	r
+nlxmtr	nlRotateAxeSC	2/3	r
+nlxmtr	nlRotateAxeSC	3/3	r
+partner	partner_limb_set	1/7	l	both
+partner	partner_limb_set	2/7	r
+partner	partner_limb_set	6/7	l	both
+partner	partner_limb_set	7/7	r
+partner	partner_script	1/1	l
+partner	partner_step	1/3	l	both
+partner	partner_step	3/3	l	both
+partner	tag_curve_run	1/7	r
+partner	tag_curve_run	2/7	r
+partner	tag_curve_run	4/7	r
+partner	tag_curve_run	5/7	l
+partner	tag_curve_run	6/7	l
+partner	tag_curve_run	7/7	l
+plcurve	curve_get	1/3	l
+plcurve	curve_get	2/3	l
+plcurve	curve_get	3/3	l
+plcurve	curve_hold_ck	1/1	r
+plcurve	curve_next	1/2	r
+plcurve	curve_next	2/2	r
+plcurve	curve_set	1/2	r
+plcurve	curve_set	2/2	r
+plfly	bankotsu_down_move	1/2	r
+plfly	bankotsu_down_move	2/2	r
+plfly	body_near_fit	1/1	l	both
+plfly	body_push_main	1/10	l	both
+plfly	body_push_main	2/10	r
+plfly	body_push_main	7/10	r
+plfly	body_push_main	8/10	r
+plfly	body_push_main	9/10	r
+plfly	body_push_main	10/10	l	both
+plfly	box_room_get	1/1	r
+plfly	down_att_start	3/8	r
+plfly	down_att_start	4/8	r
+plfly	down_att_start	5/8	r
+plfly	down_att_start	6/8	r
+plfly	down_att_start	7/8	l	both
+plfly	down_att_start	8/8	r
+plfly	drop_start	1/5	l	both
+plfly	drop_start	2/5	l	both
+plfly	drop_start	3/5	r
+plfly	drop_start	4/5	r
+plfly	drop_start	5/5	r
+plfly	drop_time_get	1/1	l	both
+plfly	edge_drop_calc	1/4	l	both
+plfly	edge_drop_calc	3/4	l	both
+plfly	edge_drop_set	1/2	r
+plfly	edge_drop_set	2/2	r
+plfly	edge_fly_ck	1/2	r	hand
+plfly	edge_fly_ck	2/2	l	both
+plfly	edge_wall_get	1/2	l	both
+plfly	edge_wall_get	2/2	l	both
+plfly	fly_start	1/4	r
+plfly	fly_start	2/4	l	both
+plfly	fly_start	3/4	r
+plfly	fly_start	4/4	r
+plfly	jump_main	1/6	r
+plfly	jump_main	2/6	r
+plfly	jump_main	3/6	r
+plfly	jump_main	4/6	r
+plfly	jump_main	5/6	r
+plfly	jump_main	6/6	r
+plfly	jump_start	1/1	r
+plfly	near_push_get	1/1	l	both
+plfly	round_step	1/1	r
+plfly	tag_move_fit	1/4	r
+plfly	tag_move_fit	2/4	r
+plfly	tag_move_fit	3/4	r
+plfly	tag_move_fit	4/4	r
+plframe	curve_get	1/3	l
+plframe	curve_get	2/3	l
+plframe	curve_get	3/3	l
+plframe	curve_run	1/3	l
+plframe	curve_run	2/3	l
+plframe	curve_run	3/3	l
+plframe	mot_pos_set	1/1	r
+plframe	mot_time_run	1/1	r
+plframe	pose_joint_get	1/1	l	both
+plframe	pose_mix	1/2	r
+plframe	pose_mix	2/2	r
+plframe	pose_pos_mix	1/5	l	both
+plframe	pose_pos_mix	2/5	r
+plframe	pose_pos_mix	3/5	l	both
+plframe	pose_pos_mix	4/5	l	both
+plframe	pose_pos_mix	5/5	l	both
+plhit	ball_ball_ck	1/2	l	both
+plhit	ball_ball_ck	2/2	r
+plhit	capsule_ball_ck	1/6	l	both
+plhit	capsule_ball_ck	2/6	r
+plhit	capsule_ball_ck	3/6	l	both
+plhit	capsule_ball_ck	4/6	r
+plhit	capsule_ball_ck	5/6	l	both
+plhit	capsule_ball_ck	6/6	r
+pllimb	limb_bone_set	1/11	l	both
+pllimb	limb_bone_set	2/11	r
+pllimb	limb_bone_set	3/11	r
+pllimb	limb_bone_set	4/11	r
+pllimb	limb_bone_set	5/11	r
+pllimb	limb_bone_set	6/11	l	both
+pllimb	limb_bone_set	7/11	r
+pllimb	limb_bone_set	11/11	l	both
+pllook	gaze_move	1/3	l	both
+pllook	gaze_move	2/3	l	both
+pllook	gaze_move	3/3	l	both
+pllook	look_eyes	1/5	r
+pllook	look_eyes	2/5	r
+pllook	look_eyes	3/5	r
+pllook	look_eyes	4/5	l	both
+pllook	look_head_own	1/1	l	both
+pllook	look_head_turn	1/1	l	both
+pllook	look_joint_set	1/1	l	both
+plmain	act_hit	1/1	l	both
+plmain	damage_set	1/4	r
+plmain	damage_set	2/4	r
+plmain	damage_set	3/4	r
+plmain	damage_set	4/4	r
+plmain	throw_kind_get	1/3	l	both
+plmain	throw_kind_get	2/3	r
+plmain	throw_kind_get	3/3	l	both
+plmix	curve_get	1/3	l
+plmix	curve_get	2/3	l
+plmix	curve_get	3/3	l
+plmix	mix_step	1/1	l
+plmorph	face_main	1/1	l	both
+plmorph	mouth_main	1/1	l	both
+plmotion	joint_ang_get	1/1	l	both
+plmotion	mot_start	1/2	l
+plmotion	mot_start	2/2	l
+plmove	bone_front_ck	1/1	l	both
+plmove	face_ang_get	1/2	r
+plmove	face_ang_get	2/2	r
+plmove	lie_ang_get	1/1	l	both
+plmove	pl_way_disp	1/4	r
+plmove	pl_way_disp	2/4	r
+plmove	pl_way_disp	3/4	r
+plmove	pl_way_disp	4/4	r
+plmove	pos_turn	1/2	l	both
+plmove	tag_far_set	1/7	r
+plmove	tag_far_set	2/7	r
+plmove	tag_far_set	3/7	l	both
+plmove	tag_far_set	4/7	l
+plmove	tag_far_set	5/7	r
+plmove	tag_far_set	6/7	r
+plmove	tag_far_set	7/7	l	both
+plmove	tag_in_set	1/5	l	both
+plmove	tag_in_set	2/5	r
+plmove	tag_in_set	3/5	r
+plmove	tag_in_set	4/5	l	both
+plmove	tag_in_set	5/5	l	both
+plmove	throw_room_get	1/4	r
+plmove	throw_room_get	2/4	r
+plmove	throw_room_get	3/4	r
+plmove	throw_room_get	4/4	r
+plmove	throw_wall_start	1/1	l	both
+plpos	hit_push	2/6	l	both
+plpos	hit_push	3/6	r
+plpos	hit_push	4/6	r
+plpos	hit_push	5/6	r
+plpos	hit_push	6/6	r
+plskel	limb_to_set	1/3	l	both
+plskel	limb_to_set	2/3	l	both
+plskel	limb_to_set	3/3	l
+plskel	trunk_set	1/9	l	both
+plskel	trunk_set	3/9	l	both
+plskel	trunk_set	5/9	l	both
+plskel	trunk_set	7/9	l	both
+plskel	trunk_set	9/9	l	both
+plskel	waist_step	2/3	l	both
+plskel	waist_step	3/3	r
+plsway	cloth_main	1/4	r
+plsway	cloth_main	2/4	r
+plsway	cloth_main	3/4	r
+plsway	cloth_main	4/4	r
+plsway	demo_main	1/1	r
+plsway	flag_move	1/4	r
+plsway	flag_move	2/4	r
+plsway	flag_move	3/4	r
+plsway	flag_move	4/4	l	both
+plsway	hang_main	1/22	l	both
+plsway	hang_main	2/22	r
+plsway	hang_main	3/22	r
+plsway	hang_main	4/22	r
+plsway	hang_main	5/22	r
+plsway	hang_main	6/22	l	both
+plsway	hang_main	7/22	r
+plsway	hang_main	8/22	l	both
+plsway	hang_main	10/22	l	both
+plsway	hang_main	11/22	r
+plsway	hang_main	12/22	r
+plsway	hang_main	13/22	r
+plsway	hang_main	14/22	r
+plsway	hang_main	15/22	l	both
+plsway	hang_main	16/22	r
+plsway	hang_main	17/22	r
+plsway	hang_main	18/22	r
+plsway	hang_main	19/22	r
+plsway	hang_main	20/22	r
+plsway	hang_main	21/22	l	both
+plsway	hang_main	22/22	r
+plsway	hit_ball	1/5	l	both
+plsway	hit_ball	2/5	r
+plsway	hit_ball	3/5	r
+plsway	hit_ball	4/5	r
+plsway	hit_ball	5/5	r
+plsway	hit_ball2	1/13	l	both
+plsway	hit_ball2	2/13	r
+plsway	hit_ball2	3/13	r
+plsway	hit_ball2	4/13	r
+plsway	hit_ball2	5/13	r
+plsway	hit_ball2	6/13	l	both
+plsway	hit_ball2	7/13	r
+plsway	hit_oval	1/5	l	both
+plsway	hit_oval	2/5	r
+plsway	hit_oval	3/5	r
+plsway	hit_oval	4/5	r
+plsway	hit_oval	5/5	r
+plsway	hit_oval2	1/14	l	both
+plsway	hit_oval2	2/14	r
+plsway	hit_oval2	3/14	r
+plsway	hit_oval2	4/14	r
+plsway	hit_oval2	5/14	r
+plsway	hit_oval2	6/14	l	both
+plsway	hit_oval2	7/14	r
+plsway	hit_pole	1/5	l	both
+plsway	hit_pole	2/5	r
+plsway	hit_pole	3/5	r
+plsway	hit_pole	4/5	r
+plsway	hit_pole	5/5	r
+plsway	hit_pole2	1/37	l	both
+plsway	hit_pole2	2/37	r
+plsway	hit_pole2	3/37	r
+plsway	hit_pole2	4/37	r
+plsway	hit_pole2	5/37	l	both
+plsway	hit_pole2	6/37	r
+plsway	hit_pole2	13/37	l	both
+plsway	hit_pole2	14/37	r
+plsway	hit_pole2	15/37	r
+plsway	hit_pole2	16/37	r
+plsway	hit_pole2	17/37	l	both
+plsway	hit_pole2	18/37	r
+plsway	hit_pole2	25/37	l	both
+plsway	hit_pole2	26/37	r
+plsway	hit_pole2	27/37	r
+plsway	hit_pole2	28/37	r
+plsway	hit_pole2	29/37	l	both
+plsway	hit_pole2	30/37	r
+plsway	hit_round	1/5	l	both
+plsway	hit_round	2/5	r
+plsway	hit_round	3/5	r
+plsway	hit_round	4/5	r
+plsway	hit_round	5/5	r
+plsway	link_pull	1/2	l	both
+plsway	link_pull	2/2	r
+plsway	rope_main	1/3	r
+plsway	rope_main	2/3	r
+plsway	rope_main	3/3	r
+plsway	rope_put	1/3	l	both
+plsway	rope_put	2/3	l	both
+plsway	rope_put	3/3	l	both
+plsway	rope_skin_put	1/1	l	both
+plsway	stream_get	1/6	l	both
+plsway	stream_get	2/6	r
+plsway	stream_get	3/6	r
+plsway	stream_get	4/6	l	both
+plsway	stream_get	5/6	l
+plsway	stream_get	6/6	l
+plsway	trail_main	1/1	l
+poseeff	eff_bubble	2/6	l
+poseeff	eff_bubble	3/6	r
+poseeff	eff_bubble	4/6	r
+poseeff	eff_in_set	4/4	l
+poseeff	eff_in_step	1/2	r
+poseeff	eff_in_step	2/2	r
+poseeff	eff_move	1/2	l
+poseeff	eff_move	2/2	l
+puff	puff_pl_set	1/2	r
+puff	puff_pl_set	2/2	r
+ranking	font_float_put	1/1	l
+replay	look_ang_mix	1/4	r
+replay	look_ang_mix	2/4	r
+replay	look_ang_mix	3/4	r
+replay	look_ang_mix	4/4	r
+replay	replay_get	1/8	l	both
+replay	replay_get	2/8	l	both
+replay	replay_get	3/8	l	both
+replay	replay_get	4/8	l	both
+replay	replay_get	5/8	l	both
+replay	replay_get	6/8	l	both
+replay	replay_get	7/8	l	both
+replay	replay_get	8/8	l	both
+screen	mtx_front_set	1/3	r
+screen	mtx_front_set	2/3	r
+screen	mtx_front_set	3/3	r
+screen	mtx_front_set2	1/3	r
+screen	mtx_front_set2	2/3	r
+screen	mtx_front_set2	3/3	r
+screen	obj_v_fit2	1/1	l
+screen	screen_cross	1/1	l
+screen	screen_keep	1/1	l
+screen	screen_smoke	1/8	l
+screen	screen_smoke	2/8	l
+screen	screen_smoke	3/8	l	merged
+screen	screen_smoke	4/8	l	merged
+screen	screen_smoke	5/8	l
+screen	screen_smoke	6/8	l
+screen	screen_smoke	7/8	l	merged
+screen	screen_smoke	8/8	l	merged
+select	chr_sel_back	1/2	r
+select	chr_sel_back	2/2	r
+select	chr_sel_face	1/4	r
+select	chr_sel_face	2/4	r
+select	chr_sel_face	3/4	r
+select	chr_sel_face	4/4	r
+select	chr_sel_name	1/5	r
+select	chr_sel_name	2/5	r
+select	chr_sel_name	4/5	r
+select	chr_sel_name	5/5	r
+select	chr_sel_prof	1/1	r
+select	chr_sel_time	1/4	r
+select	chr_sel_time	2/4	r
+select	chr_sel_time	3/4	r
+select	chr_sel_time	4/4	r
+select	cont_chr_draw	3/4	r
+select	cont_chr_draw	4/4	r
+select	cont_mode_draw	1/3	r
+select	cont_mode_draw	2/3	l
+select	cont_time_put	1/2	r
+select	cont_time_put	2/2	r
+select	mode_sel_back	1/1	r
+select	mode_sel_draw	6/6	r
+select	mode_sel_time	1/4	r
+select	mode_sel_time	2/4	r
+select	mode_sel_time	3/4	r
+select	mode_sel_time	4/4	r
+select	stg_sel_back	1/1	r
+select	stg_sel_name	1/1	l
+select	stg_sel_time	1/4	r
+select	stg_sel_time	2/4	r
+select	stg_sel_time	3/4	r
+select	stg_sel_time	4/4	r
+shadow	shadow_pos_wall	1/4	l	both
+shadow	shadow_pos_wall	2/4	r
+shadow	shadow_pos_wall	3/4	r
+shadow	shadow_pos_wall	4/4	r
+stg00	state_main	1/2	r
+stg00	state_main	2/2	r
+stg02	chip_init	1/9	r
+stg02	chip_init	2/9	r
+stg02	chip_init	3/9	r
+stg02	chip_init	4/9	r
+stg02	chip_init	5/9	r
+stg02	chip_init	6/9	r
+stg02	chip_init	7/9	r
+stg02	chip_init	8/9	r
+stg02	chip_init	9/9	r
+stg02	flare_draw	1/18	r
+stg02	flare_draw	2/18	r
+stg02	flare_draw	3/18	r
+stg02	flare_draw	4/18	r
+stg02	flare_draw	5/18	r
+stg02	flare_draw	6/18	r
+stg02	flare_draw	7/18	r
+stg02	flare_draw	8/18	r
+stg02	flare_draw	9/18	r
+stg02	flare_draw	10/18	r
+stg02	flare_draw	11/18	r
+stg02	flare_draw	12/18	r
+stg02	flare_draw	13/18	r
+stg02	flare_draw	14/18	r
+stg02	flare_draw	15/18	r
+stg02	flare_draw	16/18	r
+stg02	flare_draw	17/18	r
+stg02	flare_draw	18/18	r
+stg02	flash_draw	1/4	r
+stg02	flash_draw	2/4	r
+stg02	flash_draw	3/4	r
+stg02	flash_draw	4/4	r
+stg02	fog_main	1/1	r
+stg02	glow_main	1/6	r
+stg02	glow_main	2/6	r
+stg02	glow_main	3/6	r
+stg02	glow_main	4/6	r
+stg02	glow_main	5/6	r
+stg02	glow_main	6/6	r
+stg02	item_fall	1/3	r
+stg02	item_fall	2/3	r
+stg02	item_fall	3/3	r
+stg02	item_float	1/1	r
+stg02	item_float2	1/1	r
+stg02	item_float3	1/1	r
+stg02	item_set	1/4	r
+stg02	item_set	2/4	r
+stg02	item_set	3/4	l	both
+stg02	item_set	4/4	l	both
+stg02	item_stay	1/1	r
+stg02	item_swing	1/1	r
+stg02	item_take	1/1	r
+stg02	item_turn	1/1	r
+stg02	pane_draw	1/1	r
+stg02	ring_put	1/1	r
+stg02	shard_init	1/6	r
+stg02	shard_init	2/6	r
+stg02	shard_init	3/6	r
+stg02	shard_init	4/6	r
+stg02	shard_init	5/6	r
+stg02	shard_init	6/6	r
+stg02	smoke_draw	1/4	r
+stg02	smoke_draw	2/4	r
+stg02	smoke_draw	3/4	r
+stg02	smoke_draw	4/4	r
+stg02	spark_init	1/6	r
+stg02	spark_init	2/6	r
+stg02	spark_init	3/6	r
+stg02	spark_init	4/6	r
+stg02	spark_init	5/6	r
+stg02	spark_init	6/6	r
+stg02	stg02_main	1/1	r
+stg03	beam_main	1/2	r
+stg03	beam_main	2/2	r
+stg03	flame_draw	1/2	r
+stg03	flame_draw	2/2	l
+stg03	flash_draw	1/1	l
+stg04	flame_main	1/3	r
+stg04	flame_main	2/3	r
+stg04	flame_main	3/3	r
+stg04	spark_init	1/7	r
+stg04	spark_init	2/7	r
+stg04	spark_init	3/7	r
+stg04	spark_init	4/7	r
+stg04	spark_init	5/7	r
+stg04	spark_init	6/7	r
+stg04	spark_init	7/7	r
+stg04	spark_main	1/2	r
+stg04	spark_main	2/2	r
+stg04	stg04_init	1/1	r
+stg05	bolt_flare	1/1	r
+stg05	chip_init	1/7	l	both
+stg05	chip_init	2/7	r
+stg05	chip_init	3/7	l	both
+stg05	chip_init	4/7	r
+stg05	chip_init	5/7	r
+stg05	chip_init	6/7	r
+stg05	chip_init	7/7	r
+stg05	flash_draw	1/4	r
+stg05	flash_draw	2/4	r
+stg05	flash_draw	3/4	r
+stg05	flash_draw	4/4	r
+stg05	fog_main	1/2	r
+stg05	fog_main	2/2	r
+stg05	smoke_draw	1/4	r
+stg05	smoke_draw	2/4	r
+stg05	smoke_draw	3/4	r
+stg05	smoke_draw	4/4	r
+stg05	spark_init	1/9	l	both
+stg05	spark_init	2/9	r
+stg05	spark_init	3/9	l	both
+stg05	spark_init	4/9	r
+stg05	spark_init	5/9	l	both
+stg05	spark_init	6/9	r
+stg05	spark_init	7/9	l	both
+stg05	spark_init	8/9	r
+stg05	spark_init	9/9	r
+stg05	wave_draw	1/1	r
+stg09	chip_init	1/9	r
+stg09	chip_init	2/9	r
+stg09	chip_init	3/9	r
+stg09	chip_init	4/9	r
+stg09	chip_init	5/9	r
+stg09	chip_init	6/9	r
+stg09	chip_init	7/9	r
+stg09	chip_init	8/9	r
+stg09	chip_init	9/9	r
+stg09	flash_draw	1/4	r
+stg09	flash_draw	2/4	r
+stg09	flash_draw	3/4	r
+stg09	flash_draw	4/4	r
+stg09	fog_main	1/4	r
+stg09	fog_main	2/4	r
+stg09	fog_main	3/4	r
+stg09	fog_main	4/4	r
+stg09	gate_draw	1/1	r
+stg09	pane_set	1/1	r
+stg09	ride_main	1/9	r
+stg09	ride_main	2/9	r
+stg09	ride_main	3/9	r
+stg09	ride_main	4/9	r
+stg09	ride_main	5/9	r
+stg09	ride_main	6/9	r
+stg09	ride_main	7/9	r
+stg09	ride_main	8/9	r
+stg09	ride_main	9/9	r
+stg09	ring_put	1/1	r
+stg09	shard_init	1/6	r
+stg09	shard_init	2/6	r
+stg09	shard_init	3/6	r
+stg09	shard_init	4/6	r
+stg09	shard_init	5/6	r
+stg09	shard_init	6/6	r
+stg09	smoke_draw	1/4	r
+stg09	smoke_draw	2/4	r
+stg09	smoke_draw	3/4	r
+stg09	smoke_draw	4/4	r
+stg09	spark_init	1/6	r
+stg09	spark_init	2/6	r
+stg09	spark_init	3/6	r
+stg09	spark_init	4/6	r
+stg09	spark_init	5/6	r
+stg09	spark_init	6/6	r
+stg09	stg09_main	1/1	r
+stg10	chip_init	1/1	r
+stg10	rug_put	1/1	r
+stg10	smoke_init	1/3	r
+stg10	smoke_init	2/3	r
+stg10	smoke_init	3/3	r
+stg11	chip_init	1/1	r
+stg11	smoke_init	1/3	r
+stg11	smoke_init	2/3	r
+stg11	smoke_init	3/3	r
+stg12	stg12_pillar	1/1	r
+stg14	shape_color	1/8	r
+stg14	shape_color	2/8	r
+stg14	shape_color	3/8	r
+stg14	shape_color	4/8	r
+stg14	shape_color	5/8	r
+stg14	shape_color	6/8	r
+stg14	shape_color	7/8	r
+stg14	shape_color	8/8	r
+stg14	shape_swell	1/3	r
+stg14	shape_swell	2/3	r
+stg14	shape_swell	3/3	r
+stg15	fence_main	1/3	r
+stg15	fence_main	2/3	l
+stg15	fence_main	3/3	r
+stg15	firefly_init	1/3	r
+stg15	firefly_init	2/3	r
+stg15	firefly_init	3/3	r
+stg16	fence_main	1/3	r
+stg16	fence_main	2/3	l
+stg16	fence_main	3/3	r
+stg17	stg17_lamp	1/1	l
+stg17	stg17_main	1/1	r
+stg17	stg17_sign	1/3	l
+stg17	stg17_sign	2/3	l
+stg17	stg17_sign	3/3	l
+stg18	dusk_light	1/3	r
+stg18	dusk_light	2/3	r
+stg18	dusk_light	3/3	r
+stg18	rain_put	1/2	l
+stg18	rain_put	2/2	l
+stg18	stg18_flare	1/4	l
+stg18	stg18_flare	2/4	r
+stg18	stg18_flare	3/4	r
+stg18	stg18_flare	4/4	r
+stg18	stg18_main	3/3	l
+stg18	stg18_spark_init	1/2	l
+stg18	stg18_spark_init	2/2	l
+stg20	chip_init	1/7	r
+stg20	chip_init	2/7	r
+stg20	chip_init	3/7	r
+stg20	chip_init	4/7	r
+stg20	chip_init	5/7	r
+stg20	chip_init	6/7	r
+stg20	chip_init	7/7	r
+stg20	flash_draw	1/4	r
+stg20	flash_draw	2/4	r
+stg20	flash_draw	3/4	r
+stg20	flash_draw	4/4	r
+stg20	light_draw	1/1	r
+stg20	side_set	1/1	l
+stg20	smoke_draw	1/4	r
+stg20	smoke_draw	2/4	r
+stg20	smoke_draw	3/4	r
+stg20	smoke_draw	4/4	r
+stg20	spark_init	1/9	r
+stg20	spark_init	2/9	r
+stg20	spark_init	3/9	r
+stg20	spark_init	4/9	r
+stg20	spark_init	5/9	l	both
+stg20	spark_init	6/9	r
+stg20	spark_init	7/9	l	both
+stg20	spark_init	8/9	r
+stg20	spark_init	9/9	r
+stg20	stg20_main	1/1	r
+stg21	chip_init	1/1	r
+stg21	sky_main	1/1	r
+stg21	smoke_init	1/3	r
+stg21	smoke_init	2/3	r
+stg21	smoke_init	3/3	r
+stg22	bit_init	1/3	r
+stg22	bit_init	2/3	r
+stg22	bit_init	3/3	r
+stg22	cut_move	1/1	r
+stg22	dust_main	1/2	r
+stg22	dust_main	2/2	r
+stg22	dust_set	1/2	r
+stg22	dust_set	2/2	r
+stg22	stg22_burst	1/5	r
+stg22	stg22_burst	2/5	r
+stg22	stg22_burst	3/5	r
+stg22	stg22_burst	4/5	r
+stg22	stg22_burst	5/5	r
+stg22	stg22_sun	1/30	r
+stg22	stg22_sun	3/30	r
+stg22	stg22_sun	4/30	r
+stg22	stg22_sun	5/30	r
+stg22	stg22_sun	6/30	r
+stg22	stg22_sun	7/30	r
+stg22	stg22_sun	8/30	r
+stg22	stg22_sun	9/30	r
+stg22	stg22_sun	10/30	r
+stg22	stg22_sun	11/30	r
+stg22	stg22_sun	12/30	r
+stg22	stg22_sun	13/30	r
+stg22	stg22_sun	14/30	r
+stg22	stg22_sun	15/30	r
+stg22	stg22_sun	16/30	r
+stg22	stg22_sun	17/30	r
+stg22	stg22_sun	18/30	r
+stg22	stg22_sun	19/30	r
+stg22	stg22_sun	20/30	r
+stg22	stg22_sun	21/30	r
+stg22	stg22_sun	22/30	r
+stg22	stg22_sun	23/30	r
+stg22	stg22_sun	24/30	r
+stg22	stg22_sun	25/30	r
+stg22	stg22_sun	26/30	r
+stg22	stg22_sun	27/30	r
+stg22	stg22_sun	28/30	r
+stg22	stg22_sun	29/30	r
+stg22	stg22_sun	30/30	r
+stg22	stg22_trunk	1/8	r
+stg22	stg22_trunk	2/8	r
+stg22	stg22_trunk	3/8	r	merged
+stg22	stg22_trunk	4/8	r	merged
+stg22	stg22_trunk	5/8	r
+stg22	stg22_trunk	6/8	r	merged
+stg22	stg22_trunk	7/8	r	merged
+stg22	stg22_trunk	8/8	r
+stg23	stg23_flare	1/27	r
+stg23	stg23_flare	2/27	r
+stg23	stg23_flare	3/27	r
+stg23	stg23_flare	4/27	r
+stg23	stg23_flare	5/27	r
+stg23	stg23_flare	6/27	r
+stg23	stg23_flare	7/27	r
+stg23	stg23_flare	8/27	r
+stg23	stg23_flare	9/27	r
+stg23	stg23_flare	10/27	r
+stg23	stg23_flare	11/27	r
+stg23	stg23_flare	12/27	r
+stg23	stg23_flare	13/27	r
+stg23	stg23_flare	14/27	r
+stg23	stg23_flare	15/27	r
+stg23	stg23_flare	16/27	r
+stg23	stg23_flare	17/27	r
+stg23	stg23_flare	18/27	r
+stg23	stg23_flare	19/27	r
+stg23	stg23_flare	20/27	r
+stg23	stg23_flare	21/27	r
+stg23	stg23_flare	22/27	r
+stg23	stg23_flare	23/27	r
+stg23	stg23_flare	24/27	r
+stg23	stg23_flare	25/27	r
+stg23	stg23_flare	26/27	r
+stg23	stg23_flare	27/27	r
+stg24	arc_main	1/9	l
+stg24	arc_main	2/9	l
+stg24	arc_main	3/9	l
+stg24	arc_main	4/9	l
+stg24	arc_main	5/9	l
+stg24	arc_main	6/9	l
+stg24	arc_main	7/9	l
+stg24	arc_main	8/9	l
+stg24	arc_main	9/9	l
+stg24	bolt_main	1/12	l
+stg24	bolt_main	2/12	l
+stg24	bolt_main	3/12	l
+stg24	bolt_main	4/12	l
+stg24	bolt_main	5/12	l
+stg24	bolt_main	6/12	l
+stg24	bolt_main	7/12	l
+stg24	bolt_main	8/12	l
+stg24	bolt_main	9/12	l
+stg24	bolt_main	10/12	l
+stg24	bolt_main	11/12	l
+stg24	bolt_main	12/12	l
+stg24	obj_tex_shrink	1/1	l
+stg27	flake_main	1/1	r
+stg27	puff_main	1/8	r
+stg27	puff_main	2/8	r
+stg27	puff_main	3/8	r
+stg27	puff_main	4/8	r
+stg27	puff_main	5/8	r
+stg27	puff_main	6/8	r
+stg27	puff_main	7/8	r
+stg27	puff_main	8/8	r
+stg27	stg27_fog	1/2	r
+stg27	stg27_fog	2/2	r
+stg27	stg27_main	1/1	l
+stg28	leaf_main	1/1	r
+stg28	stg28_main	1/1	l
+stg29	chip_init	1/2	r
+stg29	chip_init	2/2	r
+stg29	smoke_init	1/1	r
+stg29	stg29_flare	1/22	r
+stg29	stg29_flare	2/22	r
+stg29	stg29_flare	3/22	r
+stg29	stg29_flare	4/22	r
+stg29	stg29_flare	5/22	r
+stg29	stg29_flare	6/22	r
+stg29	stg29_flare	7/22	r
+stg29	stg29_flare	8/22	r
+stg29	stg29_flare	9/22	r
+stg29	stg29_flare	10/22	r
+stg29	stg29_flare	11/22	r
+stg29	stg29_flare	12/22	r
+stg29	stg29_flare	13/22	r
+stg29	stg29_flare	14/22	r
+stg29	stg29_flare	15/22	r
+stg29	stg29_flare	16/22	r
+stg29	stg29_flare	17/22	r
+stg29	stg29_flare	18/22	r
+stg29	stg29_flare	19/22	r
+stg29	stg29_flare	20/22	r
+stg29	stg29_flare	21/22	r
+stg29	stg29_flare	22/22	r
+stg29	stg29_room	1/2	r
+stg29	stg29_room	2/2	r
+stgwind	blow_get	1/2	l	both
+stgwind	blow_get	2/2	r
+stgwind	wind_init	1/1	r
+stgwind	wind_main	1/1	r
+texdraw	tv_view_set	1/33	r
+texdraw	tv_view_set	2/33	r
+texdraw	tv_view_set	3/33	r
+texdraw	tv_view_set	4/33	r
+texdraw	tv_view_set	5/33	r
+texdraw	tv_view_set	6/33	r
+texdraw	tv_view_set	7/33	r
+texdraw	tv_view_set	8/33	r
+texdraw	tv_view_set	9/33	r
+texdraw	tv_view_set	10/33	r
+texdraw	tv_view_set	11/33	r
+texdraw	tv_view_set	12/33	r
+texdraw	tv_view_set	13/33	r
+texdraw	tv_view_set	14/33	r
+texdraw	tv_view_set	15/33	r
+texdraw	tv_view_set	16/33	r
+texdraw	tv_view_set	17/33	r
+texdraw	tv_view_set	18/33	r
+texdraw	tv_view_set	19/33	r
+texdraw	tv_view_set	20/33	r
+texdraw	tv_view_set	21/33	r
+texdraw	tv_view_set	22/33	r
+texdraw	tv_view_set	23/33	r
+texdraw	tv_view_set	24/33	r
+texdraw	tv_view_set	25/33	r
+texdraw	tv_view_set	26/33	r
+texdraw	tv_view_set	27/33	r
+texdraw	tv_view_set	28/33	r
+texdraw	tv_view_set	29/33	r
+texdraw	tv_view_set	30/33	r
+texdraw	tv_view_set	31/33	r
+texdraw	tv_view_set	32/33	r
+texdraw	tv_view_set	33/33	l
+vertex	vtx_move	1/3	r
+vertex	vtx_move	2/3	r
+vertex	vtx_move	3/3	r
+vertex	vtx_pack_add	1/3	r
+vertex	vtx_pack_add	2/3	r
+vertex	vtx_pack_add	3/3	r
+vertex	vtx_pack_blend	1/3	l	both
+vertex	vtx_pack_blend	2/3	l	both
+vertex	vtx_pack_blend	3/3	l	both
+vertex	vtx_pack_move	1/3	r
+vertex	vtx_pack_move	2/3	r
+vertex	vtx_pack_move	3/3	r
+view	shadow_light_set	1/1	l
+water	drop_set	1/3	r
+water	drop_set	2/3	r
+water	drop_set	3/3	r
+water	splash_set	1/1	l
+water	water_pl_set	1/2	r
+water	water_pl_set	2/2	l
+winpose	partner_pose_set	1/2	r
+winpose	partner_pose_set	2/2	r

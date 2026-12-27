@@ -1,0 +1,78 @@
+# What a rollback's state leaves out of the game's variables (port/tools/state_vars.py, port/net/state.c). All others are in it.
+# MODULE	VARIABLE, .data (all of the module's that start with a value) or * (all)	the stages in which it is kept after all	why
+# state_test.c finds one that changes over a way back, or a table that is written to.
+
+# a stage's own: only its module writes there, called through stg.c's tables by the stage's number, and a new stage is a load
+stg02	*	2	a stage's
+stg03	*	0,3,25	a stage's; stg00.c calls it
+stg04	*	4,10,11	a stage's; stg10.c has its doors
+stg05	*	5	a stage's
+stg09	*	9	a stage's
+stg10	*	10,11	a stage's; stg11.c uses its rail
+stg11	*	11	a stage's
+stg12	*	12	a stage's
+stg13	*	13	a stage's
+stg14	*	14	a stage's
+stg15	*	1,15	a stage's
+stg16	*	16,26	a stage's
+stg17	*	17	a stage's
+stg18	*	18,22	a stage's; stg22.c shares it
+stg20	*	20	a stage's
+stg21	*	21	a stage's
+stg22	*	18,22	a stage's; stg18.c shares it
+stg23	*	23	a stage's
+stg24	*	24	a stage's
+stg27	*	27	a stage's
+stg28	*	28	a stage's
+stg29	*	29	a stage's
+
+# tables, which nothing writes to
+camask	.data	-	tables
+camview	.data	-	tables
+chr_load	.data	-	tables
+chrcolor	.data	-	tables
+chrtbl	.data	-	tables
+cmdlist	.data	-	tables
+cmdplace	.data	-	tables
+file	.data	-	tables
+ground	.data	-	tables
+huddata	.data	-	tables
+movetbl	.data	-	tables
+part_ayane	.data	-	tables
+part_bankotsubou	.data	-	tables
+part_bass	.data	-	tables
+part_ein	.data	-	tables
+part_genfu	.data	-	tables
+part_hayabusa	.data	-	tables
+part_helena	.data	-	tables
+part_jannlee	.data	-	tables
+part_kasumi	.data	-	tables
+part_leifang	.data	-	tables
+part_leon	.data	-	tables
+part_mam	.data	-	tables
+part_roland	.data	-	tables
+part_tina	.data	-	tables
+part_zack	.data	-	tables
+plbody	.data	-	tables
+pldata	fly_data	-	a table
+pldata	push_data	-	a table
+plmorph	.data	-	tables
+reacttbl	.data	-	tables
+stg	.data	-	tables
+winpose	.data	-	tables
+
+# written by loads, or once as the game starts
+game	tex_work	-	the textures' heads: a load's
+sprtex	chr_thd	-	the same
+sprtex	stg_thd	-	the same
+sprtex	efc_thd	-	the same
+nlobjput	nl_specular_tbl	-	made as the game starts
+font	kana_uv	-	made as the game starts
+font	text_uv	-	made as the game starts
+
+# screens that no match shows
+devmenu	*	-	the operator's menu
+staff	*	-	the staff roll
+
+# each frame that draws writes it before it reads it
+game	sprite_work	-	the sprites as put

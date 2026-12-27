@@ -1,0 +1,4 @@
+; libintr: the modules the program takes, in their order in the library
+create build\lib\libintr.lib
+add build\obj\nlintr.obj
+exit

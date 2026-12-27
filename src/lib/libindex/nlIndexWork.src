@@ -1,0 +1,26 @@
+; nlIndexWork: a model's vertices once turned to the screen, and their light; and the material of the
+; model being drawn: its colours as floats, its alpha packed (in the top byte) and from 0 to 255, and
+; the colours once lit.
+
+          .SECTION  B$32,DATA,ALIGN=32
+          .EXPORT   _ScreenVertexBuffer
+          .EXPORT   _LightFragmentBuffer
+          .EXPORT   _MaterialBuffer
+          .EXPORT   _Material_int_alpha
+          .EXPORT   _Material_alpha_255
+          .EXPORT   _LightMaterialBuffer
+
+_ScreenVertexBuffer:
+          .RES.B    208000
+_LightFragmentBuffer:
+          .RES.B    104000
+_MaterialBuffer:
+          .RES.B    32
+_Material_int_alpha:
+          .RES.B    4
+_Material_alpha_255:
+          .RES.B    28
+_LightMaterialBuffer:
+          .RES.B    32
+
+          .END

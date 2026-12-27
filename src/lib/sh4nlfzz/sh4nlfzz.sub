@@ -1,0 +1,10 @@
+; SHC's run-time library, of Katana 1.42J (memcpy: R9's)
+create build\lib\sh4nlfzz.lib
+add build\sdk\1\sh4nlfzz.lib(__divls,__divlu,__divws,__modls,__modlu,__q_fmvn,__q_mvn,__q_scpy)
+add build\sdk\1\sh4nlfzz.lib(__s_mvn,__s_scpy,__strcmp,_add,_allzero,_calcnpw,_ctype,_div64,_duchek)
+add build\sdk\1\sh4nlfzz.lib(_errno,_fmtout,_its,_log10,_lsft,_lsfts,_mult,_mult64,_mvito4b)
+add build\sdk\1\sh4nlfzz.lib(_mvsto2b,_pow10,_pow5,_power,_rnd,_rnext,_rsft,_rsfts,_setsbit,_sub)
+add build\sdk\1\sh4nlfzz.lib(_umemcmp,_unpack,_xti,_xtostr,abs,memcmp)
+add build\sdk\2\sh4nlfzz.lib(memcpy)
+add build\sdk\1\sh4nlfzz.lib(memset,rand,strcmp,strcpy,strlen,vsprintf)
+exit

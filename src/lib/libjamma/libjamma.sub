@@ -1,0 +1,7 @@
+; libjamma: the modules the program takes, in their order in the library
+create build\lib\libjamma.lib
+add build\obj\nlajamma.obj
+add build\obj\nlajfunc.obj
+add build\obj\nlacred.obj
+add build\obj\nlajold.obj
+exit

@@ -1,0 +1,303 @@
+; task: the game's cooperative tasks. Eighteen tasks run in turn once a frame from task_exec,
+; each on a stack of its own, and give the CPU back with task_sleep.
+
+          .SECTION  P,CODE,ALIGN=4
+          .EXPORT   _task_init, _task_exec, _task_create, _task_exit, _task_kill
+          .EXPORT   _task_sleep, _task_pause, _task_restart, _task_state
+          .IMPORT   _task_tbl, _cur_task, _main_sp, _task_stack
+
+TASK_MAX:       .EQU      18
+TASK_STACK:     .EQU      H'800                 ; bytes of stack per task
+
+; a task's entry (TASK, 8 bytes)
+T_STATE:        .EQU      0                     ; 0 free, 1 asleep, 2 to start; bit 15 held
+T_COUNT:        .EQU      2                     ; frames left to sleep
+T_SP:           .EQU      4                     ; its stack, as task_sleep left it
+
+; every entry cleared, and every stack
+_task_init:
+          mov.l     task_tbl_adr,r1
+          mov       #0,r0
+          mov       r0,r2
+          mov       #TASK_MAX*2,r0
+clr_tbl:
+          mov.l     r2,@r1
+          dt        r0
+          bf/s      clr_tbl
+          add       #4,r1
+          mov.l     #_task_no,r0
+          mov.w     r2,@r0
+          mov.l     stack_top_adr,r1
+          mov.l     #TASK_MAX*TASK_STACK/4,r0
+clr_stack:
+          mov.l     r2,@-r1
+          dt        r0
+          bf/s      clr_stack
+          nop
+          rts
+          nop
+
+; each task in turn: one that is due to start is entered, one whose sleep runs out goes on from
+; its task_sleep; both come back here from their next task_sleep (or task_exit)
+_task_exec:
+          mov       #0,r2
+          mov.l     #_task_no,r0
+          mov       r0,r3
+          mov.l     task_tbl_adr,r1
+          mov.w     r2,@r3
+exec_task:
+          mov.w     @r1,r0
+          cmp/eq    #0,r0
+          bt        next_task
+          cmp/eq    #2,r0
+          bt        start_task
+          cmp/eq    #1,r0
+          bf        next_task
+          mov.w     @(T_COUNT,r1),r0
+          add       #-1,r0
+          cmp/eq    #0,r0
+          bt/s      wake_task
+          mov.w     r0,@(T_COUNT,r1)
+next_task:
+          add       #8,r1
+          mov       r1,r3
+          mov.l     task_end_adr,r0
+          mov.l     task_tbl_adr,r2
+          sub       r2,r3
+          mov       r0,r2
+          mov.l     #_task_no,r0
+          shlr      r3
+          cmp/eq    r2,r1
+          shlr2     r3
+          bf/s      exec_task
+          mov.w     r3,@r0
+          rts
+          nop
+
+; the scheduler's registers kept on its own stack, the task's taken back from its stack
+wake_task:
+          mov.l     r8,@-r15
+          mov.l     r9,@-r15
+          mov.l     r10,@-r15
+          mov.l     r11,@-r15
+          mov.l     r12,@-r15
+          mov.l     r13,@-r15
+          mov.l     r14,@-r15
+          fmov.s    fr12,@-r15
+          fmov.s    fr13,@-r15
+          fmov.s    fr14,@-r15
+          fmov.s    fr15,@-r15
+          stc.l     gbr,@-r15
+          sts.l     pr,@-r15
+          mov.l     main_sp_adr,r0
+          mov.l     r15,@r0
+          nop
+          mov.l     cur_task_adr,r0
+          mov.l     r1,@r0
+          mov.l     @(T_SP,r1),r0
+          mov       r0,r15
+          lds.l     @r15+,pr
+          ldc.l     @r15+,gbr
+          fmov.s    @r15+,fr15
+          fmov.s    @r15+,fr14
+          fmov.s    @r15+,fr13
+          fmov.s    @r15+,fr12
+          mov.l     @r15+,r14
+          mov.l     @r15+,r13
+          mov.l     @r15+,r12
+          mov.l     @r15+,r11
+          mov.l     @r15+,r10
+          mov.l     @r15+,r9
+          mov.l     @r15+,r8
+          rts
+          nop
+
+; the same, into a new task's routine (task_create left its address on the stack)
+start_task:
+          mov.l     r8,@-r15
+          mov.l     r9,@-r15
+          mov.l     r10,@-r15
+          mov.l     r11,@-r15
+          mov.l     r12,@-r15
+          mov.l     r13,@-r15
+          mov.l     r14,@-r15
+          fmov.s    fr12,@-r15
+          fmov.s    fr13,@-r15
+          fmov.s    fr14,@-r15
+          fmov.s    fr15,@-r15
+          stc.l     gbr,@-r15
+          sts.l     pr,@-r15
+          mov.l     main_sp_adr,r0
+          mov.l     r15,@r0
+          nop
+          mov.l     cur_task_adr,r0
+          mov.l     r1,@r0
+          mov.l     @(T_SP,r1),r0
+          mov       r0,r15
+          lds.l     @r15+,pr
+          rts
+          nop
+
+; task no to run func from the next frame on
+_task_create:                           ; ( void ( *func )( void ), Uint32 no )
+          mov.l     stack_top_adr,r3
+          mov.w     #TASK_STACK,r0
+          mulu.w    r0,r5
+          sts       macl,r0
+          sub       r0,r3
+          mov.l     r4,@-r3
+          mov.l     task_tbl_adr,r2
+          mov       #8,r0
+          mulu.w    r0,r5
+          sts       macl,r0
+          add       r0,r2
+          mov.l     r3,@(T_SP,r2)
+          mov       #2,r0
+          mov.w     r0,@r2
+          rts
+          nop
+
+; the running task ends: its entry freed, the scheduler goes on with the next
+_task_exit:
+          mov.l     cur_task_adr,r1
+          mov.l     @r1,r1
+          mov       #0,r0
+          mov.l     r0,@r1
+          mov.l     main_sp_adr,r0
+          nop
+          mov.l     @r0,r15
+          nop
+          lds.l     @r15+,pr
+          ldc.l     @r15+,gbr
+          fmov.s    @r15+,fr15
+          fmov.s    @r15+,fr14
+          fmov.s    @r15+,fr13
+          fmov.s    @r15+,fr12
+          mov.l     @r15+,r14
+          mov.l     @r15+,r13
+          mov.l     @r15+,r12
+          mov.l     @r15+,r11
+          mov.l     @r15+,r10
+          mov.l     @r15+,r9
+          mov.l     @r15+,r8
+          bra       next_task
+          nop
+
+; task no freed and its stack cleared
+_task_kill:                             ; ( Uint32 no )
+          mov.l     task_tbl_adr,r2
+          mov       #8,r0
+          mulu.w    r0,r4
+          sts       macl,r0
+          add       r0,r2
+          mov       #0,r1
+          mov.w     #TASK_STACK,r0
+          mov.l     r1,@r2
+          mulu.w    r0,r4
+          mov.l     stack_top_adr,r2
+          shlr2     r0
+          sts       macl,r3
+          sub       r3,r2
+clr_task:
+          dt        r0
+          bf/s      clr_task
+          mov.l     r1,@-r2
+          rts
+          nop
+
+; the running task sleeps for count frames (at least one): its registers go on its stack and
+; the scheduler goes on with the next task
+_task_sleep:                            ; ( Uint32 count )
+          mov.l     r8,@-r15
+          mov.l     r9,@-r15
+          mov.l     r10,@-r15
+          mov.l     r11,@-r15
+          mov.l     r12,@-r15
+          mov.l     r13,@-r15
+          mov.l     r14,@-r15
+          fmov.s    fr12,@-r15
+          fmov.s    fr13,@-r15
+          fmov.s    fr14,@-r15
+          fmov.s    fr15,@-r15
+          stc.l     gbr,@-r15
+          mov.l     cur_task_adr,r1
+          mov.l     @r1,r1
+          mov       #1,r0
+          mov.w     r0,@r1
+          mov       r4,r0
+          cmp/eq    #0,r0
+          bf        sleep_count
+          mov       #1,r0
+sleep_count:
+          mov.w     r0,@(T_COUNT,r1)
+          sts.l     pr,@-r15
+          mov       r15,r0
+          mov.l     r0,@(T_SP,r1)
+          mov.l     main_sp_adr,r0
+          nop
+          mov.l     @r0,r15
+          nop
+          lds.l     @r15+,pr
+          ldc.l     @r15+,gbr
+          fmov.s    @r15+,fr15
+          fmov.s    @r15+,fr14
+          fmov.s    @r15+,fr13
+          fmov.s    @r15+,fr12
+          mov.l     @r15+,r14
+          mov.l     @r15+,r13
+          mov.l     @r15+,r12
+          mov.l     @r15+,r11
+          mov.l     @r15+,r10
+          mov.l     @r15+,r9
+          mov.l     @r15+,r8
+          bra       next_task
+          nop
+
+; task no held: task_exec passes it by until task_restart
+_task_pause:                            ; ( Uint32 no )
+          mov.l     task_tbl_adr,r2
+          mov       #8,r0
+          mulu.w    r0,r4
+          sts       macl,r0
+          add       r0,r2
+          mov.w     #H'8000,r0
+          mov.w     @r2,r3
+          or        r3,r0
+          mov.w     r0,@r2
+          rts
+          nop
+
+_task_restart:                          ; ( Uint32 no )
+          mov.l     task_tbl_adr,r2
+          mov       #8,r0
+          mulu.w    r0,r4
+          sts       macl,r0
+          add       r0,r2
+          mov.w     #H'7FFF,r0
+          mov.w     @r2,r3
+          and       r3,r0
+          mov.w     r0,@r2
+          rts
+          nop
+
+; task no's state
+_task_state:                            ; ( Uint32 no )
+          mov.l     task_tbl_adr,r2
+          mov       #8,r0
+          mulu.w    r0,r4
+          sts       macl,r0
+          add       r0,r2
+          mov.w     @r2,r0
+          rts
+          extu.w    r0,r0
+
+; the task task_exec is at
+_task_no: .DATA.W   0
+          .ALIGN    4
+stack_top_adr:  .DATA.L   _task_stack+TASK_MAX*TASK_STACK
+task_tbl_adr:   .DATA.L   _task_tbl
+task_end_adr:   .DATA.L   _task_tbl+TASK_MAX*8
+cur_task_adr:   .DATA.L   _cur_task
+main_sp_adr:    .DATA.L   _main_sp
+          .DATAB.B  216,0
+          .END

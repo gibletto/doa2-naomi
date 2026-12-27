@@ -1,0 +1,1442 @@
+; nlmodel_bump: libindex's bump-mapped triangle strips, and its models and objects drawn with a
+; header of the caller's, in assembler.
+
+          .SECTION  P$32,CODE,ALIGN=32
+          .EXPORT   _nlModelDraw_CS_BUMP
+          .EXPORT   _nlModelDraw2
+          .EXPORT   _nlObjectDraw2
+          .IMPORT   _NLSystemWork_, _kmiCurrentVertexBuff, _nlAtan256tbl, _nlMakeFastModelProjectMatrix
+          .IMPORT   _nlMatrixStack, _nlPopMatrix, _nlPushMatrix, _nlRotateAX
+          .IMPORT   _nlRotateAY, _nlRotateAZ, _nlScaleV, _nlTranslate
+          .IMPORT   _nl_farClipDist, _nl_invNearClipDist, _nl_light, _nl_scale_factor
+          .IMPORT   _nl_vertex_ptr
+
+; nlModelDraw_CS_BUMP: draws a chunk of bump-mapped strips: the light, turned into each vertex's own
+; axes, becomes two angles (nlAtan256tbl) and goes in the vertex's offset colour. It serves one
+; light and several.
+_nlModelDraw_CS_BUMP:
+          mov.l     nlmatrixstack_adr,r2
+          mov.l     light_adr,r1
+          mov.l     r14,@-r15
+          mov       r4,r14
+          sts.l     pr,@-r15
+          flds      fr3,fpul
+          add       #4,r14
+          mov.l     @(8,r2),r2
+          mov.w     @r14+,r11
+          frchg
+          add       #-32,r2
+          fmov      @r2+,fr8
+          fmov      @r2+,fr9
+          fmov      @r2,fr10
+          add       #-40,r2
+          fmov      @r2+,fr0
+          fmov      @r2+,fr1
+          fmov      @r2,fr2
+          add       #8,r2
+          fmov      @r2+,fr4
+          fmov      @r2+,fr5
+          add       #64,r1
+          fmov      @r2,fr6
+          fmov      @r1+,fr12
+          fmov      @r1+,fr13
+          fmov      @r1,fr14
+          fschg
+          fsts      fpul,fr15
+          frchg
+          mov.w     @r14+,r7
+nlModelDraw_CS_BUMP_2:
+          mov.w     @r14,r8
+          mov       #4,r1
+          mov.w     @(24,r14),r0
+          mov       #0,r5
+          cmp/pz    r7
+          shld      r1,r8
+          bt        nlModelDraw_CS_BUMP_3
+          neg       r7,r7
+nlModelDraw_CS_BUMP_3:
+          movt      r3
+          shld      r1,r0
+          add       r13,r8
+          mov       r0,r9
+          fmov      @r8,fr0
+          add       r13,r9
+          mov.l     @(8,r8),r2
+          fmov      @r9,fr4
+          add       #48,r14
+          mov.l     @(8,r9),r1
+          cmp/hi    r10,r2
+          add       #-2,r7
+          movt      r4
+          cmp/pl    r2
+          addc      r4,r4
+          xor       r4,r3
+          cmp/hi    r10,r1
+          mov.w     @r14+,r6
+          addc      r4,r4
+          cmp/pl    r1
+          addc      r4,r4
+          xor       r4,r3
+nlModelDraw_CS_BUMP_4:
+          shll2     r6
+          shll2     r6
+          add       r13,r6
+          mov.l     @(8,r6),r2
+          fmov      @r6,fr8
+          cmp/hi    r10,r2
+          addc      r4,r4
+          cmp/pl    r2
+          addc      r4,r4
+          xor       r4,r3
+          mov       r4,r0
+          tst       #16,r0
+          movt      r2
+          and       #42,r0
+          cmp/eq    #42,r0
+          fmov      fr4,fr6
+          bt/s      nlModelDraw_CS_BUMP_9
+          fsub      fr8,fr6
+          fsub      fr9,fr1
+          fsub      fr9,fr7
+          fsub      fr8,fr0
+          fneg      fr6
+          fmul      fr1,fr6
+          mov       #1,r1
+          fmac      fr0,fr7,fr6
+          tst       r1,r3
+          fldi0     fr0
+          bt        nlModelDraw_CS_BUMP_5
+          fneg      fr6
+nlModelDraw_CS_BUMP_5:
+          fcmp/gt   fr0,fr6
+          bt/s      nlModelDraw_CS_BUMP_9
+          tst       #42,r0
+          xor       r2,r3
+          bf        nlModelDraw_CS_BUMP_8
+          mov       r14,r2
+          add       #-48,r2
+          bsr       nlModelDraw_CS_BUMP_15
+          mov       r8,r5
+          pref      @r12
+          add       #32,r12
+          mov       r14,r2
+          add       #-24,r2
+          bsr       nlModelDraw_CS_BUMP_15
+          mov       r9,r5
+          mov       r9,r8
+          bsr       nlModelDraw_CS_BUMP_16
+          mov       r6,r9
+          dt        r7
+          mov.w     @r14,r0
+          bt        nlModelDraw_CS_BUMP_12
+nlModelDraw_CS_BUMP_6:
+          add       #2,r14
+          shll2     r0
+          shll2     r0
+          mov       r0,r6
+          fmov      @(r0,r13),fr8
+          add       r13,r6
+          mov.l     @(8,r6),r2
+          fmov      @r9,fr4
+          fmov      @r8,fr0
+          cmp/hi    r10,r2
+          addc      r4,r4
+          fmov      fr4,fr6
+          fsub      fr8,fr6
+          cmp/pl    r2
+          addc      r4,r4
+          xor       r4,r3
+          mov       r4,r0
+          fsub      fr9,fr1
+          tst       #16,r0
+          fsub      fr9,fr7
+          movt      r2
+          fsub      fr8,fr0
+          fneg      fr6
+          fmul      fr1,fr6
+          mov       #1,r1
+          fmac      fr0,fr7,fr6
+          tst       r1,r3
+          fldi0     fr0
+          bt        nlModelDraw_CS_BUMP_7
+          fneg      fr6
+nlModelDraw_CS_BUMP_7:
+          fcmp/gt   fr0,fr6
+          xor       r2,r3
+          bt/s      nlModelDraw_CS_BUMP_11
+          tst       #2,r0
+          bf        nlModelDraw_CS_BUMP_10
+          mov       r9,r8
+          bsr       nlModelDraw_CS_BUMP_16
+          mov       r6,r9
+          dt        r7
+          mov.w     @r14,r0
+          bf        nlModelDraw_CS_BUMP_6
+          bra       nlModelDraw_CS_BUMP_12
+          nop
+nlModelDraw_CS_BUMP_8:
+          bsr       nlModelDraw_CS_BUMP_24
+          nop
+          mov       r12,r0
+          shar      r0
+          mov       #0,r2
+          mov.l     r0,@r12
+          mov       #0,r5
+          pref      @r12
+          add       #32,r12
+nlModelDraw_CS_BUMP_9:
+          xor       r2,r3
+          fmov      fr4,fr0
+          mov       r9,r8
+          fmov      fr8,fr4
+          dt        r7
+          add       #22,r14
+          mov       r6,r9
+          mov.w     @r14+,r6
+          bf        nlModelDraw_CS_BUMP_4
+          bra       nlModelDraw_CS_BUMP_12
+          add       #-2,r14
+nlModelDraw_CS_BUMP_10:
+          bsr       nlModelDraw_CS_BUMP_35
+          nop
+nlModelDraw_CS_BUMP_11:
+          mov       r12,r1
+          shar      r1
+          fmov      fr4,fr0
+          mov       r9,r8
+          fmov      fr8,fr4
+          mov.l     r1,@r12
+          add       #22,r14
+          pref      @r12
+          dt        r7
+          mov       r6,r9
+          add       #32,r12
+          bf/s      nlModelDraw_CS_BUMP_4
+          mov.w     @r14+,r6
+          bra       nlModelDraw_CS_BUMP_13
+          add       #-2,r14
+nlModelDraw_CS_BUMP_12:
+          tst       r5,r5
+          bt        nlModelDraw_CS_BUMP_13
+          mov       r12,r0
+          shar      r0
+          mov.l     r0,@r12
+          pref      @r12
+          add       #32,r12
+nlModelDraw_CS_BUMP_13:
+          dt        r11
+          bt        nlModelDraw_CS_BUMP_14
+          bra       nlModelDraw_CS_BUMP_2
+          mov.w     @r14+,r7
+nlModelDraw_CS_BUMP_14:
+          stc       r3_bank,r1
+          mov.l     r12,@r1
+          fmov      fr15,fr2
+          fschg
+          mov       r14,r4
+          lds.l     @r15+,pr
+          rts
+          mov.l     @r15+,r14
+          .ALIGN    4
+nlmatrixstack_adr:
+          .DATA.L   _nlMatrixStack
+light_adr:
+          .DATA.L   _nl_light
+          .DATA.L   H'FF000038
+          .ALIGN    32
+nlModelDraw_CS_BUMP_15:
+          fmov      fr15,fr14
+          mov.w     @r2+,r0
+          add       #12,r12
+          fmov      @r5+,fr0
+          fschg
+          mov.w     @r2,r1
+          fmov      @r5,fr2
+          lds       r0,fpul
+          float     fpul,fr4
+          lds       r1,fpul
+          float     fpul,fr5
+          fmov      fr2,@r12
+          mov       #16,r0
+          fmov      fr1,@-r12
+          fmul      fr15,fr4
+          fmov      fr0,@-r12
+          fmul      fr15,fr5
+          fschg
+          mov.l     r12,@-r12
+          rts
+          fmov      fr4,@(r0,r12)
+          .ALIGN    32
+nlModelDraw_CS_BUMP_16:
+          mov.l     r14,@-r15
+          add       #4,r14
+          mov.w     @r14+,r0
+          mov.w     @r14+,r1
+          mov.w     @r14+,r2
+          fldi0     fr3
+          shll16    r0
+          lds       r0,fpul
+          shll16    r1
+          fsts      fpul,fr0
+          shll16    r2
+          lds       r1,fpul
+          fsts      fpul,fr1
+          lds       r2,fpul
+          fsts      fpul,fr2
+          ftrv      xmtrx,fv0
+          mov.w     @r14+,r0
+          mov.w     @r14+,r1
+          mov.w     @r14+,r2
+          fldi0     fr7
+          shll16    r0
+          lds       r0,fpul
+          shll16    r1
+          fsts      fpul,fr4
+          shll16    r2
+          lds       r1,fpul
+          fsts      fpul,fr5
+          lds       r2,fpul
+          fsts      fpul,fr6
+          ftrv      xmtrx,fv4
+          mov.w     @r14+,r0
+          mov.w     @r14+,r1
+          mov.w     @r14+,r2
+          fldi0     fr11
+          shll16    r0
+          lds       r0,fpul
+          shll16    r1
+          fsts      fpul,fr8
+          shll16    r2
+          lds       r1,fpul
+          fsts      fpul,fr9
+          lds       r2,fpul
+          fsts      fpul,fr10
+          ftrv      xmtrx,fv8
+          pref      @r12
+          fmov      fr13,fr12
+          fmov      fr15,fr14
+          fschg
+          mov.l     @r15+,r2
+          flds      fr1,fpul
+          fmov      fr4,fr1
+          fsts      fpul,fr4
+          flds      fr2,fpul
+          fmov      fr8,fr2
+          fsts      fpul,fr8
+          flds      fr6,fpul
+          fmov      fr9,fr6
+          fsts      fpul,fr9
+          frchg
+          fldi0     fr15
+          ftrv      xmtrx,fv12
+          mov.w     @r2+,r1
+          fschg
+          mov.w     @r2,r2
+          frchg
+          fmov      fr13,fr4
+          fmov      fr15,fr6
+          fmov      fr12,fr13
+          fmov      fr14,fr15
+          fschg
+          fldi0     fr3
+          fcmp/gt   fr4,fr3
+          fabs      fr4
+          lds       r2,fpul
+          float     fpul,fr9
+          movt      r5
+          fcmp/gt   fr6,fr3
+          fabs      fr6
+          lds       r1,fpul
+          float     fpul,fr8
+          addc      r5,r5
+          fcmp/gt   fr4,fr6
+          mova      k_00810000,r0
+          flds      fr6,fpul
+          bf        nlModelDraw_CS_BUMP_17
+          fmov      fr4,fr6
+          fsts      fpul,fr4
+nlModelDraw_CS_BUMP_17:
+          addc      r5,r5
+          fdiv      fr4,fr6
+          add       r5,r5
+          fmul      fr15,fr9
+          mov.w     @(r0,r5),r2
+          fmul      fr15,fr8
+          mova      k_43000000,r0
+          fmov      @r0+,fr0
+          fmov      @r0+,fr4
+          fcmp/gt   fr5,fr3
+          fmov      @r0+,fr3
+          mov.l     @r0,r1
+          add       #-4,r0
+          bt        nlModelDraw_CS_BUMP_18
+          fmul      fr5,fr3
+          shll16    r2
+          ftrc      fr3,fpul
+          sts       fpul,r5
+          add       r5,r5
+          xtrct     r5,r2
+nlModelDraw_CS_BUMP_18:
+          fmac      fr0,fr6,fr4
+          fmov      @r0,fr6
+          fmul      fr5,fr5
+          shlr      r2
+          ftrc      fr4,fpul
+          fldi1     fr3
+          fsub      fr5,fr3
+          sts       fpul,r0
+          fsqrt     fr3
+          extu.b    r0,r0
+          mov.b     @(r0,r1),r1
+          fmul      fr6,fr3
+          bf        nlModelDraw_CS_BUMP_19
+          neg       r1,r1
+nlModelDraw_CS_BUMP_19:
+          add       r1,r2
+          ftrc      fr3,fpul
+          mov       r6,r5
+          sts       fpul,r0
+          shll8     r0
+          or        r0,r2
+          mov.l     @(96,gbr),r0
+          fmov      @r5+,fr0
+          fmov      @r5+,fr1
+          add       #60,r12
+          fmov      @r5,fr2
+          mov.l     r2,@r12
+          mov.l     r0,@-r12
+          fmov      fr9,@-r12
+          fmov      fr8,@-r12
+          fmov      fr2,@-r12
+          fmov      fr1,@-r12
+          fmov      fr0,@-r12
+          fschg
+          rts
+          mov.l     r12,@-r12
+nlModelDraw_CS_BUMP_20:
+          add       #4,r5
+          mov.w     @r5+,r0
+          mov.w     @r5+,r1
+          mov.w     @r5+,r2
+          fldi0     fr3
+          shll16    r0
+          lds       r0,fpul
+          shll16    r1
+          fsts      fpul,fr0
+          shll16    r2
+          lds       r1,fpul
+          fsts      fpul,fr1
+          lds       r2,fpul
+          fsts      fpul,fr2
+          ftrv      xmtrx,fv0
+          mov.w     @r5+,r0
+          mov.w     @r5+,r1
+          mov.w     @r5+,r2
+          fldi0     fr7
+          shll16    r0
+          lds       r0,fpul
+          shll16    r1
+          fsts      fpul,fr4
+          shll16    r2
+          lds       r1,fpul
+          fsts      fpul,fr5
+          lds       r2,fpul
+          fsts      fpul,fr6
+          ftrv      xmtrx,fv4
+          mov.w     @r5+,r0
+          mov.w     @r5+,r1
+          mov.w     @r5+,r2
+          fldi0     fr11
+          shll16    r0
+          lds       r0,fpul
+          shll16    r1
+          fsts      fpul,fr8
+          shll16    r2
+          lds       r1,fpul
+          fsts      fpul,fr9
+          lds       r2,fpul
+          fsts      fpul,fr10
+          ftrv      xmtrx,fv8
+          fmov      fr13,fr12
+          fmov      fr15,fr14
+          fschg
+          flds      fr1,fpul
+          fmov      fr4,fr1
+          fsts      fpul,fr4
+          flds      fr2,fpul
+          fmov      fr8,fr2
+          fsts      fpul,fr8
+          flds      fr6,fpul
+          fmov      fr9,fr6
+          fsts      fpul,fr9
+          frchg
+          fldi0     fr15
+          ftrv      xmtrx,fv12
+          fschg
+          frchg
+          fmov      fr13,fr4
+          fmov      fr15,fr6
+          fmov      fr12,fr13
+          fmov      fr14,fr15
+          fschg
+          fldi0     fr3
+          fcmp/gt   fr4,fr3
+          fabs      fr4
+          movt      r5
+          fcmp/gt   fr6,fr3
+          fabs      fr6
+          addc      r5,r5
+          fcmp/gt   fr4,fr6
+          mova      k_00810000,r0
+          flds      fr6,fpul
+          bf        nlModelDraw_CS_BUMP_21
+          fmov      fr4,fr6
+          fsts      fpul,fr4
+nlModelDraw_CS_BUMP_21:
+          addc      r5,r5
+          fdiv      fr4,fr6
+          add       r5,r5
+          mov.w     @(r0,r5),r2
+          mova      k_43000000,r0
+          fmov      @r0+,fr0
+          fmov      @r0+,fr4
+          fcmp/gt   fr5,fr3
+          fmov      @r0+,fr3
+          mov.l     @r0,r1
+          add       #-4,r0
+          bt        nlModelDraw_CS_BUMP_22
+          fmul      fr5,fr3
+          shll16    r2
+          ftrc      fr3,fpul
+          sts       fpul,r5
+          add       r5,r5
+          xtrct     r5,r2
+nlModelDraw_CS_BUMP_22:
+          fmac      fr0,fr6,fr4
+          fmov      @r0,fr6
+          fmul      fr5,fr5
+          shlr      r2
+          ftrc      fr4,fpul
+          fldi1     fr3
+          fsub      fr5,fr3
+          sts       fpul,r0
+          fsqrt     fr3
+          extu.b    r0,r0
+          mov.b     @(r0,r1),r1
+          fmul      fr6,fr3
+          bf        nlModelDraw_CS_BUMP_23
+          neg       r1,r1
+nlModelDraw_CS_BUMP_23:
+          add       r1,r2
+          ftrc      fr3,fpul
+          fschg
+          sts       fpul,r0
+          shll8     r0
+          rts
+          or        r2,r0
+          .ALIGN    4
+k_43000000:
+          .DATA.L   H'43000000
+          .RES.B    2
+          .DATA.W   H'3F00
+          .RES.B    2
+          .DATA.W   H'437F
+          .DATA.L   _nlAtan256tbl
+k_00810000:
+          .DATA.L   H'00810000
+          .DATA.L   H'01800201
+          .DATA.L   H'00800101
+          .DATA.L   H'01810100
+nlModelDraw_CS_BUMP_24:
+          mov       r4,r0
+          and       #42,r0
+          mov       r0,r1
+          shlr2     r1
+          add       r0,r0
+          or        r1,r0
+          and       #28,r0
+          braf      r0
+          nop
+          bra       nlModelDraw_CS_BUMP_34
+          nop
+          bra       nlModelDraw_CS_BUMP_25
+          sts.l     pr,@-r15
+          bra       nlModelDraw_CS_BUMP_27
+          sts.l     pr,@-r15
+          bra       nlModelDraw_CS_BUMP_30
+          sts.l     pr,@-r15
+          bra       nlModelDraw_CS_BUMP_26
+          sts.l     pr,@-r15
+          bra       nlModelDraw_CS_BUMP_29
+          sts.l     pr,@-r15
+          bra       nlModelDraw_CS_BUMP_32
+          sts.l     pr,@-r15
+          bra       nlModelDraw_CS_BUMP_34
+          nop
+nlModelDraw_CS_BUMP_25:
+          bsr       nlModelDraw_CS_BUMP_20
+          mov       r14,r5
+          mov.l     r0,@-r15
+          mov       #8,r0
+          fmov      @(r0,r6),fr0
+          mov       r14,r2
+          add       #-48,r2
+          mov       r8,r5
+          fldi1     fr7
+          bsr       nlModelDraw_CS_BUMP_15
+          fdiv      fr0,fr7
+          pref      @r12
+          add       #32,r12
+          fmov      fr0,fr8
+          fldi1     fr10
+          fdiv      fr2,fr10
+          fmov      fr4,fr12
+          mov       r14,r2
+          add       #-24,r2
+          bsr       nlModelDraw_CS_BUMP_15
+          mov       r9,r5
+          pref      @r12
+          fldi1     fr11
+          fdiv      fr2,fr11
+          fmov      @r6,fr2
+          mov       r14,r2
+          mov.w     @r2+,r1
+          fschg
+          mov.w     @r2,r2
+          bra       nlModelDraw_CS_BUMP_28
+          fmov      fr0,fr6
+nlModelDraw_CS_BUMP_26:
+          bsr       nlModelDraw_CS_BUMP_20
+          mov       r14,r5
+          mov.l     r0,@-r15
+          mov       #8,r0
+          fmov      @(r0,r9),fr0
+          mov       r14,r2
+          add       #-48,r2
+          mov       r8,r5
+          fldi1     fr7
+          bsr       nlModelDraw_CS_BUMP_15
+          fdiv      fr0,fr7
+          pref      @r12
+          add       #32,r12
+          fldi1     fr10
+          fdiv      fr2,fr10
+          fmov      fr0,fr8
+          mov       r14,r2
+          fmov      fr4,fr12
+          bsr       nlModelDraw_CS_BUMP_15
+          mov       r6,r5
+          pref      @r12
+          fldi1     fr11
+          mov       r14,r2
+          fdiv      fr2,fr11
+          fmov      @r9,fr2
+          add       #-24,r2
+          mov.w     @r2+,r1
+          fschg
+          mov.w     @r2,r2
+          bra       nlModelDraw_CS_BUMP_28
+          fmov      fr0,fr6
+nlModelDraw_CS_BUMP_27:
+          bsr       nlModelDraw_CS_BUMP_20
+          mov       r14,r5
+          mov.l     r0,@-r15
+          mov       #8,r0
+          fmov      @(r0,r8),fr0
+          mov       r14,r2
+          add       #-24,r2
+          mov       r9,r5
+          fldi1     fr7
+          bsr       nlModelDraw_CS_BUMP_15
+          fdiv      fr0,fr7
+          pref      @r12
+          add       #32,r12
+          fmov      fr0,fr8
+          fldi1     fr10
+          fdiv      fr2,fr10
+          fmov      fr4,fr12
+          mov       r14,r2
+          bsr       nlModelDraw_CS_BUMP_15
+          mov       r6,r5
+          pref      @r12
+          fldi1     fr11
+          mov       r14,r2
+          fdiv      fr2,fr11
+          add       #-48,r2
+          fmov      @r8,fr2
+          mov.w     @r2+,r1
+          fschg
+          mov.w     @r2,r2
+          fmov      fr0,fr6
+nlModelDraw_CS_BUMP_28:
+          mov.l     @(28,gbr),r0
+          fmul      fr10,fr8
+          fmul      fr10,fr9
+          fmul      fr7,fr2
+          fmul      fr7,fr3
+          lds       r0,fpul
+          fsub      fr7,fr10
+          fsts      fpul,fr0
+          fsub      fr7,fr0
+          fmul      fr11,fr6
+          fmul      fr11,fr1
+          fsub      fr7,fr11
+          fmov      fr0,@-r15
+          fdiv      fr10,fr0
+          fsub      fr2,fr8
+          fsub      fr3,fr9
+          lds       r2,fpul
+          float     fpul,fr14
+          lds       r1,fpul
+          float     fpul,fr10
+          fsub      fr2,fr6
+          mov.l     @r15+,r0
+          fsub      fr3,fr1
+          mov.l     @r15+,r1
+          fmul      fr15,fr14
+          fmul      fr15,fr10
+          lds.l     @r15+,pr
+          fsub      fr14,fr13
+          fsub      fr10,fr12
+          lds       r0,fpul
+          fsub      fr14,fr5
+          add       #60,r12
+          fsub      fr10,fr4
+          fmov      fr3,fr15
+          fmac      fr0,fr9,fr15
+          fmov      fr2,fr9
+          fmac      fr0,fr8,fr9
+          fmov      fr14,fr8
+          fmac      fr0,fr13,fr8
+          fmov      fr10,fr13
+          fmac      fr0,fr12,fr13
+          fsts      fpul,fr0
+          fdiv      fr11,fr0
+          lds       r10,fpul
+          fsts      fpul,fr12
+          fmul      fr12,fr15
+          mov.l     @(96,gbr),r0
+          fmul      fr12,fr9
+          mov.l     r1,@r12
+          mov.l     r0,@-r12
+          fmov      fr8,@-r12
+          fmov      fr13,@-r12
+          mov.l     r10,@-r12
+          fmov      fr15,@-r12
+          fmov      fr9,@-r12
+          mov.l     r12,@-r12
+          pref      @r12
+          add       #44,r12
+          fmac      fr0,fr1,fr3
+          mov.l     r10,@r12
+          fmac      fr0,fr6,fr2
+          add       #4,r12
+          fmac      fr0,fr5,fr14
+          mov.l     r0,@(8,r12)
+          fmac      fr0,fr4,fr10
+          mov       #4,r0
+          fmul      fr12,fr3
+          mov.l     r1,@(12,r12)
+          fmul      fr12,fr2
+          fmov      fr14,@(r0,r12)
+          fmov      fr10,@r12
+          add       #-8,r12
+          fmov      fr3,@r12
+          fmov      fr2,@-r12
+          fschg
+          add       #-4,r12
+          fmov      @r9,fr4
+          rts
+          fmov      @r6,fr8
+nlModelDraw_CS_BUMP_29:
+          bsr       nlModelDraw_CS_BUMP_20
+          mov       r14,r5
+          mov.l     r0,@-r15
+          mov       #8,r0
+          fmov      @(r0,r9),fr0
+          mov       r14,r2
+          add       #-48,r2
+          mov       r8,r5
+          fldi1     fr11
+          bsr       nlModelDraw_CS_BUMP_15
+          fdiv      fr0,fr11
+          fldi1     fr10
+          fmov      fr0,fr8
+          fdiv      fr2,fr10
+          mov       r14,r2
+          pref      @r12
+          add       #-24,r2
+          mov.w     @r2+,r1
+          mov.w     @r2,r2
+          fmov      @r9,fr6
+          bra       nlModelDraw_CS_BUMP_31
+          fmov      @r6,fr2
+nlModelDraw_CS_BUMP_30:
+          bsr       nlModelDraw_CS_BUMP_20
+          mov       r14,r5
+          mov.l     r0,@-r15
+          mov       #8,r0
+          fmov      @(r0,r8),fr0
+          mov       r14,r2
+          add       #-24,r2
+          mov       r9,r5
+          fldi1     fr11
+          bsr       nlModelDraw_CS_BUMP_15
+          fdiv      fr0,fr11
+          fldi1     fr10
+          fmov      fr0,fr8
+          fdiv      fr2,fr10
+          mov       r14,r2
+          pref      @r12
+          add       #-48,r2
+          mov.w     @r2+,r1
+          mov.w     @r2,r2
+          fmov      @r8,fr6
+          fmov      @r6,fr2
+nlModelDraw_CS_BUMP_31:
+          fschg
+          lds       r1,fpul
+          mov       #8,r0
+          float     fpul,fr12
+          lds       r2,fpul
+          float     fpul,fr13
+          fmov      @(r0,r6),fr14
+          mov       r14,r2
+          mov.l     @(28,gbr),r0
+          fmul      fr11,fr6
+          fmul      fr11,fr7
+          fmul      fr15,fr12
+          add       #44,r12
+          fmul      fr15,fr13
+          lds       r0,fpul
+          fsub      fr10,fr11
+          mov.l     r10,@r12
+          fsts      fpul,fr0
+          fsub      fr10,fr0
+          mov.w     @r2+,r1
+          mov.w     @r2,r2
+          fmul      fr10,fr9
+          flds      fr0,fpul
+          bra       nlModelDraw_CS_BUMP_33
+          fdiv      fr11,fr0
+nlModelDraw_CS_BUMP_32:
+          bsr       nlModelDraw_CS_BUMP_20
+          mov       r14,r5
+          mov.l     r0,@-r15
+          mov       #8,r0
+          fmov      @(r0,r8),fr0
+          mov       r14,r2
+          fldi1     fr11
+          mov       r6,r5
+          bsr       nlModelDraw_CS_BUMP_15
+          fdiv      fr0,fr11
+          fldi1     fr10
+          fmov      fr0,fr8
+          fdiv      fr2,fr10
+          mov       r14,r2
+          pref      @r12
+          add       #-48,r2
+          mov.w     @r2+,r0
+          mov.w     @r2,r1
+          fmov      @r8,fr6
+          add       #22,r2
+          fmov      @r9,fr2
+          fschg
+          lds       r0,fpul
+          float     fpul,fr12
+          lds       r1,fpul
+          float     fpul,fr13
+          mov       #8,r0
+          fmul      fr11,fr6
+          fmov      @(r0,r9),fr14
+          fmul      fr11,fr7
+          mov.l     @(28,gbr),r0
+          fmul      fr15,fr12
+          add       #44,r12
+          fmul      fr15,fr13
+          lds       r0,fpul
+          fsub      fr10,fr11
+          fsts      fpul,fr0
+          mov.l     r10,@r12
+          fsub      fr10,fr0
+          mov.w     @r2+,r1
+          mov.w     @r2,r2
+          fmul      fr10,fr9
+          flds      fr0,fpul
+          fdiv      fr11,fr0
+nlModelDraw_CS_BUMP_33:
+          fmul      fr10,fr8
+          fmov      fr14,fr1
+          fldi1     fr14
+          fdiv      fr1,fr14
+          add       #8,r12
+          fsub      fr9,fr7
+          fsub      fr8,fr6
+          fsub      fr5,fr13
+          fsub      fr4,fr12
+          fmov      fr9,fr1
+          fmac      fr0,fr7,fr1
+          fmov      fr8,fr7
+          fmac      fr0,fr6,fr7
+          fmov      fr5,fr6
+          fmac      fr0,fr13,fr6
+          fmov      fr4,fr13
+          fmac      fr0,fr12,fr13
+          fsts      fpul,fr0
+          fmul      fr14,fr3
+          lds       r10,fpul
+          fmul      fr14,fr2
+          fsts      fpul,fr12
+          fsub      fr10,fr14
+          fmov      fr6,@r12
+          fmul      fr12,fr1
+          fmov      fr13,@-r12
+          fmul      fr12,fr7
+          mov.l     r10,@-r12
+          fdiv      fr14,fr0
+          lds       r2,fpul
+          float     fpul,fr14
+          lds       r1,fpul
+          float     fpul,fr13
+          fmov      fr1,@-r12
+          fsub      fr9,fr3
+          fmov      fr7,@-r12
+          fsub      fr8,fr2
+          mov.l     r12,@-r12
+          pref      @r12
+          fmul      fr15,fr14
+          mov.l     @r15+,r1
+          fmul      fr15,fr13
+          lds.l     @r15+,pr
+          fsub      fr5,fr14
+          mov.l     @(96,gbr),r0
+          fsub      fr4,fr13
+          add       #44,r12
+          fmac      fr0,fr3,fr9
+          mov.l     r1,@(16,r12)
+          fmac      fr0,fr2,fr8
+          mov.l     r10,@r12
+          fmac      fr0,fr14,fr5
+          mov.l     r0,@(12,r12)
+          fmac      fr0,fr13,fr4
+          fmul      fr12,fr9
+          add       #8,r12
+          fmul      fr12,fr8
+          mov       #-4,r0
+          fmov      fr5,@r12
+          fmov      fr4,@(r0,r12)
+          add       #-12,r12
+          fmov      fr9,@r12
+          fmov      fr8,@-r12
+          fschg
+          add       #-4,r12
+          fmov      @r9,fr4
+          rts
+          fmov      @r6,fr8
+nlModelDraw_CS_BUMP_34:
+          rts
+          nop
+nlModelDraw_CS_BUMP_35:
+          sts.l     pr,@-r15
+          bsr       nlModelDraw_CS_BUMP_20
+          mov       r14,r5
+          mov.l     r0,@-r15
+          mov       #8,r0
+          fmov      @r8,fr8
+          mov       r14,r2
+          fmov      @(r0,r8),fr0
+          add       #-48,r2
+          fldi1     fr10
+          mov.w     @r2+,r1
+          fdiv      fr0,fr10
+          mov.w     @r2,r2
+          fmov      @(r0,r6),fr2
+          fmov      @r6,fr6
+          lds       r1,fpul
+          float     fpul,fr12
+          pref      @r12
+          fldi0     fr0
+          fcmp/gt   fr2,fr0
+          lds       r2,fpul
+          fmul      fr2,fr2
+          mov       r14,r2
+          float     fpul,fr13
+          mov.w     @r2+,r1
+          .DATA.W   H'F27D              ; fsrra fr2
+          mov.w     @r2,r2
+          fmul      fr15,fr12
+          fmov      @r9,fr4
+          fmul      fr15,fr13
+          fschg
+          lds       r1,fpul
+          fmov      @(r0,r9),fr3
+          mov.l     @(28,gbr),r0
+          float     fpul,fr11
+          lds       r2,fpul
+          float     fpul,fr14
+          lds       r0,fpul
+          bf        nlModelDraw_CS_BUMP_36
+          fneg      fr2
+nlModelDraw_CS_BUMP_36:
+          fsts      fpul,fr0
+          fsub      fr2,fr0
+          mov       r14,r2
+          fmul      fr10,fr8
+          add       #-24,r2
+          fmul      fr10,fr9
+          mov.w     @r2+,r1
+          fsub      fr2,fr10
+          flds      fr0,fpul
+          fmul      fr15,fr11
+          mov.w     @r2,r2
+          fmul      fr15,fr14
+          fdiv      fr10,fr0
+          add       #60,r12
+          fmul      fr2,fr7
+          mov.l     @r15+,r5
+          fmul      fr2,fr6
+          mov.l     @(96,gbr),r0
+          fldi0     fr1
+          fcmp/gt   fr3,fr1
+          fmul      fr3,fr3
+          fsub      fr14,fr13
+          mov.l     r5,@r12
+          fsub      fr11,fr12
+          fsub      fr7,fr9
+          fsub      fr6,fr8
+          mov.l     r0,@-r12
+          .DATA.W   H'F37D              ; fsrra fr3
+          fmov      fr7,fr1
+          fmac      fr0,fr9,fr1
+          fmov      fr6,fr9
+          fmac      fr0,fr8,fr9
+          fmov      fr14,fr8
+          fmac      fr0,fr13,fr8
+          fmov      fr11,fr13
+          fmac      fr0,fr12,fr13
+          fsts      fpul,fr0
+          lds       r10,fpul
+          fsts      fpul,fr12
+          fmul      fr12,fr1
+          fmov      fr8,@-r12
+          fmul      fr12,fr9
+          fmov      fr13,@-r12
+          bf        nlModelDraw_CS_BUMP_37
+          fneg      fr3
+nlModelDraw_CS_BUMP_37:
+          fmul      fr3,fr5
+          lds       r2,fpul
+          fmul      fr3,fr4
+          mov.l     r10,@-r12
+          fsub      fr2,fr3
+          fmov      fr1,@-r12
+          float     fpul,fr8
+          lds       r1,fpul
+          float     fpul,fr1
+          fmov      fr9,@-r12
+          fdiv      fr3,fr0
+          mov.l     r12,@-r12
+          fmul      fr15,fr8
+          pref      @r12
+          fmul      fr15,fr1
+          fsub      fr7,fr5
+          add       #44,r12
+          fsub      fr6,fr4
+          lds.l     @r15+,pr
+          fsub      fr14,fr8
+          mov.l     r0,@(12,r12)
+          fsub      fr11,fr1
+          mov.l     r10,@r12
+          fmac      fr0,fr5,fr7
+          mov.l     r5,@(16,r12)
+          fmac      fr0,fr4,fr6
+          fmac      fr0,fr8,fr14
+          add       #8,r12
+          fmac      fr0,fr1,fr11
+          fmul      fr12,fr7
+          mov       #-4,r0
+          fmul      fr12,fr6
+          fmov      fr14,@r12
+          fmov      fr11,@(r0,r12)
+          add       #-12,r12
+          fmov      fr7,@r12
+          fmov      fr6,@-r12
+          fschg
+          add       #-4,r12
+          fmov      @r9,fr4
+          rts
+          fmov      @r6,fr8
+          .ALIGN    32
+
+; nlModelDraw2: nlModelDraw for the chunks nlModelDraw_CS_BUMP draws, one model.
+_nlModelDraw2:
+          mov.l     kmicurrentvertexbuff_adr,r1
+          mov.l     r14,@-r15
+          mov       #-32,r7
+          mov.l     r13,@-r15
+          shll16    r7
+          mov.l     r12,@-r15
+          shll8     r7
+          mov.l     r11,@-r15
+          not       r7,r2
+          mov.l     @r1,r1
+          mov.l     r10,@-r15
+          shlr      r2
+          mov.l     r9,@-r15
+          shlr2     r2
+          mov.l     r8,@-r15
+          mova      nlsystemwork_adr,r0
+          sts.l     pr,@-r15
+          stc.l     gbr,@-r15
+          mov.l     @(0,r1),r12
+          mov       r0,r3
+          mov.l     @(8,r1),r0
+          ldc.l     @r3+,gbr
+          lds       r3,pr
+          and       r2,r12
+          fmov      fr15,@-r15
+          and       r2,r0
+          fmov      fr14,@-r15
+          or        r7,r12
+          fmov      fr13,@-r15
+          or        r7,r0
+          fmov      fr12,@-r15
+          mov.l     r0,@(80,gbr)
+          mov       r12,r0
+          bra       nlModelDraw2_2
+          mov.l     r0,@(72,gbr)
+          .ALIGN    4
+kmicurrentvertexbuff_adr:
+          .DATA.L   _kmiCurrentVertexBuff
+          .ALIGN    32
+nlModelDraw2_2:
+          mov       r4,r13
+          add       #16,r4
+          mov.l     @(40,gbr),r0
+          fmov      @r4+,fr0
+          fmov      @r4+,fr1
+          fmov      @r4+,fr2
+          fldi1     fr3
+          mov.l     farclipdist_adr,r3
+          ftrv      xmtrx,fv0
+          lds       r0,fpul
+          fsts      fpul,fr6
+          fmov      @r4,fr4
+          fmov      @r3,fr5
+          fneg      fr2
+          fmul      fr6,fr4
+          fmov      fr2,fr1
+          fadd      fr4,fr1
+          fldi0     fr0
+          fsub      fr4,fr2
+          fcmp/gt   fr1,fr0
+          mov.l     nlpushmatrix_adr,r3
+          bt/s      nlModelDraw2_6
+          fcmp/gt   fr5,fr2
+          bt        nlModelDraw2_6
+          sts.l     pr,@-r15
+          jsr       @r3
+          mov       #0,r4
+          mov.l     @(20,gbr),r0
+          jsr       @r0
+          nop
+          mova      k_44200000,r0
+          mov.l     nlmakefastmodelprojectmatrix_adr,r3
+          fmov      @r0+,fr4
+          jsr       @r3
+          fmov      @r0,fr5
+          mov       r13,r4
+          add       #16,r4
+          mov.l     @(40,gbr),r0
+          fmov      @r4+,fr0
+          fmov      @r4+,fr1
+          fmov      @r4+,fr2
+          fldi1     fr3
+          ftrv      xmtrx,fv0
+          lds       r0,fpul
+          fsts      fpul,fr6
+          fmov      @r4,fr4
+          fldi0     fr2
+          fldi1     fr5
+          fcmp/gt   fr3,fr2
+          fmov      fr4,fr2
+          fmul      fr6,fr2
+          bf        nlModelDraw2_3
+          fneg      fr5
+nlModelDraw2_3:
+          fdiv      fr3,fr5
+          mova      k_44200000,r0
+          fmov      @r0+,fr6
+          fmov      @r0,fr7
+          fmul      fr5,fr1
+          fmov      fr0,fr3
+          fmul      fr5,fr3
+          fmul      fr6,fr4
+          fmov      fr5,fr0
+          fmul      fr7,fr2
+          fadd      fr5,fr5
+          fmac      fr0,fr4,fr3
+          fmac      fr0,fr2,fr1
+          mov.l     vertex_ptr_adr,r1
+          fmul      fr5,fr4
+          fldi0     fr0
+          fcmp/gt   fr0,fr3
+          fmul      fr5,fr2
+          bf/s      nlModelDraw2_5
+          fcmp/gt   fr0,fr1
+          mov.l     @(16,gbr),r0
+          fsub      fr4,fr3
+          bf/s      nlModelDraw2_5
+          fsub      fr2,fr1
+          fcmp/gt   fr6,fr3
+          mov.l     @(4,r13),r4
+          bt/s      nlModelDraw2_5
+          fcmp/gt   fr7,fr1
+          mov.l     @(8,r13),r6
+          bt        nlModelDraw2_5
+          mov       r13,r7
+          jsr       @r0
+          mov.l     @r1,r5
+          mova      k_3b800000,r0
+          mov.l     invnearclipdist_adr,r10
+          fmov      @r0,fr3
+          mov.l     vertex_ptr_adr,r3
+          mov       #-16,r1
+          mov.l     @(12,gbr),r0
+          shll16    r1
+          mov.l     @(12,r13),r4
+          shll8     r1
+          mov.l     @r10,r10
+          mov       #0,r2
+          mov       r0,r14
+          ldc       r2,r3_bank
+          mov.l     @r3,r13
+          ldc       r1,r4_bank
+          mov.w     @r4,r0
+nlModelDraw2_4:
+          cmp/pz    r0
+          extu.b    r0,r0
+          bf/s      nlModelDraw2_5
+          shll2     r0
+          mov.l     @(r0,r14),r3
+          jsr       @r3
+          nop
+          bra       nlModelDraw2_4
+          mov.w     @r4,r0
+nlModelDraw2_5:
+          mov.l     nlpopmatrix_adr,r3
+          lds.l     @r15+,pr
+          jmp       @r3
+          mov       #1,r4
+nlModelDraw2_6:
+          rts
+          nop
+          .ALIGN    4
+farclipdist_adr:
+          .DATA.L   _nl_farClipDist
+nlpushmatrix_adr:
+          .DATA.L   _nlPushMatrix
+nlmakefastmodelprojectmatrix_adr:
+          .DATA.L   _nlMakeFastModelProjectMatrix
+k_44200000:
+          .DATA.L   H'44200000
+          .RES.B    2
+          .DATA.W   H'43F0
+vertex_ptr_adr:
+          .DATA.L   _nl_vertex_ptr
+          .DATA.L   _kmiCurrentVertexBuff
+          .DATA.L   H'03FFFFFF
+k_3b800000:
+          .DATA.L   H'3B800000
+invnearclipdist_adr:
+          .DATA.L   _nl_invNearClipDist
+nlpopmatrix_adr:
+          .DATA.L   _nlPopMatrix
+nlsystemwork_adr:
+          .DATA.L   _NLSystemWork_
+          .DATA.L   H'E5FFD113
+          .DATA.L   H'4509C612
+          .DATA.L   H'4509FCF9
+          .DATA.L   H'6603FDF9
+          .DATA.L   H'4509C614
+          .DATA.L   H'62576112
+          .DATA.L   H'E77FFEF9
+          .DATA.L   H'4728FFF9
+          .DATA.L   H'47185310
+          .DATA.L   H'47015412
+          .DATA.L   H'23294F17
+          .DATA.L   H'26592429
+          .DATA.L   H'263B2059
+          .DATA.L   H'204B1160
+          .DATA.L   H'60731102
+          .DATA.L   H'4F26C20A
+          .DATA.L   H'69F668F6
+          .DATA.L   H'6BF66AF6
+          .DATA.L   H'6DF66CF6
+          .DATA.L   H'6EF6000B
+          .DATA.L   _kmiCurrentVertexBuff
+          .ALIGN    32
+
+; nlObjectDraw2: nlObjectDraw for the same: a tree of objects.
+_nlObjectDraw2:
+          mov.l     kmicurrentvertexbuff_adr2,r1
+          fmov      fr15,@-r15
+          mov       #-32,r7
+          fmov      fr14,@-r15
+          shll16    r7
+          fmov      fr13,@-r15
+          shll8     r7
+          fmov      fr12,@-r15
+          not       r7,r2
+          mov.l     @r1,r1
+          shlr      r2
+          mov.l     r14,@-r15
+          shlr2     r2
+          mov.l     r13,@-r15
+          mov.l     r12,@-r15
+          mov.l     @(0,r1),r6
+          mov.l     @(8,r1),r3
+          mov.l     r11,@-r15
+          mova      nlsystemwork_adr2,r0
+          mov.l     r10,@-r15
+          mov.l     r9,@-r15
+          and       r2,r6
+          mov.l     r8,@-r15
+          and       r2,r3
+          sts.l     pr,@-r15
+          stc.l     gbr,@-r15
+          ldc.l     @r0+,gbr
+          lds       r0,pr
+          or        r7,r6
+          or        r7,r3
+          mov       r6,r0
+          mov.l     r0,@(72,gbr)
+          mov       r3,r0
+          mov.l     r0,@(80,gbr)
+nlObjectDraw2_2:
+          mov.l     @(0,r4),r13
+          mov       r4,r14
+          sts.l     pr,@-r15
+          mov       r13,r0
+          tst       #62,r0
+          mov.l     r13,@-r15
+          bt        nlObjectDraw2_7
+          mov.l     nlpushmatrix_adr2,r1
+          jsr       @r1
+          mov       #0,r4
+          mov       r13,r0
+          tst       #2,r0
+          mov.l     nltranslate_adr,r1
+          mov       r14,r4
+          bt/s      nlObjectDraw2_3
+          add       #8,r4
+          fmov      @r4+,fr4
+          fmov      @r4+,fr5
+          jsr       @r1
+          fmov      @r4,fr6
+          mov       r13,r0
+nlObjectDraw2_3:
+          tst       #56,r0
+          bt/s      nlObjectDraw2_6
+          tst       #32,r0
+          mov.l     nlrotateaz_adr,r3
+          bt        nlObjectDraw2_4
+          jsr       @r3
+          mov.l     @(28,r14),r4
+          mov       r13,r0
+nlObjectDraw2_4:
+          tst       #16,r0
+          mov.l     nlrotateay_adr,r2
+          bt        nlObjectDraw2_5
+          jsr       @r2
+          mov.l     @(24,r14),r4
+          mov       r13,r0
+nlObjectDraw2_5:
+          tst       #8,r0
+          mov.l     nlrotateax_adr,r1
+          bt        nlObjectDraw2_6
+          jsr       @r1
+          mov.l     @(20,r14),r4
+          mov       r13,r0
+nlObjectDraw2_6:
+          tst       #4,r0
+          mov.l     nlscalev_adr,r3
+          bt        nlObjectDraw2_7
+          mov       r14,r4
+          jsr       @r3
+          add       #32,r4
+nlObjectDraw2_7:
+          mov.l     @(4,r14),r4
+          tst       r4,r4
+          mov.l     r14,@-r15
+          bt        nlObjectDraw2_8
+          bsr       nlModelDraw2_2
+          nop
+          mov.l     @(0,r15),r14
+          mov.l     @(4,r15),r13
+nlObjectDraw2_8:
+          mov.l     @(44,r14),r4
+          tst       r4,r4
+          bt        nlObjectDraw2_9
+          bsr       nlObjectDraw2_2
+          nop
+          mov.l     @(4,r15),r13
+          mov.l     @(0,r15),r14
+nlObjectDraw2_9:
+          mov       r13,r0
+          tst       #62,r0
+          mov.l     nlpopmatrix_adr2,r1
+          add       #8,r15
+          bt        nlObjectDraw2_10
+          jsr       @r1
+          mov       #1,r4
+nlObjectDraw2_10:
+          mov.l     @(48,r14),r4
+          lds.l     @r15+,pr
+          tst       r4,r4
+          bf        nlObjectDraw2_2
+          rts
+          nop
+          .ALIGN    4
+nlpushmatrix_adr2:
+          .DATA.L   _nlPushMatrix
+nltranslate_adr:
+          .DATA.L   _nlTranslate
+nlrotateaz_adr:
+          .DATA.L   _nlRotateAZ
+nlrotateay_adr:
+          .DATA.L   _nlRotateAY
+nlrotateax_adr:
+          .DATA.L   _nlRotateAX
+nlscalev_adr:
+          .DATA.L   _nlScaleV
+nlpopmatrix_adr2:
+          .DATA.L   _nlPopMatrix
+kmicurrentvertexbuff_adr2:
+          .DATA.L   _kmiCurrentVertexBuff
+nlsystemwork_adr2:
+          .DATA.L   _NLSystemWork_
+          .DATA.L   H'E7FFD113
+          .DATA.L   H'4709C612
+          .DATA.L   H'61124709
+          .DATA.L   H'63034709
+          .DATA.L   H'6277C614
+          .DATA.L   H'55125410
+          .DATA.L   H'4F172379
+          .DATA.L   H'24292079
+          .DATA.L   H'243B2529
+          .DATA.L   H'1140250B
+          .DATA.L   H'D10A1152
+          .DATA.L   H'4F26E07F
+          .DATA.L   H'68F64028
+          .DATA.L   H'69F64018
+          .DATA.L   H'6AF64001
+          .DATA.L   H'6BF62102
+          .DATA.L   H'6DF66CF6
+          .DATA.L   H'FCF96EF6
+          .DATA.L   H'FEF9FDF9
+          .DATA.L   H'FFF9000B
+          .DATA.L   _kmiCurrentVertexBuff
+          .DATA.L   _nl_scale_factor
+
+          .END

@@ -1,0 +1,513 @@
+; nlmodelCG_PAL: nlmodelCG's headers for textures with a palette, in assembler: the palette's bits,
+; chosen by nlModelDraw_CT_PID, are added to the texture word.
+
+          .SECTION  P$32,CODE,ALIGN=32
+          .EXPORT   _nlModelDraw_CG_PAL_I
+          .EXPORT   _nlModelDraw_CG_T_PAL_I
+          .EXPORT   _nlModelDraw_CG_T2_PAL_I
+          .EXPORT   _nlModelDraw_CG_P_PAL_I
+          .EXPORT   _nlModelDraw_CG_PAL
+          .EXPORT   _nlModelDraw_CG_P_PAL
+          .EXPORT   _nlModelDraw_CG_T_PAL
+          .EXPORT   _nlModelDraw_CG_T2_PAL
+          .IMPORT   _MaterialBuffer, _OpaqueWritePtr, _PunchThroughWritePtr, _TranslucentWritePtr
+          .IMPORT   _kmiCurrentVertexBuff, _nl_forced_trans_alpha, _nl_forced_trans_flag, _nl_trnsl_blend_mode
+
+_nlModelDraw_CG_PAL_I:
+          mov.l     forced_trans_flag_adr,r0
+          mov.l     @r0,r1
+          tst       r1,r1
+          bf        _nlModelDraw_CG_T2_PAL_I
+          mov.l     qacr0_adr,r1
+          mov.l     kmicurrentvertexbuff_adr,r0
+          mov.l     @r0,r0
+          mov.l     @(0,r0),r0
+          mov       r0,r2
+          shlr16    r2
+          shlr8     r2
+          mov.l     r2,@r1
+          mov.l     r2,@(4,r1)
+          mov.l     @(8,gbr),r0
+          mov       r0,r7
+          mov.l     @(72,gbr),r0
+          mov.l     @(4,r4),r1
+          mov.l     @(8,r4),r2
+          mov.l     @(12,r4),r3
+          mov.l     @(16,r4),r5
+          mov.l     materialbuffer_adr,r12
+          mov.l     r1,@(0,r0)
+          add       r7,r5
+          mov.l     r2,@(4,r0)
+          mov       #32,r2
+          mov.l     r3,@(8,r0)
+          mov.l     r5,@(12,r0)
+          tst       r2,r1
+          mov.l     @(0,r12),r1
+          mov.l     @(4,r12),r2
+          mov.l     @(8,r12),r3
+          mov.l     @(12,r12),r5
+          bt        nlModelDraw_CG_PAL_I_2
+          pref      @r0
+          add       #32,r0
+          mov.l     r1,@(0,r0)
+          mov.l     r2,@(4,r0)
+          mov.l     r3,@(8,r0)
+          mov.l     r5,@(12,r0)
+          mov.l     @(16,r12),r1
+          mov.l     @(20,r12),r2
+          mov.l     @(24,r12),r3
+          mov.l     @(28,r12),r5
+nlModelDraw_CG_PAL_I_2:
+          mov.l     r1,@(16,r0)
+          mov.l     r2,@(20,r0)
+          mov.l     r3,@(24,r0)
+          mov.l     r5,@(28,r0)
+          pref      @r0
+          add       #20,r4
+          mov       r0,r12
+          mov.l     opaquewriteptr_adr,r2
+          ldc       r2,r3_bank
+          rts
+          add       #32,r12
+forced_trans_flag_adr:
+          .DATA.L   _nl_forced_trans_flag
+qacr0_adr:
+          .DATA.L   H'FF000038
+kmicurrentvertexbuff_adr:
+          .DATA.L   _kmiCurrentVertexBuff
+materialbuffer_adr:
+          .DATA.L   _MaterialBuffer
+opaquewriteptr_adr:
+          .DATA.L   _OpaqueWritePtr
+
+_nlModelDraw_CG_T_PAL_I:
+          mov.l     forced_trans_flag_adr2,r0
+          mov.l     @r0,r1
+          tst       r1,r1
+          bf        _nlModelDraw_CG_T2_PAL_I
+          mov.l     qacr0_adr2,r1
+          mov.l     kmicurrentvertexbuff_adr2,r0
+          mov.l     @r0,r0
+          mov.l     @(8,r0),r0
+          mov       r0,r2
+          shlr16    r2
+          shlr8     r2
+          mov.l     r2,@r1
+          mov.l     r2,@(4,r1)
+          mov.l     @(8,gbr),r0
+          mov       r0,r7
+          mov.l     @(80,gbr),r0
+          mov.l     @(4,r4),r1
+          mov.l     @(8,r4),r2
+          mov.l     @(12,r4),r3
+          mov.l     materialbuffer_adr2,r12
+          mov.l     @(16,r4),r5
+          mov.l     r1,@(0,r0)
+          add       r7,r5
+          mov.l     r2,@(4,r0)
+          mov       #32,r2
+          mov.l     r3,@(8,r0)
+          mov.l     r5,@(12,r0)
+          tst       r2,r1
+          pref      @r0
+          bt        nlModelDraw_CG_T_PAL_I_2
+          add       #32,r0
+          mov.l     @(0,r12),r1
+          mov.l     @(4,r12),r2
+          mov.l     @(8,r12),r3
+          mov.l     @(12,r12),r5
+          mov.l     r1,@(0,r0)
+          mov.l     r2,@(4,r0)
+          mov.l     r3,@(8,r0)
+          mov.l     r5,@(12,r0)
+          mov.l     @(16,r12),r1
+          mov.l     @(20,r12),r2
+          mov.l     @(24,r12),r3
+          mov.l     @(28,r12),r5
+          mov.l     r1,@(16,r0)
+          mov.l     r2,@(20,r0)
+          mov.l     r3,@(24,r0)
+          mov.l     r5,@(28,r0)
+          pref      @r0
+nlModelDraw_CG_T_PAL_I_2:
+          add       #20,r4
+          mov       r0,r12
+          mov.l     translucentwriteptr_adr,r2
+          ldc       r2,r3_bank
+          rts
+          add       #32,r12
+forced_trans_flag_adr2:
+          .DATA.L   _nl_forced_trans_flag
+qacr0_adr2:
+          .DATA.L   H'FF000038
+kmicurrentvertexbuff_adr2:
+          .DATA.L   _kmiCurrentVertexBuff
+materialbuffer_adr2:
+          .DATA.L   _MaterialBuffer
+translucentwriteptr_adr:
+          .DATA.L   _TranslucentWritePtr
+
+; nlModelDraw_CG_T2_PAL_I: a header of any list made translucent, for a model drawn with its own
+; alpha.
+_nlModelDraw_CG_T2_PAL_I:
+          mov.l     qacr0_adr3,r1
+          mov.l     kmicurrentvertexbuff_adr3,r0
+          mov.l     @r0,r0
+          mov.l     @(8,r0),r0
+          mov       r0,r2
+          shlr16    r2
+          shlr8     r2
+          mov.l     r2,@r1
+          mov.l     r2,@(4,r1)
+          mov.l     @(8,gbr),r0
+          mov       r0,r7
+          mov.l     @(80,gbr),r0
+          mov.l     @(4,r4),r1
+          mov       #2,r5
+          shll16    r5
+          shll8     r5
+          or        r5,r1
+          mov.l     @(8,r4),r2
+          mov.l     @(12,r4),r3
+          mov.l     no_blend_mask,r5
+          and       r5,r3
+          mov.l     blend_bits,r5
+          or        r5,r3
+          mov.l     trnsl_blend_mode_adr,r5
+          mov.l     @r5,r5
+          not       r5,r5
+          mov       #-4,r6
+          and       r6,r5
+          shll16    r5
+          shll8     r5
+          or        r5,r3
+          mov.l     materialbuffer_adr3,r12
+          mov.l     @(16,r4),r5
+          mov.l     r1,@(0,r0)
+          add       r7,r5
+          mov.l     r2,@(4,r0)
+          mov       #32,r2
+          mov.l     r3,@(8,r0)
+          mov.l     r5,@(12,r0)
+          tst       r2,r1
+          pref      @r0
+          bt        nlModelDraw_CG_T2_PAL_I_2
+          mov.l     forced_trans_alpha_adr,r1
+          mov.l     @r1,r6
+          add       #32,r0
+          mov.l     @(4,r12),r2
+          mov.l     @(8,r12),r3
+          mov.l     @(12,r12),r5
+          mov.l     r6,@(0,r0)
+          mov.l     r2,@(4,r0)
+          mov.l     r3,@(8,r0)
+          mov.l     r5,@(12,r0)
+          mov.l     @(20,r12),r2
+          mov.l     @(24,r12),r3
+          mov.l     @(28,r12),r5
+          mov.l     r6,@(16,r0)
+          mov.l     r2,@(20,r0)
+          mov.l     r3,@(24,r0)
+          mov.l     r5,@(28,r0)
+          pref      @r0
+nlModelDraw_CG_T2_PAL_I_2:
+          add       #20,r4
+          mov       r0,r12
+          mov.l     translucentwriteptr_adr2,r2
+          ldc       r2,r3_bank
+          rts
+          add       #32,r12
+qacr0_adr3:
+          .DATA.L   H'FF000038
+kmicurrentvertexbuff_adr3:
+          .DATA.L   _kmiCurrentVertexBuff
+no_blend_mask:
+          .DATA.L   H'03FFFFFF
+blend_bits:
+          .DATA.L   H'001000C0
+trnsl_blend_mode_adr:
+          .DATA.L   _nl_trnsl_blend_mode
+forced_trans_alpha_adr:
+          .DATA.L   _nl_forced_trans_alpha
+materialbuffer_adr3:
+          .DATA.L   _MaterialBuffer
+translucentwriteptr_adr2:
+          .DATA.L   _TranslucentWritePtr
+          .ALIGN    32
+
+_nlModelDraw_CG_P_PAL_I:
+          mov.l     forced_trans_flag_adr3,r0
+          mov.l     @r0,r1
+          tst       r1,r1
+          bf        _nlModelDraw_CG_T2_PAL_I
+          mov.l     qacr0_adr4,r1
+          mov.l     kmicurrentvertexbuff_adr4,r0
+          mov.l     @r0,r0
+          mov.l     @(16,r0),r0
+          mov       r0,r2
+          shlr16    r2
+          shlr8     r2
+          mov.l     r2,@r1
+          mov.l     r2,@(4,r1)
+          mov.l     @(8,gbr),r0
+          mov       r0,r7
+          mov.l     @(88,gbr),r0
+          mov.l     @(4,r4),r1
+          mov.l     @(8,r4),r2
+          mov.l     @(12,r4),r3
+          mov.l     materialbuffer_adr4,r12
+          mov.l     @(16,r4),r5
+          mov.l     r1,@(0,r0)
+          add       r7,r5
+          mov.l     r2,@(4,r0)
+          mov       #32,r2
+          mov.l     r3,@(8,r0)
+          mov.l     r5,@(12,r0)
+          tst       r2,r1
+          pref      @r0
+          bt        nlModelDraw_CG_P_PAL_I_2
+          add       #32,r0
+          mov.l     @(0,r12),r1
+          mov.l     @(4,r12),r2
+          mov.l     @(8,r12),r3
+          mov.l     @(12,r12),r5
+          mov.l     r1,@(0,r0)
+          mov.l     r2,@(4,r0)
+          mov.l     r3,@(8,r0)
+          mov.l     r5,@(12,r0)
+          mov.l     @(16,r12),r1
+          mov.l     @(20,r12),r2
+          mov.l     @(24,r12),r3
+          mov.l     @(28,r12),r5
+          mov.l     r1,@(16,r0)
+          mov.l     r2,@(20,r0)
+          mov.l     r3,@(24,r0)
+          mov.l     r5,@(28,r0)
+          pref      @r0
+nlModelDraw_CG_P_PAL_I_2:
+          add       #20,r4
+          mov       r0,r12
+          mov.l     punchthroughwriteptr_adr,r2
+          ldc       r2,r3_bank
+          rts
+          add       #32,r12
+forced_trans_flag_adr3:
+          .DATA.L   _nl_forced_trans_flag
+qacr0_adr4:
+          .DATA.L   H'FF000038
+kmicurrentvertexbuff_adr4:
+          .DATA.L   _kmiCurrentVertexBuff
+materialbuffer_adr4:
+          .DATA.L   _MaterialBuffer
+punchthroughwriteptr_adr:
+          .DATA.L   _PunchThroughWritePtr
+
+_nlModelDraw_CG_PAL:
+          mov.l     forced_trans_flag_adr4,r0
+          mov.l     @r0,r1
+          tst       r1,r1
+          bt        nlModelDraw_CG_PAL_2
+          bra       _nlModelDraw_CG_T2_PAL
+          nop
+forced_trans_flag_adr4:
+          .DATA.L   _nl_forced_trans_flag
+nlModelDraw_CG_PAL_2:
+          mov.l     qacr0_adr5,r1
+          mov.l     kmicurrentvertexbuff_adr5,r0
+          mov.l     @r0,r0
+          mov.l     @(0,r0),r0
+          mov       r0,r2
+          shlr16    r2
+          shlr8     r2
+          mov.l     r2,@r1
+          mov.l     r2,@(4,r1)
+          mov.l     @(8,gbr),r0
+          mov       r0,r7
+          mov.l     @(72,gbr),r0
+          mov.l     opaquewriteptr_adr2,r12
+          mov.l     @(4,r4),r1
+          mov.l     k_ffffffcf,r5
+          and       r5,r1
+          mov.l     @(8,r4),r2
+          mov.l     @(12,r4),r3
+          mov.l     @(16,r4),r5
+          ldc       r12,r3_bank
+          mov       r0,r12
+          mov.l     r1,@(0,r12)
+          add       #20,r4
+          mov.l     r2,@(4,r12)
+          add       r7,r5
+          mov.l     r3,@(8,r12)
+          mov.l     r5,@(12,r12)
+          pref      @r12
+          rts
+          add       #32,r12
+qacr0_adr5:
+          .DATA.L   H'FF000038
+kmicurrentvertexbuff_adr5:
+          .DATA.L   _kmiCurrentVertexBuff
+k_ffffffcf:
+          .DATA.L   H'FFFFFFCF
+opaquewriteptr_adr2:
+          .DATA.L   _OpaqueWritePtr
+          .ALIGN    32
+
+_nlModelDraw_CG_P_PAL:
+          mov.l     forced_trans_flag_adr5,r0
+          mov.l     @r0,r1
+          tst       r1,r1
+          bf        _nlModelDraw_CG_T2_PAL
+          mov.l     qacr0_adr6,r1
+          mov.l     kmicurrentvertexbuff_adr6,r0
+          mov.l     @r0,r0
+          mov.l     @(16,r0),r0
+          mov       r0,r2
+          shlr16    r2
+          shlr8     r2
+          mov.l     r2,@r1
+          mov.l     r2,@(4,r1)
+          mov.l     @(8,gbr),r0
+          mov       r0,r7
+          mov.l     @(88,gbr),r0
+          mov.l     punchthroughwriteptr_adr2,r12
+          mov.l     @(4,r4),r1
+          mov.l     k_ffffffcf2,r5
+          and       r5,r1
+          mov.l     @(8,r4),r2
+          mov.l     @(12,r4),r3
+          mov.l     @(16,r4),r5
+          ldc       r12,r3_bank
+          mov       r0,r12
+          mov.l     r1,@(0,r12)
+          add       #20,r4
+          mov.l     r2,@(4,r12)
+          add       r7,r5
+          mov.l     r3,@(8,r12)
+          mov.l     r5,@(12,r12)
+          pref      @r12
+          rts
+          add       #32,r12
+forced_trans_flag_adr5:
+          .DATA.L   _nl_forced_trans_flag
+qacr0_adr6:
+          .DATA.L   H'FF000038
+kmicurrentvertexbuff_adr6:
+          .DATA.L   _kmiCurrentVertexBuff
+k_ffffffcf2:
+          .DATA.L   H'FFFFFFCF
+punchthroughwriteptr_adr2:
+          .DATA.L   _PunchThroughWritePtr
+          .ALIGN    32
+
+_nlModelDraw_CG_T_PAL:
+          mov.l     forced_trans_flag_adr6,r0
+          mov.l     @r0,r1
+          tst       r1,r1
+          bf        _nlModelDraw_CG_T2_PAL
+          mov.l     qacr0_adr7,r1
+          mov.l     kmicurrentvertexbuff_adr7,r0
+          mov.l     @r0,r0
+          mov.l     @(8,r0),r0
+          mov       r0,r2
+          shlr16    r2
+          shlr8     r2
+          mov.l     r2,@r1
+          mov.l     r2,@(4,r1)
+          mov.l     @(8,gbr),r0
+          mov       r0,r7
+          mov.l     @(80,gbr),r0
+          mov.l     translucentwriteptr_adr3,r12
+          mov.l     @(4,r4),r1
+          mov.l     k_ffffffcf3,r5
+          and       r5,r1
+          mov.l     @(8,r4),r2
+          mov.l     @(12,r4),r3
+          mov.l     @(16,r4),r5
+          ldc       r12,r3_bank
+          mov       r0,r12
+          mov.l     r1,@(0,r12)
+          add       #20,r4
+          mov.l     r2,@(4,r12)
+          add       r7,r5
+          mov.l     r3,@(8,r12)
+          mov.l     r5,@(12,r12)
+          pref      @r12
+          rts
+          add       #32,r12
+forced_trans_flag_adr6:
+          .DATA.L   _nl_forced_trans_flag
+qacr0_adr7:
+          .DATA.L   H'FF000038
+kmicurrentvertexbuff_adr7:
+          .DATA.L   _kmiCurrentVertexBuff
+k_ffffffcf3:
+          .DATA.L   H'FFFFFFCF
+translucentwriteptr_adr3:
+          .DATA.L   _TranslucentWritePtr
+          .ALIGN    32
+
+; nlModelDraw_CG_T2_PAL: a header of any list made translucent, for a model drawn with its own
+; alpha.
+_nlModelDraw_CG_T2_PAL:
+          mov.l     qacr0_adr8,r1
+          mov.l     kmicurrentvertexbuff_adr8,r0
+          mov.l     @r0,r0
+          mov.l     @(8,r0),r0
+          mov       r0,r2
+          shlr16    r2
+          shlr8     r2
+          mov.l     r2,@r1
+          mov.l     r2,@(4,r1)
+          mov.l     @(8,gbr),r0
+          mov       r0,r7
+          mov.l     @(80,gbr),r0
+          mov.l     translucentwriteptr_adr4,r12
+          mov.l     @(4,r4),r1
+          mov       #2,r5
+          shll16    r5
+          shll8     r5
+          or        r5,r1
+          mov.l     @(8,r4),r2
+          mov.l     @(12,r4),r3
+          mov.l     no_blend_mask2,r5
+          and       r5,r3
+          mov.l     blend_bits2,r5
+          or        r5,r3
+          mov.l     trnsl_blend_mode_adr2,r5
+          mov.l     @r5,r5
+          not       r5,r5
+          mov       #-4,r6
+          and       r6,r5
+          shll16    r5
+          shll8     r5
+          or        r5,r3
+          mov.l     k_ffffffcf4,r5
+          and       r5,r1
+          mov.l     @(16,r4),r5
+          ldc       r12,r3_bank
+          mov       r0,r12
+          mov.l     r1,@(0,r12)
+          add       #20,r4
+          mov.l     r2,@(4,r12)
+          add       r7,r5
+          mov.l     r3,@(8,r12)
+          mov.l     r5,@(12,r12)
+          pref      @r12
+          rts
+          add       #32,r12
+qacr0_adr8:
+          .DATA.L   H'FF000038
+kmicurrentvertexbuff_adr8:
+          .DATA.L   _kmiCurrentVertexBuff
+no_blend_mask2:
+          .DATA.L   H'03FFFFFF
+blend_bits2:
+          .DATA.L   H'001000C0
+trnsl_blend_mode_adr2:
+          .DATA.L   _nl_trnsl_blend_mode
+k_ffffffcf4:
+          .DATA.L   H'FFFFFFCF
+translucentwriteptr_adr4:
+          .DATA.L   _TranslucentWritePtr
+
+          .END

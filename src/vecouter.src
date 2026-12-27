@@ -1,0 +1,33 @@
+; vecouter: a cross product, hand-written like matrix.src's routines but apart from them.
+
+          .SECTION  P$32,CODE,ALIGN=32
+          .EXPORT   _vec_outer
+
+; void vec_outer( VECTOR *a, VECTOR *b, VECTOR *dst ): a x b
+_vec_outer:
+          fmov.s    @r4+,fr0
+          fmov.s    @r5+,fr8
+          fmov.s    @r4+,fr5
+          fmov.s    @r5+,fr9
+          fmov.s    @r4,fr6
+          fmov      fr5,fr2
+          fmov.s    @r5,fr10
+          add       #8,r6
+          fmul      fr8,fr2
+          fmov      fr0,fr1
+          fmov      fr6,fr4
+          fmul      fr10,fr1
+          fmul      fr9,fr4
+          fneg      fr2
+          fneg      fr1
+          fmac      fr0,fr9,fr2
+          fmov      fr6,fr0
+          fneg      fr4
+          fmac      fr0,fr8,fr1
+          fmov      fr5,fr0
+          fmov.s    fr2,@r6
+          fmac      fr0,fr10,fr4
+          fmov.s    fr1,@-r6
+          rts
+          fmov.s    fr4,@-r6
+          .END

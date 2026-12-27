@@ -1,0 +1,6 @@
+; libam: the modules the program takes, in their order in the library
+create build\lib\libam.lib
+add build\obj\nlam.obj
+add build\obj\nlamv.obj
+add build\obj\nlasrvdt.obj
+exit

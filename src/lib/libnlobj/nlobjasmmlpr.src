@@ -1,0 +1,1318 @@
+; nlobjasmmlpr: nlobjasmml's light worked out ahead: nothing is drawn, and each vertex's colours,
+; as nlobjasmmlst would send them, are written into its record in the model.
+
+          .SECTION  P,CODE,ALIGN=32
+          .EXPORT   _displaypolygondata_multilight_precalc
+          .IMPORT   _nl_lightOn
+          .IMPORT   _gpwbuf, _kmiCurrentVertexBuff, _nlObjPut_bumpbridge, _nlObjPut_vtxcolbridge
+          .IMPORT   _nl_fade_color, _nl_fade_color_offset, _nl_focusX2, _nl_focusY2
+          .IMPORT   _nl_global_ambient, _nl_light, _nl_objput_param, _nl_projectMatrixHeight
+          .IMPORT   _nl_projectMatrixWidth, _nl_scale_factor, _nl_trnsl_blend_mode
+
+_displaypolygondata_multilight_precalc:
+          fldi1     fr4
+          add       #24,r4        ; past the data's header
+          mov.l     scale_adr,r7
+          fldi1     fr1
+          fmov      @r7,fr0
+          fmov      fr15,@-r15
+          fmov      fr14,@-r15
+          fdiv      fr0,fr1       ; fr1 = 1 / nl_scale_factor
+          fmov      fr13,@-r15
+          fmov      fr12,@-r15
+          mov.l     r14,@-r15
+          mov.l     r13,@-r15
+          mov.l     r12,@-r15
+          mov.l     r11,@-r15
+          mov.l     r10,@-r15
+          mov.l     r9,@-r15
+          mov.l     r8,@-r15
+          mov       #0,r0
+          sts.l     pr,@-r15
+          add       #-64,r15      ; the frame, 64 bytes
+          fldi1     fr7
+          fmov      fr4,@(r0,r15)
+          mov       #4,r0
+          fabs      fr0
+          fmov      fr0,@(r0,r15) ; |scale| for the sphere test
+          mov.l     focus_x_adr,r0
+          fmov      fr7,@r7       ; the scale is taken: nl_scale_factor = 1.0
+          mov.l     @r0,r1
+          mov.l     proj_w_adr,r2
+          mov.l     r1,@(8,r15)
+          mov.l     @r2,r1
+          mov.l     proj_h_adr,r0
+          mov.l     focus_y_adr,r2
+          mov.l     r1,@(16,r15)
+          mov.l     @r2,r3
+          mov.l     @r0,r1
+          mov.l     r3,@(12,r15)
+          mov.l     r1,@(20,r15)
+          add       #12,r5
+          mov.l     @r5+,r12
+          add       #16,r5
+          mov.l     @r5+,r7
+          mov.l     fade_adr,r0
+          mov.l     @r0+,r1
+          mov.l     @r0+,r2
+          mov.l     @r0+,r3
+          mov.l     r1,@(24,r15)
+          mov.l     r2,@(28,r15)
+          mov.l     r3,@(32,r15)
+          mov       r15,r3
+          mov.l     @r4+,r8
+          add       #4,r3
+          fmov      fr4,fr11
+          fcmp/gt   fr11,fr7
+          mov.l     @r4+,r1
+          fmov      @r4+,fr2
+          bf/s      poly_trnsl_2
+          fmov      @r4+,fr3
+          bt        poly_trnsl
+          nop
+start_group:
+          mov       r15,r3
+          fmov      @r3+,fr11
+          fldi1     fr7
+          fcmp/gt   fr11,fr7
+          mov       r4,r0
+          add       #48,r0
+          bf/s      poly_trnsl_2
+          pref      @r0
+
+; blend mode of nl_trnsl_blend_mode into the header words
+poly_trnsl:
+          mov       #2,r2
+          flds      fr2,fpul
+          shll16    r2
+          sts       fpul,r0
+          shll8     r2
+          mov.l     blend_adr,r9
+          or        r2,r8
+          or        #192,r0
+          swap.w    r0,r0
+          mov.l     @r9,r9
+          or        #16,r0
+          swap.b    r0,r0
+          or        #252,r0
+          xor       r9,r0
+          swap.b    r0,r0
+          swap.w    r0,r0
+          add       r2,r2
+          lds       r0,fpul
+          not       r2,r2
+          fsts      fpul,fr2
+          and       r2,r8
+poly_trnsl_2:
+          fschg
+          fmov      @r4+,fr4
+          fmov      @r4+,fr6
+          fschg
+          mov       #4,r2
+          mov.l     nlobjmlpr_check_adr,r6
+          shll2     r0
+          jsr       @r6
+          fmov      fr7,fr0
+          mov.l     gpwbuf_adr,r9
+          bra       poly_trnsl_5
+          fmov      @r3+,fr1
+poly_trnsl_3:
+          add       #44,r4
+          mov.l     @r4+,r0
+          add       r0,r4
+          mov.l     @r4+,r8
+          tst       r8,r8
+          bf        poly_trnsl_4
+          bra       poly_exit
+          nop
+poly_trnsl_4:
+          mov.l     @r4+,r1
+          fmov      @r4+,fr2
+          bra       start_group
+          fmov      @r4+,fr3
+poly_trnsl_5:
+          add       #16,r3
+          fmov      @r3+,fr5
+          fmov      @r3+,fr6
+          add       #16,r9
+          fmov      fr3,@-r9
+          mov       r4,r2
+          fmov      fr2,@-r9
+          mov.l     r1,@-r9
+          mov       r8,r0
+          mov.l     r8,@-r9
+          mov       r0,r1
+          mov.b     @(4,r2),r0
+          add       #8,r2
+          fmov      @r3+,fr7
+          fmov      @r2+,fr15
+          mov       r0,r8
+          cmp/eq    #-2,r0
+          bt        poly_trnsl_3
+          cmp/eq    #-3,r0
+          bf        poly_trnsl_6
+          mov       #68,r0
+          mov.l     @(r0,r4),r0
+          cmp/pz    r0
+          bt        poly_trnsl_3
+          mov       #48,r0
+          mov.l     @(r0,r4),r0
+          shlr16    r0
+          exts.b    r0,r8
+          bra       poly_trnsl_7
+          mov       #1,r6
+poly_trnsl_6:
+          extu.b    r8,r8
+          mov       #48,r0
+          shll16    r8
+          mov.l     @(r0,r4),r6
+          or        r8,r6
+          mov.l     r6,@(r0,r4)
+          mov       #0,r6
+          shlr16    r8
+          exts.b    r8,r8
+poly_trnsl_7:
+          mov.l     @r9,r0
+          add       #-32,r4
+          mov.l     r0,@r4
+          add       #32,r4
+          mov       #-3,r0
+          add       #-8,r2
+          mov.l     r0,@r2
+          add       #8,r2
+          mov       r1,r0
+          tst       #16,r0
+          mov       #8,r1
+          bf/s      poly_mode
+          add       #48,r4
+          fmov      @r2+,fr0
+          fmov      @r2+,fr1
+          fmov      @r2+,fr2
+          fmov      @r2+,fr3
+          fmul      fr11,fr0
+          mov.l     fade_ofs_adr,r0
+          fmov      @r0+,fr11
+          fmul      fr5,fr1
+          fmov      @r2+,fr4
+          fmov      @r2+,fr5
+          fmul      fr11,fr5
+          fmov      @r0+,fr11
+          fmul      fr6,fr2
+          fmov      @r2+,fr6
+          fmul      fr11,fr6
+          fmov      @r0+,fr11
+          fmul      fr7,fr3
+          fmov      @r2+,fr7
+          fmul      fr11,fr7
+          mov       #67,r0
+          shll8     r0
+          or        #127,r0
+          shll16    r0
+          lds       r0,fpul
+          fsts      fpul,fr11
+          fmul      fr11,fr7
+          fmul      fr11,fr6
+          fmul      fr11,fr5
+          fmul      fr11,fr3
+          fmul      fr11,fr2
+          fmul      fr11,fr1
+          fmul      fr11,fr0
+          mov.l     nlobjmlpr_color_32_adr,r0
+          fschg
+          fmov      fr6,@-r0
+          fmov      fr4,@-r0
+          fmov      fr2,@-r0
+          fmov      fr0,@-r0
+          fschg
+
+; the group's lighting: r8 < 0 is fixed (-1 flat, -2 bump, -3 vertex colour objects, which
+; have their own routines), anything else is lit by the lights of light_mask
+poly_mode:
+          cmp/pz    r8
+          bt        poly_unlit_2
+          mov       #-1,r8
+poly_unlit:
+          bra       poly_unlit_2
+          fldi1     fr15
+poly_unlit_2:
+          mov.l     global_ambient_adr,r0
+          mov.l     nlobjmlpr_ambient_adr,r1
+          add       #4,r0
+          fmov      @r0+,fr1
+          add       #4,r1
+          fmov      @r0+,fr2
+          fmul      fr15,fr1
+          fmul      fr15,fr2
+          fmov      @r0+,fr0
+          fmov      fr1,@r1
+          add       #4,r1
+          fmul      fr15,fr0
+          fmov      fr2,@r1
+          add       #4,r1
+          mov.l     @r4+,r0
+          fmov      fr0,@r1
+
+; the next primitive of the group: a positive word is a strip or triangle header, anything
+; else (a header word, or 0 at the end) leaves the group
+prim_next:
+          cmp/pl    r0
+          mov.l     gpwbuf_adr,r9
+          bt/s      prim_next_2
+          cmp/pz    r0
+          mov       r0,r8
+          bt        poly_exit
+          mov.l     @r4+,r1
+          fmov      @r4+,fr2
+          bra       start_group
+          fmov      @r4+,fr3
+          .ALIGN    8
+prim_next_2:
+          mov       r0,r1
+          add       #32,r4
+          pref      @r4
+          lds       r0,fpul
+          add       #-32,r4
+          mov       r1,r0
+          tst       #8,r0
+          bt        prim_tri
+          bsr       strip_light
+          nop
+          bra       prim_next     ; a copy of the branch above, never reached
+          mov.l     @r4+,r0
+prim_tri:
+          bsr       triangle_light
+          nop
+          bra       prim_next
+          mov.l     @r4+,r0
+
+; leave: the registers back
+poly_exit:
+          add       #64,r15
+          lds.l     @r15+,pr
+          mov.l     @r15+,r8
+          mov.l     @r15+,r9
+          mov.l     @r15+,r10
+          mov.l     @r15+,r11
+          mov.l     @r15+,r12
+          mov.l     @r15+,r13
+          mov.l     @r15+,r14
+          fmov      @r15+,fr12
+          fmov      @r15+,fr13
+          fmov      @r15+,fr14
+          rts
+          fmov      @r15+,fr15
+          .ALIGN    32
+
+; literal pool
+vtxbuf_adr:     .DATA.L   _kmiCurrentVertexBuff
+gpwbuf_adr:     .DATA.L   _gpwbuf
+scale_adr:      .DATA.L   _nl_scale_factor
+fade_adr:       .DATA.L   _nl_fade_color
+fade_ofs_adr:   .DATA.L   _nl_fade_color_offset
+focus_x_adr:    .DATA.L   _nl_focusX2
+focus_y_adr:    .DATA.L   _nl_focusY2
+proj_w_adr:     .DATA.L   _nl_projectMatrixWidth
+proj_h_adr:     .DATA.L   _nl_projectMatrixHeight
+nlobjmlpr_check_adr:
+          .DATA.L   _nlobjmlpr_check
+          .DATA.L   _nl_objput_param+16
+bump_adr:       .DATA.L   _nlObjPut_bumpbridge
+vtxcol_adr:     .DATA.L   _nlObjPut_vtxcolbridge
+blend_adr:      .DATA.L   _nl_trnsl_blend_mode
+global_ambient_adr:
+          .DATA.L   _nl_global_ambient
+nlobjmlpr_ambient_adr:
+          .DATA.L   _nlobjmlpr_ambient
+nlobjmlpr_color_32_adr:
+          .DATA.L   _nlobjmlpr_color+32
+          .ALIGN    32
+triangle_light:
+          mov.l     @r4+,r3
+triangle_light_2:
+          mov.l     @r4,r0
+          mov       r4,r14
+          tst       #1,r0
+          mov.l     nlobjmlpr_mask_adr,r13
+          bf/s      triangle_light_4
+triangle_light_3:
+          add       #32,r4
+          dt        r3
+          bf/s      triangle_light_2
+          add       #-24,r4
+          bra       snc_pat_end_27
+          fschg
+triangle_light_4:
+          mov.l     nlobjmlpr_ambient_adr2,r0
+          fschg
+          mov.l     @r13,r13
+          fmov      @r0+,fr12
+          fmov      @r0+,fr14
+          fmov      @r14+,fr4
+          add       #32,r4
+          fmov      @r14+,fr6
+          bra       triangle_light_7
+          fschg
+triangle_light_5:
+          mov.l     nlobjmlpr_ambient_adr2,r0
+          mov.l     @r13,r13
+          fmov      @r0+,fr12
+triangle_light_6:
+          fmov      @r0+,fr14
+          add       #64,r4
+          fmov      @r14+,fr4
+          fmov      @r14+,fr6
+          fschg
+triangle_light_7:
+          cmp/pz    r8
+          fmov      fr7,fr8
+          bf/s      triangle_light_12
+          tst       r13,r13
+          tst       r6,r6
+          bt        triangle_light_8
+          mov       #60,r0
+          shll8     r0
+          or        #1,r0
+          shll8     r0
+          or        #2,r0
+          shll8     r0
+          or        #4,r0
+          lds       r0,fpul
+          fsts      fpul,fr0
+          flds      fr8,fpul
+          sts       fpul,r0
+          exts.b    r0,r0
+          lds       r0,fpul
+          float     fpul,fr10
+          fmul      fr0,fr10
+          flds      fr8,fpul
+          sts       fpul,r0
+          shlr8     r0
+          exts.b    r0,r0
+          lds       r0,fpul
+          float     fpul,fr9
+          fmul      fr0,fr9
+          flds      fr8,fpul
+          sts       fpul,r0
+          shlr16    r0
+          exts.b    r0,r0
+          lds       r0,fpul
+          float     fpul,fr8
+          fmul      fr0,fr8
+          tst       r13,r13
+          bt        snc_pat_end
+          bra       triangle_light_9
+          nop
+triangle_light_8:
+          fmov      @r14+,fr9
+          fmov      @r14+,fr10
+          mov       #66,r0
+          shll8     r0
+          or        #254,r0
+          shll16    r0
+          lds       r0,fpul
+          fsts      fpul,fr0
+          mov       #-128,r1
+          fldi0     fr11
+          fmac      fr0,fr8,fr11
+          ftrc      fr11,fpul
+          sts       fpul,r0
+          and       #255,r0
+          shll8     r1
+          or        r0,r1
+          fldi0     fr11
+          fmac      fr0,fr9,fr11
+          ftrc      fr11,fpul
+          sts       fpul,r0
+          and       #255,r0
+          shll8     r1
+          or        r0,r1
+          fldi0     fr11
+          fmac      fr0,fr10,fr11
+          ftrc      fr11,fpul
+          sts       fpul,r0
+          and       #255,r0
+          shll8     r1
+          or        r0,r1
+          add       #-12,r14
+          mov.l     r1,@r14
+          add       #12,r14
+          tst       r13,r13
+          bt        snc_pat_end
+triangle_light_9:
+          shlr      r13
+          mov.l     light_adr,r2
+          bf        triangle_light_11
+          mov.w     @(2,r2),r0
+triangle_light_10:
+          fldi0     fr3
+          cmp/eq    #2,r0
+          mov       #116,r1
+          bf/s      snc_pat_end_2
+          add       r2,r1
+          tst       r13,r13
+          add       #12,r1
+          fmov      @r1+,fr0
+          fmov      @r1+,fr1
+          mov       r2,r0
+          fmov      @r1+,fr2
+          add       #24,r0
+          fipr      fv0,fv8
+          fmov      @r0+,fr1
+          fmov      @r0+,fr2
+          fmov      @r0+,fr3
+          fldi0     fr0
+          fcmp/gt   fr11,fr0
+          fmov      fr11,fr0
+          bf/s      snc_pat_end_6
+          tst       r13,r13
+triangle_light_11:
+          mov       #-80,r0
+          bt        snc_pat_end_11
+          shlr      r13
+          extu.b    r0,r0
+          bf/s      snc_pat_end_8
+          add       r0,r2
+          bra       triangle_light_10
+          mov.w     @(2,r2),r0
+          .ALIGN    4
+triangle_light_12:
+          fldi1     fr7
+          mov       #0,r1
+          sett
+          rotcr     r1
+          bra       snc_pat_end_10
+          mov.l     r1,@-r14
+snc_pat_end:
+          bra       snc_pat_end_11
+          nop
+          .ALIGN    32
+snc_pat_end_2:
+          fmov      @r1+,fr0
+          tst       r13,r13
+          fmov      @r1+,fr1
+          fsub      fr4,fr0
+          fmov      @r1+,fr2
+          fsub      fr5,fr1
+          fldi1     fr7
+          add       #24,r1
+          fldi0     fr11
+          fsub      fr6,fr2
+          fipr      fv0,fv8
+          fldi0     fr12
+          fipr      fv0,fv0
+          fcmp/gt   fr11,fr12
+          fmov      @r1,fr12
+          bt/s      snc_pat_end_7
+          fcmp/gt   fr3,fr12
+          bf        snc_pat_end_7
+          cmp/eq    #3,r0
+          bt        snc_pat_end_3
+          add       #-24,r1
+          fmov      @r1+,fr12
+          flds      fr3,fpul
+          fmul      fr0,fr12
+          .DATA.W   H'F37D              ; fsrra fr3
+          fmov      @r1+,fr0
+          fmac      fr0,fr1,fr12
+          fmov      @r1,fr0
+          add       #-48,r1
+          fmac      fr0,fr2,fr12
+          fmov      @r1,fr2
+          fneg      fr12
+          fmul      fr3,fr12
+          add       #68,r1
+          fmul      fr3,fr11
+          fcmp/gt   fr12,fr2
+          fsub      fr2,fr12
+          fmov      @r1,fr2
+          bt        snc_pat_end_7
+          fmul      fr2,fr12
+          fmov      fr0,fr2
+          add       #-72,r1
+          fsts      fpul,fr0
+          flds      fr2,fpul
+          bra       snc_pat_end_4
+          fmul      fr12,fr11
+snc_pat_end_3:
+          fmov      fr3,fr0
+          .DATA.W   H'F37D              ; fsrra fr3
+          add       #-68,r1
+          fmul      fr3,fr11
+snc_pat_end_4:
+          fmov      @r1,fr2
+          add       #-8,r1
+          fmov      @r1,fr12
+          add       #4,r1
+          fmac      fr0,fr2,fr12
+          fmov      @r1,fr2
+          fmul      fr3,fr0
+          mov       r2,r0
+          fmac      fr0,fr2,fr12
+          fldi1     fr2
+          add       #24,r0
+          fcmp/gt   fr2,fr12
+          fmov      fr11,fr0
+          fdiv      fr12,fr11
+          fmov      @r0+,fr1
+          fmov      @r0+,fr2
+          bf/s      snc_pat_end_5
+          fmov      @r0+,fr3
+          fmov      fr11,fr0
+snc_pat_end_5:
+          tst       r13,r13
+snc_pat_end_6:
+          fmac      fr0,fr1,fr13
+          mov       #-80,r0
+          fmac      fr0,fr2,fr14
+          bt/s      snc_pat_end_11
+          fmac      fr0,fr3,fr15
+          bra       snc_pat_end_9
+          shlr      r13
+          .ALIGN    4
+snc_pat_end_7:
+          tst       r13,r13
+          mov       #-80,r0
+          bt/s      snc_pat_end_11
+snc_pat_end_8:
+          shlr      r13
+snc_pat_end_9:
+          extu.b    r0,r0
+          bf/s      snc_pat_end_8
+          add       r0,r2
+          bra       triangle_light_10
+          mov.w     @(2,r2),r0
+          .ALIGN    16
+snc_pat_end_10:
+          fldi1     fr13
+          fldi1     fr15
+          fldi1     fr14
+snc_pat_end_11:
+          mov.l     nlobjmlpr_color_adr,r2
+          fschg
+          pref      @r4
+          add       #-32,r4
+          fmov      @r2+,fr8
+          fmov      @r2+,fr10
+          fmul      fr13,fr9
+          mov.l     @r4,r0
+          fmul      fr14,fr10
+          fmul      fr15,fr11
+          cmp/pz    r8
+          fldi0     fr12
+          bf        snc_pat_end_12
+          fldi1     fr0
+          fsub      fr0,fr13
+          fsub      fr0,fr14
+          fsub      fr0,fr15
+          mov.l     nlobjmlpr_color_adr,r2
+          add       #16,r2
+          fmov      @r2+,fr0
+          fmul      fr1,fr13
+          fmov      @r2+,fr0
+          fmul      fr0,fr14
+          fmul      fr1,fr15
+          bra       snc_pat_end_13
+          nop
+snc_pat_end_12:
+          mov       #67,r1
+          mov       #127,r2
+          shll8     r1
+          or        r2,r1
+          shll16    r1
+          lds       r1,fpul
+          fsts      fpul,fr0
+          mov       #-1,r13
+          extu.b    r13,r13
+          bra       snc_pat_end_18
+          mov       #0,r1
+snc_pat_end_13:
+          mov       #67,r1
+          mov       #127,r2
+          shll8     r1
+          or        r2,r1
+          shll16    r1
+          lds       r1,fpul
+          fsts      fpul,fr0
+          mov       #-1,r13
+          extu.b    r13,r13
+          mov       #0,r1
+          fcmp/gt   fr12,fr13
+          bf/s      snc_pat_end_14
+          fcmp/gt   fr0,fr13
+          bt/s      snc_pat_end_14
+          mov       r13,r1
+          ftrc      fr13,fpul
+          sts       fpul,r1
+snc_pat_end_14:
+          shll8     r1
+          fcmp/gt   fr12,fr14
+          bf/s      snc_pat_end_16
+          fcmp/gt   fr0,fr14
+          bf        snc_pat_end_15
+          bra       snc_pat_end_16
+          or        r13,r1
+snc_pat_end_15:
+          ftrc      fr14,fpul
+          sts       fpul,r2
+          or        r2,r1
+snc_pat_end_16:
+          shll8     r1
+          fcmp/gt   fr12,fr15
+          bf/s      snc_pat_end_18
+          fcmp/gt   fr0,fr15
+          bf        snc_pat_end_17
+          bra       snc_pat_end_18
+          or        r13,r1
+snc_pat_end_17:
+          ftrc      fr15,fpul
+          sts       fpul,r2
+          or        r2,r1
+snc_pat_end_18:
+          add       #-12,r4
+          mov.l     r1,@r4
+          add       #12,r4
+          mov       #0,r1
+          fcmp/gt   fr0,fr8
+          bt/s      snc_pat_end_19
+          mov       r13,r1
+          ftrc      fr8,fpul
+          sts       fpul,r1
+snc_pat_end_19:
+          shll8     r1
+          fcmp/gt   fr0,fr9
+          bf        snc_pat_end_20
+          bra       snc_pat_end_21
+          or        r13,r1
+snc_pat_end_20:
+          ftrc      fr9,fpul
+          sts       fpul,r2
+          or        r2,r1
+snc_pat_end_21:
+          shll8     r1
+          fcmp/gt   fr0,fr10
+          bf        snc_pat_end_22
+          bra       snc_pat_end_23
+          or        r13,r1
+snc_pat_end_22:
+          ftrc      fr10,fpul
+          sts       fpul,r2
+          or        r2,r1
+snc_pat_end_23:
+          shll8     r1
+          fcmp/gt   fr0,fr11
+          bf        snc_pat_end_24
+          bra       snc_pat_end_25
+          or        r13,r1
+snc_pat_end_24:
+          ftrc      fr11,fpul
+          sts       fpul,r2
+          or        r2,r1
+snc_pat_end_25:
+          add       #-16,r4
+          mov.l     r1,@r4
+          add       #16,r4
+          mov.l     nlobjmlpr_mask_adr,r13
+          dt        r3
+          mov       r4,r14
+          bt        snc_pat_end_27
+          tst       #1,r0
+          bt        snc_pat_end_26
+          bra       triangle_light_5
+          nop
+snc_pat_end_26:
+          bra       triangle_light_3
+          fschg
+          .ALIGN    8
+snc_pat_end_27:
+          mov.l     @r4+,r0
+          cmp/pl    r0
+          bf        snc_pat_end_29
+          tst       #128,r0
+          mov.l     nlobjmlpr_mask_adr,r13
+          bt        snc_pat_end_29
+          mov.l     @r4+,r3
+          mov.l     @r4,r0
+          mov       r4,r14
+          mov.l     @r13,r13
+          tst       #1,r0
+          mov.l     nlobjmlpr_ambient_adr2,r0
+          bt        snc_pat_end_28
+          bra       triangle_light_6
+snc_pat_end_28:
+          fmov      @r0+,fr12
+          bra       triangle_light_3
+          fschg
+snc_pat_end_29:
+          add       #-4,r4
+          fschg
+          rts
+          nop
+          .ALIGN    16
+nlobjmlpr_color_adr:
+          .DATA.L   _nlobjmlpr_color
+nlobjmlpr_ambient_adr2:
+          .DATA.L   _nlobjmlpr_ambient
+light_adr:
+          .DATA.L   _nl_light
+nlobjmlpr_mask_adr:
+          .DATA.L   _nlobjmlpr_mask
+          .ALIGN    32
+strip_light:
+          mov.l     @r4+,r9
+          mov       #3,r3
+strip_light_2:
+          mov.l     @r4,r0
+          mov       r4,r14
+          tst       #1,r0
+          mov.l     nlobjmlpr_mask_adr2,r13
+          bf/s      strip_light_4
+strip_light_3:
+          add       #32,r4
+          dt        r3
+          bf/s      strip_light_2
+          add       #-24,r4
+          bra       strip_light_38
+          fschg
+strip_light_4:
+          mov.l     nlobjmlpr_ambient_adr3,r0
+          fschg
+          mov.l     @r13,r13
+          fmov      @r0+,fr12
+          fmov      @r0+,fr14
+          fmov      @r14+,fr4
+          add       #32,r4
+          fmov      @r14+,fr6
+          bra       strip_light_6
+          fschg
+          .ALIGN    16
+strip_light_5:
+          mov.l     nlobjmlpr_ambient_adr3,r0
+          mov.l     @r13,r13
+          fmov      @r0+,fr12
+          fmov      @r0+,fr14
+          add       #64,r4
+          fmov      @r14+,fr4
+          fmov      @r14+,fr6
+          fschg
+strip_light_6:
+          cmp/pz    r8
+          fmov      fr7,fr8
+          bf/s      strip_light_11
+          tst       r13,r13
+          tst       r6,r6
+          bt        strip_light_7
+          mov       #60,r0
+          shll8     r0
+          or        #1,r0
+          shll8     r0
+          or        #2,r0
+          shll8     r0
+          or        #4,r0
+          lds       r0,fpul
+          fsts      fpul,fr0
+          flds      fr8,fpul
+          sts       fpul,r0
+          exts.b    r0,r0
+          lds       r0,fpul
+          float     fpul,fr10
+          fmul      fr0,fr10
+          flds      fr8,fpul
+          sts       fpul,r0
+          shlr8     r0
+          exts.b    r0,r0
+          lds       r0,fpul
+          float     fpul,fr9
+          fmul      fr0,fr9
+          flds      fr8,fpul
+          sts       fpul,r0
+          shlr16    r0
+          exts.b    r0,r0
+          lds       r0,fpul
+          float     fpul,fr8
+          fmul      fr0,fr8
+          tst       r13,r13
+          bt        strip_light_12
+          bra       strip_light_8
+          nop
+strip_light_7:
+          fmov      @r14+,fr9
+          fmov      @r14+,fr10
+          mov       #66,r0
+          shll8     r0
+          or        #254,r0
+          shll16    r0
+          lds       r0,fpul
+          fsts      fpul,fr0
+          mov       #-128,r1
+          fldi0     fr11
+          fmac      fr0,fr8,fr11
+          ftrc      fr11,fpul
+          sts       fpul,r0
+          and       #255,r0
+          shll8     r1
+          or        r0,r1
+          fldi0     fr11
+          fmac      fr0,fr9,fr11
+          ftrc      fr11,fpul
+          sts       fpul,r0
+          and       #255,r0
+          shll8     r1
+          or        r0,r1
+          fldi0     fr11
+          fmac      fr0,fr10,fr11
+          ftrc      fr11,fpul
+          sts       fpul,r0
+          and       #255,r0
+          shll8     r1
+          or        r0,r1
+          add       #-12,r14
+          mov.l     r1,@r14
+          add       #12,r14
+          tst       r13,r13
+          bt        strip_light_12
+strip_light_8:
+          shlr      r13
+          mov.l     light_adr2,r2
+          bf        strip_light_10
+          mov.w     @(2,r2),r0
+strip_light_9:
+          fldi0     fr3
+          cmp/eq    #2,r0
+          mov       #116,r1
+          bf/s      strip_light_13
+          add       r2,r1
+          tst       r13,r13
+          add       #12,r1
+          fmov      @r1+,fr0
+          fmov      @r1+,fr1
+          mov       r2,r0
+          fmov      @r1+,fr2
+          add       #24,r0
+          fipr      fv0,fv8
+          fmov      @r0+,fr1
+          fmov      @r0+,fr2
+          fmov      @r0+,fr3
+          fldi0     fr0
+          fcmp/gt   fr11,fr0
+          fmov      fr11,fr0
+          bf/s      strip_light_17
+          tst       r13,r13
+strip_light_10:
+          mov       #-80,r0
+          bt        strip_light_22
+          shlr      r13
+          extu.b    r0,r0
+          bf/s      strip_light_19
+          add       r0,r2
+          bra       strip_light_9
+          mov.w     @(2,r2),r0
+          .ALIGN    8
+strip_light_11:
+          fldi1     fr7
+          mov       #0,r1
+          sett
+          rotcr     r1
+          bra       strip_light_21
+          mov.l     r1,@-r14
+strip_light_12:
+          bra       strip_light_22
+          nop
+          .ALIGN    32
+strip_light_13:
+          fmov      @r1+,fr0
+          tst       r13,r13
+          fmov      @r1+,fr1
+          fsub      fr4,fr0
+          fmov      @r1+,fr2
+          fsub      fr5,fr1
+          fldi1     fr7
+          add       #24,r1
+          fldi0     fr11
+          fsub      fr6,fr2
+          fipr      fv0,fv8
+          fldi0     fr12
+          fipr      fv0,fv0
+          fcmp/gt   fr11,fr12
+          fmov      @r1,fr12
+          bt/s      strip_light_18
+          fcmp/gt   fr3,fr12
+          bf        strip_light_18
+          cmp/eq    #3,r0
+          bt        strip_light_14
+          add       #-24,r1
+          fmov      @r1+,fr12
+          flds      fr3,fpul
+          fmul      fr0,fr12
+          .DATA.W   H'F37D              ; fsrra fr3
+          fmov      @r1+,fr0
+          fmac      fr0,fr1,fr12
+          fmov      @r1,fr0
+          add       #-48,r1
+          fmac      fr0,fr2,fr12
+          fmov      @r1,fr2
+          fneg      fr12
+          fmul      fr3,fr12
+          add       #68,r1
+          fmul      fr3,fr11
+          fcmp/gt   fr12,fr2
+          fsub      fr2,fr12
+          fmov      @r1,fr2
+          bt        strip_light_18
+          fmul      fr2,fr12
+          fmov      fr0,fr2
+          add       #-72,r1
+          fsts      fpul,fr0
+          flds      fr2,fpul
+          bra       strip_light_15
+          fmul      fr12,fr11
+strip_light_14:
+          fmov      fr3,fr0
+          .DATA.W   H'F37D              ; fsrra fr3
+          add       #-68,r1
+          fmul      fr3,fr11
+strip_light_15:
+          fmov      @r1,fr2
+          add       #-8,r1
+          fmov      @r1,fr12
+          add       #4,r1
+          fmac      fr0,fr2,fr12
+          fmov      @r1,fr2
+          fmul      fr3,fr0
+          mov       r2,r0
+          fmac      fr0,fr2,fr12
+          fldi1     fr2
+          add       #24,r0
+          fcmp/gt   fr2,fr12
+          fmov      fr11,fr0
+          fdiv      fr12,fr11
+          fmov      @r0+,fr1
+          fmov      @r0+,fr2
+          bf/s      strip_light_16
+          fmov      @r0+,fr3
+          fmov      fr11,fr0
+strip_light_16:
+          tst       r13,r13
+strip_light_17:
+          fmac      fr0,fr1,fr13
+          mov       #-80,r0
+          fmac      fr0,fr2,fr14
+          bt/s      strip_light_22
+          fmac      fr0,fr3,fr15
+          bra       strip_light_20
+          shlr      r13
+          .ALIGN    4
+strip_light_18:
+          tst       r13,r13
+          mov       #-80,r0
+          bt/s      strip_light_22
+strip_light_19:
+          shlr      r13
+strip_light_20:
+          extu.b    r0,r0
+          bf/s      strip_light_19
+          add       r0,r2
+          bra       strip_light_9
+          mov.w     @(2,r2),r0
+          .ALIGN    16
+strip_light_21:
+          fldi1     fr13
+          fldi1     fr15
+          fldi1     fr14
+strip_light_22:
+          mov.l     nlobjmlpr_color_adr2,r2
+          fschg
+          pref      @r4
+          add       #-32,r4
+          fmov      @r2+,fr8
+          fmov      @r2+,fr10
+          fmul      fr13,fr9
+          mov.l     @r4,r0
+          fmul      fr14,fr10
+          fmul      fr15,fr11
+          cmp/pz    r8
+          fldi0     fr12
+          bf        strip_light_23
+          fldi1     fr0
+          fsub      fr0,fr13
+          fsub      fr0,fr14
+          fsub      fr0,fr15
+          mov.l     nlobjmlpr_color_adr2,r2
+          add       #16,r2
+          fmov      @r2+,fr0
+          fmul      fr1,fr13
+          fmov      @r2+,fr0
+          fmul      fr0,fr14
+          fmul      fr1,fr15
+          bra       strip_light_24
+          nop
+strip_light_23:
+          mov       #67,r1
+          mov       #127,r2
+          shll8     r1
+          or        r2,r1
+          shll16    r1
+          lds       r1,fpul
+          fsts      fpul,fr0
+          mov       #-1,r13
+          extu.b    r13,r13
+          bra       strip_light_29
+          mov       #0,r1
+strip_light_24:
+          mov       #67,r1
+          mov       #127,r2
+          shll8     r1
+          or        r2,r1
+          shll16    r1
+          lds       r1,fpul
+          fsts      fpul,fr0
+          mov       #-1,r13
+          extu.b    r13,r13
+          mov       #0,r1
+          fcmp/gt   fr12,fr13
+          bf/s      strip_light_25
+          fcmp/gt   fr0,fr13
+          bt/s      strip_light_25
+          mov       r13,r1
+          ftrc      fr13,fpul
+          sts       fpul,r1
+strip_light_25:
+          shll8     r1
+          fcmp/gt   fr12,fr14
+          bf/s      strip_light_27
+          fcmp/gt   fr0,fr14
+          bf        strip_light_26
+          bra       strip_light_27
+          or        r13,r1
+strip_light_26:
+          ftrc      fr14,fpul
+          sts       fpul,r2
+          or        r2,r1
+strip_light_27:
+          shll8     r1
+          fcmp/gt   fr12,fr15
+          bf/s      strip_light_29
+          fcmp/gt   fr0,fr15
+          bf        strip_light_28
+          bra       strip_light_29
+          or        r13,r1
+strip_light_28:
+          ftrc      fr15,fpul
+          sts       fpul,r2
+          or        r2,r1
+strip_light_29:
+          add       #-12,r4
+          mov.l     r1,@r4
+          add       #12,r4
+          mov       #0,r1
+          fcmp/gt   fr0,fr8
+          bt/s      strip_light_30
+          mov       r13,r1
+          ftrc      fr8,fpul
+          sts       fpul,r1
+strip_light_30:
+          shll8     r1
+          fcmp/gt   fr0,fr9
+          bf        strip_light_31
+          bra       strip_light_32
+          or        r13,r1
+strip_light_31:
+          ftrc      fr9,fpul
+          sts       fpul,r2
+          or        r2,r1
+strip_light_32:
+          shll8     r1
+          fcmp/gt   fr0,fr10
+          bf        strip_light_33
+          bra       strip_light_34
+          or        r13,r1
+strip_light_33:
+          ftrc      fr10,fpul
+          sts       fpul,r2
+          or        r2,r1
+strip_light_34:
+          shll8     r1
+          fcmp/gt   fr0,fr11
+          bf        strip_light_35
+          bra       strip_light_36
+          or        r13,r1
+strip_light_35:
+          ftrc      fr11,fpul
+          sts       fpul,r2
+          or        r2,r1
+strip_light_36:
+          add       #-16,r4
+          mov.l     r1,@r4
+          add       #16,r4
+          mov.l     nlobjmlpr_mask_adr2,r13
+          dt        r3
+          mov       r4,r14
+          bt        strip_light_38
+          tst       #1,r0
+          bt        strip_light_37
+          bra       strip_light_5
+          nop
+strip_light_37:
+          bra       strip_light_3
+          fschg
+          .ALIGN    8
+strip_light_38:
+          dt        r9
+          fschg
+          bt        strip_light_39
+          bra       strip_light_2
+          mov       #3,r3
+strip_light_39:
+          rts
+          nop
+          .ALIGN    16
+nlobjmlpr_color_adr2:
+          .DATA.L   _nlobjmlpr_color
+nlobjmlpr_ambient_adr3:
+          .DATA.L   _nlobjmlpr_ambient
+light_adr2:
+          .DATA.L   _nl_light
+nlobjmlpr_mask_adr2:
+          .DATA.L   _nlobjmlpr_mask
+
+; Which lights reach a group, and the work this shares with the above, in a section on cache lines of
+; its own: the group's colour, the ring of four vertices a cut keeps, the
+; ambient light scaled for the group, and the mask of the lights.
+; nlobjmlpr_check: fr0 the group's radius, fr4 to fr6 its centre. Of the lights that are on
+; (nl_lightOn), a parallel one (kind 2) always reaches it, a point (3) or spot light (4) is tested
+; and another kind does not. A bit of the mask is set for each that does.
+
+          .SECTION  P$32,CODE,ALIGN=32
+
+_nlobjmlpr_check:
+          mov.l     r14,@-r15
+          mov.l     r13,@-r15
+          mov.l     r12,@-r15
+          mov.l     r4,@-r15
+          mov.l     r2,@-r15
+          mov.l     r1,@-r15
+          mov.l     r0,@-r15
+          fmov      fr3,@-r15
+          fmov      fr2,@-r15
+          fmov      fr0,@-r15
+          mov       #0,r1
+          mov.l     check_nlobjmlpr_mask_adr,r0
+          mov.l     r1,@r0
+          mov       #1,r12
+          mov.l     lighton_adr,r13
+          mov       #0,r9
+          mov.l     check_light_adr,r14
+          mov.w     light_size,r2
+          mov.l     @r13,r13
+          shlr      r13
+          fmov      fr0,fr7
+light_2:
+          bf        light_6
+          mov.w     @(2,r14),r0
+          mov       r14,r6
+          add       #116,r6
+          cmp/eq    #2,r0
+          mov.w     light_pos_ofs,r4
+          bt        light_5
+          fmov      @r6+,fr0
+          cmp/eq    #3,r0
+          bt/s      light_3
+          fsub      fr4,fr0
+          cmp/eq    #4,r0
+light_3:
+          fmov      @r6+,fr1
+          bf/s      light_6
+          fmov      fr0,fr9
+          fmul      fr9,fr9
+          fmov      @r6+,fr2
+          add       r14,r4
+          fsub      fr5,fr1
+          pref      @r4
+          fsub      fr6,fr2
+          fldi0     fr3
+          fmov      @r4,fr8
+          fadd      fr7,fr8
+          fipr      fv0,fv0
+          cmp/eq    #3,r0
+          fsqrt     fr3
+          bt/s      light_4
+          fcmp/gt   fr8,fr3
+          bt/s      light_6
+          fldi0     fr15
+          fcmp/gt   fr3,fr7
+          mov       #-128,r0
+          fldi1     fr9
+          extu.b    r0,r0
+          fdiv      fr3,fr9
+          add       r14,r0
+          bt/s      light_5
+          fmov      @r0+,fr12
+          fmov      @r0+,fr13
+          fldi0     fr3
+          fmov      @r0+,fr14
+          fipr      fv0,fv12
+          fneg      fr15
+          fcmp/gt   fr15,fr3
+          bt/s      light_6
+          add       #-52,r0
+          fmul      fr9,fr15
+          fmov      @r0,fr12
+          add       #76,r0
+          fcmp/gt   fr15,fr12
+          fmov      @r0+,fr13
+          bt/s      light_5
+          fmul      fr7,fr9
+          fmul      fr9,fr13
+          fldi1     fr14
+          fmul      fr9,fr9
+          fsub      fr9,fr14
+          fsqrt     fr14
+          fmul      fr14,fr12
+          fsub      fr13,fr12
+          fcmp/gt   fr15,fr12
+light_4:
+          bt        light_6
+light_5:
+          or        r12,r9
+light_6:
+          shll      r12
+          tst       r13,r13
+          add       r2,r14
+          bf/s      light_2
+          shlr      r13
+          mov.l     check_nlobjmlpr_mask_adr,r0
+          mov.l     r9,@r0
+          fmov      @r15+,fr0
+          fmov      @r15+,fr2
+          fmov      @r15+,fr3
+          fldi1     fr7
+          mov.l     @r15+,r0
+          mov.l     @r15+,r1
+          mov.l     @r15+,r2
+          mov.l     @r15+,r4
+          mov.l     @r15+,r12
+          mov.l     @r15+,r13
+          mov.l     @r15+,r14
+          rts
+          nop
+          .ALIGN    16
+light_pos_ofs:
+          .DATA.W   H'00A0
+light_size:
+          .DATA.W   H'00B0
+lighton_adr:
+          .DATA.L   _nl_lightOn
+check_light_adr:
+          .DATA.L   _nl_light
+check_nlobjmlpr_mask_adr:
+          .DATA.L   _nlobjmlpr_mask
+          .ALIGN    32
+_nlobjmlpr_color:
+          .RES.B    128
+_nlobjmlpr_ring:
+          .RES.B    512
+_nlobjmlpr_ambient:
+          .RES.B    16
+_nlobjmlpr_mask:
+          .RES.B    16
+
+          .END

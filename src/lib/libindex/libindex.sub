@@ -1,0 +1,26 @@
+; libindex: the modules the program takes, in their order in the library
+create build\lib\libindex.lib
+add build\obj\nlIndexWork.obj
+add build\obj\nlmodelCG.obj
+add build\obj\nlmodelCG_PAL.obj
+add build\obj\nlmodelCM.obj
+add build\obj\nlmodelCS_I.obj
+add build\obj\nlmodelCS_UV_I.obj
+add build\obj\nlmodelCS_ENV_I.obj
+add build\obj\nlmodelCS.obj
+add build\obj\nlmodelCS_UV.obj
+add build\obj\nlmodelCS_ENV.obj
+add build\obj\nlmodelCS_VC.obj
+add build\obj\nlmodelCS_UV_VC.obj
+add build\obj\nlmodel.obj
+add build\obj\nlmodel_bump.obj
+add build\sdk\3\libindex.lib(nlclip)
+add build\sdk\3\libindex.lib(nlclip_I)
+add build\sdk\3\libindex.lib(nlclip_UV)
+add build\sdk\3\libindex.lib(nlclip_UV_I)
+add build\sdk\3\libindex.lib(nlclip_ENV)
+add build\sdk\3\libindex.lib(nlclip_ENV_I)
+add build\sdk\3\libindex.lib(nlclip_UV_VC)
+add build\sdk\3\libindex.lib(nlclip_VC)
+add build\obj\nlPalette.obj
+exit

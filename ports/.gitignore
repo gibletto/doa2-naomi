@@ -1,0 +1,14 @@
+build/
+build-*/
+roms/
+/install/
+/run/
+/dist/
+*.log
+__pycache__/
+eeprom.bin
+backup.bin
+*.bmp
+*.7z
+*.zip
+*.bin

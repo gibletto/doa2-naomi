@@ -1,0 +1,23 @@
+; Shinobi: this repo's modules, and Katana 1.42J's where they are the same (mpdrv_: the NAOMI SDK's)
+create build\lib\shinobi.lib
+add build\sdk\1\shinobi.lib(pd_kbd_)
+add build\sdk\1\shinobi.lib(sh4tmr_)
+add build\sdk\1\shinobi.lib(pdmain_)
+add build\sdk\1\shinobi.lib(syCache_)
+add build\obj\syChain_.obj
+add build\obj\syIntCtrl_.obj
+add build\sdk\1\shinobi.lib(syIntIsr_)
+add build\sdk\1\shinobi.lib(sySq_)
+add build\sdk\1\shinobi.lib(sy_g2_dma_end_interrupt_handler_)
+add build\sdk\1\shinobi.lib(sy_g2_dma_reset_)
+add build\sdk\1\shinobi.lib(sy_g2_dma_set_protect_)
+add build\sdk\1\shinobi.lib(sy_g2_sys_init_)
+add build\sdk\1\shinobi.lib(sy_g2_variable_)
+add build\obj\syhw_.obj
+add build\obj\kdapi_.obj
+add build\obj\mpapi_.obj
+add build\sdk\1\shinobi.lib(mpasm_)
+add build\sdk\3\shinobi.lib(mpdrv_)
+add build\sdk\1\shinobi.lib(mpgbl_)
+add build\sdk\1\shinobi.lib(mpsmp_)
+exit

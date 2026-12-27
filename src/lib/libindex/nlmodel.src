@@ -1,0 +1,657 @@
+; nlmodel: libindex's models (indexed vertices and a list of chunks) and objects (a tree of models),
+; in assembler. GBR holds the library's work while it draws.
+
+          .SECTION  P$32,CODE,ALIGN=32
+          .EXPORT   _nlModelDrawTrnsl
+          .EXPORT   _nlModelDraw
+          .EXPORT   _nlObjectDrawTrnsl
+          .EXPORT   _nlObjectDraw
+          .EXPORT   _L_DrawTable
+          .EXPORT   _nlModelDraw_CT_EXP
+          .EXPORT   _nlModelDraw_CT_UVScale
+          .EXPORT   _nl_forced_trans_flag
+          .EXPORT   _nl_forced_trans_alpha
+          .EXPORT   _nl_forced_trans_packed_alpha
+          .EXPORT   _nl_specular_flag
+          .IMPORT   _NLSystemWork_, _kmiCurrentVertexBuff, _nlEnvUVCalc, _nlEnvUVCalc_I
+          .IMPORT   _nlMakeFastModelProjectMatrix, _nlPopMatrix, _nlPushMatrix, _nlRotateAX
+          .IMPORT   _nlRotateAY, _nlRotateAZ, _nlScaleV, _nlTranslate
+          .IMPORT   _nl_farClipDist, _nl_invNearClipDist, _nl_light_mode, _nl_projectMatrixHeight
+          .IMPORT   _nl_projectMatrixWidth, _nl_scale_factor, _nl_sideclip_vector, _nl_specular_exp
+          .IMPORT   _nl_vertex_ptr
+          .IMPORT   _nlModelDraw_CG, _nlModelDraw_CG_I, _nlModelDraw_CG_P
+          .IMPORT   _nlModelDraw_CG_PAL, _nlModelDraw_CG_PAL_I, _nlModelDraw_CG_P_I
+          .IMPORT   _nlModelDraw_CG_P_PAL, _nlModelDraw_CG_P_PAL_I, _nlModelDraw_CG_T
+          .IMPORT   _nlModelDraw_CG_T_I, _nlModelDraw_CG_T_PAL, _nlModelDraw_CG_T_PAL_I
+          .IMPORT   _nlModelDraw_CM_AF, _nlModelDraw_CM_AF_I, _nlModelDraw_CM_D
+          .IMPORT   _nlModelDraw_CM_DS, _nlModelDraw_CM_DS_I, _nlModelDraw_CM_D_I
+          .IMPORT   _nlModelDraw_CM_S, _nlModelDraw_CM_S_I, _nlModelDraw_CS
+          .IMPORT   _nlModelDraw_CS_BUMP, _nlModelDraw_CS_ENV, _nlModelDraw_CS_ENV_I
+          .IMPORT   _nlModelDraw_CS_I, _nlModelDraw_CS_UV, _nlModelDraw_CS_UV_I
+          .IMPORT   _nlModelDraw_CS_UV_VC, _nlModelDraw_CS_VC, _nlModelDraw_CT_PID
+
+; nlModelDrawTrnsl: draws model r4 with every colour made fr4 as opaque, whatever its chunks ask.
+_nlModelDrawTrnsl:
+          mov.l     local_adr,r0
+          mov       #1,r1
+          mov.l     r1,@r0
+          mov.l     local_adr2,r0
+          fmov      fr4,@r0
+          mova      k_437f0000,r0
+          fmov      @r0,fr0
+          fmul      fr4,fr0
+          ftrc      fr0,fpul
+          sts       fpul,r1
+          mov.l     local_adr3,r0
+          bra       nlModelDraw_2
+          mov.l     r1,@r0
+          .DATA.W   0
+local_adr:
+          .DATA.L   _nl_forced_trans_flag
+local_adr2:
+          .DATA.L   _nl_forced_trans_alpha
+local_adr3:
+          .DATA.L   _nl_forced_trans_packed_alpha
+k_437f0000:
+          .DATA.L   H'437F0000
+          .ALIGN    32
+
+; nlModelDraw: draws model r4 as it is.
+_nlModelDraw:
+          mov.l     local_adr4,r0
+          mov       #0,r1
+          mov.l     r1,@r0
+nlModelDraw_2:
+          mov.l     kmicurrentvertexbuff_adr,r1
+          mov.l     r14,@-r15
+          mov       #-32,r7
+          mov.l     r13,@-r15
+          shll16    r7
+          mov.l     r12,@-r15
+          shll8     r7
+          mov.l     r11,@-r15
+          not       r7,r2
+          mov.l     @r1,r1
+          mov.l     r10,@-r15
+          shlr      r2
+          mov.l     r9,@-r15
+          shlr2     r2
+          mov.l     r8,@-r15
+          mova      nlsystemwork_adr,r0
+          sts.l     pr,@-r15
+          stc.l     gbr,@-r15
+          mov.l     @(0,r1),r12
+          mov.l     @(16,r1),r11
+          mov       r0,r3
+          mov.l     @(8,r1),r0
+          ldc.l     @r3+,gbr
+          lds       r3,pr
+          and       r2,r12
+          and       r2,r11
+          fmov      fr15,@-r15
+          and       r2,r0
+          fmov      fr14,@-r15
+          or        r7,r12
+          or        r7,r11
+          fmov      fr13,@-r15
+          or        r7,r0
+          fmov      fr12,@-r15
+          mov.l     r0,@(80,gbr)
+          mov       r11,r0
+          mov.l     r0,@(88,gbr)
+          mov       r12,r0
+          bra       nlModelDrawSub
+          mov.l     r0,@(72,gbr)
+          .DATA.W   0
+local_adr4:
+          .DATA.L   _nl_forced_trans_flag
+kmicurrentvertexbuff_adr:
+          .DATA.L   _kmiCurrentVertexBuff
+
+; nlModelDrawSub: the model at r4: flags (0), vertices (4), their number (8), chunks (12), and a
+; bounding sphere (16-28). It is dropped if the sphere is outside the view; else its vertices are
+; turned and lit, and each chunk goes to the routine of its type in the draw table.
+nlModelDrawSub:
+          mov       r4,r13
+          add       #16,r4
+          mov.l     @(40,gbr),r0
+          fmov      @r4+,fr0
+          fmov      @r4+,fr1
+          fmov      @r4+,fr2
+          fldi1     fr3
+          mov.l     farclipdist_adr,r3
+          ftrv      xmtrx,fv0
+          lds       r0,fpul
+          fsts      fpul,fr6
+          fmov      @r4,fr4
+          fmov      @r3,fr5
+          fneg      fr2
+          fmul      fr6,fr4
+          fmov      fr2,fr7
+          fmov      fr2,fr8
+          fadd      fr4,fr7
+          fldi0     fr9
+          fsub      fr4,fr8
+          fcmp/gt   fr7,fr9
+          mov.l     nlpushmatrix_adr,r3
+          bf        nlModelDrawSub_2
+          bra       nlModelDrawSub_11
+          nop
+nlModelDrawSub_2:
+          fcmp/gt   fr5,fr8
+          bf        nlModelDrawSub_3
+          bra       nlModelDrawSub_11
+          nop
+nlModelDrawSub_3:
+          sts.l     pr,@-r15
+          jsr       @r3
+          mov       #0,r4
+          mov.l     @(20,gbr),r0
+          jsr       @r0
+          nop
+          mov.l     @(0,r13),r0
+          mov       #32,r1
+          tst       r0,r1
+          bt        nlModelDrawSub_6
+          mov.l     light_mode_adr,r0
+          mov.l     @r0,r0
+          tst       r0,r0
+          bf        nlModelDrawSub_4
+          mov.l     nlenvuvcalc_i_adr,r0
+          bra       nlModelDrawSub_5
+          nop
+light_mode_adr:
+          .DATA.L   _nl_light_mode
+nlenvuvcalc_i_adr:
+          .DATA.L   _nlEnvUVCalc_I
+nlModelDrawSub_4:
+          mov.l     nlenvuvcalc_adr,r0
+nlModelDrawSub_5:
+          mov.l     @(4,r13),r4
+          jsr       @r0
+          mov.l     @(8,r13),r6
+nlModelDrawSub_6:
+          mov       r13,r4
+          add       #16,r4
+          mov.l     @(40,gbr),r0
+          fmov      @r4+,fr0
+          fmov      @r4+,fr1
+          fmov      @r4+,fr2
+          fldi1     fr3
+          ftrv      xmtrx,fv0
+          lds       r0,fpul
+          fsts      fpul,fr6
+          mova      sideclip_vector_adr,r0
+          mov.l     @r0,r0
+          mov       #2,r3
+          fmov      @r4+,fr15
+          fmul      fr6,fr15
+nlModelDrawSub_7:
+          fschg
+          fmov      @r0+,fr4
+          fmov      @r0+,fr6
+          fmov      @r0+,fr8
+          fmov      @r0+,fr10
+          fipr      fv0,fv4
+          fipr      fv0,fv8
+          fcmp/gt   fr7,fr15
+          fschg
+          bf        nlModelDrawSub_10
+          fcmp/gt   fr11,fr15
+          bf        nlModelDrawSub_10
+          dt        r3
+          bf        nlModelDrawSub_7
+          mova      projectmatrixwidth_adr,r0
+          mov.l     nlmakefastmodelprojectmatrix_adr,r3
+          mov.l     @r0+,r1
+          fmov      @r1,fr4
+          mov.l     @r0+,r1
+          jsr       @r3
+          fmov      @r1,fr5
+          mov.l     vertex_ptr_adr,r1
+          mov.l     @(68,gbr),r0
+          mov       r0,r3
+          mov.l     @(16,gbr),r0
+          mov.l     @(4,r13),r4
+          mov.l     @(8,r13),r6
+          cmp/pl    r3
+          mov       r13,r7
+          bt        nlModelDrawSub_8
+          jsr       @r0
+          mov.l     @r1,r5
+nlModelDrawSub_8:
+          mova      k_3b800000,r0
+          mov.l     invnearclipdist_adr,r10
+          fmov      @r0,fr3
+          mov.l     vertex_ptr_adr,r3
+          mov       #-16,r1
+          mov.l     @(12,gbr),r0
+          shll16    r1
+          mov.l     @(12,r13),r4
+          shll8     r1
+          mov.l     @r10,r10
+          mov       #0,r2
+          mov       r0,r14
+          ldc       r2,r3_bank
+          mov.l     @r3,r13
+          ldc       r1,r4_bank
+          mov.w     @r4,r0
+nlModelDrawSub_9:
+          cmp/pz    r0
+          extu.b    r0,r0
+          bf/s      nlModelDrawSub_10
+          shll2     r0
+          mov.l     @(r0,r14),r3
+          jsr       @r3
+          nop
+          bra       nlModelDrawSub_9
+          mov.w     @r4,r0
+nlenvuvcalc_adr:
+          .DATA.L   _nlEnvUVCalc
+nlModelDrawSub_10:
+          mov.l     nlpopmatrix_adr,r3
+          lds.l     @r15+,pr
+          jmp       @r3
+          mov       #1,r4
+nlModelDrawSub_11:
+          rts
+          nop
+farclipdist_adr:
+          .DATA.L   _nl_farClipDist
+nlpushmatrix_adr:
+          .DATA.L   _nlPushMatrix
+nlmakefastmodelprojectmatrix_adr:
+          .DATA.L   _nlMakeFastModelProjectMatrix
+projectmatrixwidth_adr:
+          .DATA.L   _nl_projectMatrixWidth
+          .DATA.L   _nl_projectMatrixHeight
+sideclip_vector_adr:
+          .DATA.L   _nl_sideclip_vector
+vertex_ptr_adr:
+          .DATA.L   _nl_vertex_ptr
+          .DATA.L   _kmiCurrentVertexBuff
+          .DATA.L   H'03FFFFFF
+k_3b800000:
+          .DATA.L   H'3B800000
+invnearclipdist_adr:
+          .DATA.L   _nl_invNearClipDist
+nlpopmatrix_adr:
+          .DATA.L   _nlPopMatrix
+nlsystemwork_adr:
+          .DATA.L   _NLSystemWork_
+          .DATA.L   H'E5FFD117
+          .DATA.L   H'4509C612
+          .DATA.L   H'4509FCF9
+          .DATA.L   H'6603FDF9
+          .DATA.L   H'6903C616
+          .DATA.L   H'4509C614
+          .DATA.L   H'62576112
+          .DATA.L   H'E77FFEF9
+          .DATA.L   H'4728FFF9
+          .DATA.L   H'47185310
+          .DATA.L   H'58145412
+          .DATA.L   H'4F174701
+          .DATA.L   H'24292329
+          .DATA.L   H'26592829
+          .DATA.L   H'29592059
+          .DATA.L   H'1160263B
+          .DATA.L   H'1102204B
+          .DATA.L   H'1194298B
+          .DATA.L   H'C20A6073
+          .DATA.L   H'68F64F26
+          .DATA.L   H'6AF669F6
+          .DATA.L   H'6CF66BF6
+          .DATA.L   H'000B6DF6
+          .DATA.L   H'00096EF6
+          .DATA.L   _kmiCurrentVertexBuff
+          .ALIGN    32
+
+; nlObjectDrawTrnsl: draws the tree at r4 with every colour made fr4 as opaque.
+_nlObjectDrawTrnsl:
+          mov.l     local_adr5,r0
+          mov       #1,r1
+          mov.l     r1,@r0
+          mov.l     local_adr6,r0
+          fmov      fr4,@r0
+          mova      k_437f00002,r0
+          fmov      @r0,fr0
+          fmul      fr4,fr0
+          ftrc      fr0,fpul
+          sts       fpul,r1
+          mov.l     local_adr7,r0
+          bra       nlObjectDraw_2
+          mov.l     r1,@r0
+          .DATA.W   0
+local_adr5:
+          .DATA.L   _nl_forced_trans_flag
+local_adr6:
+          .DATA.L   _nl_forced_trans_alpha
+local_adr7:
+          .DATA.L   _nl_forced_trans_packed_alpha
+k_437f00002:
+          .DATA.L   H'437F0000
+          .ALIGN    32
+
+; nlObjectDraw: draws the tree at r4: for each object its flags (0) say which of its position (8),
+; angles (20) and scale (32) to use, then come its model (4), its child (44) and its sibling (48).
+_nlObjectDraw:
+          mov.l     local_adr8,r0
+          mov       #0,r1
+          mov.l     r1,@r0
+nlObjectDraw_2:
+          mov.l     kmicurrentvertexbuff_adr2,r1
+          fmov      fr15,@-r15
+          mov       #-32,r7
+          fmov      fr14,@-r15
+          shll16    r7
+          fmov      fr13,@-r15
+          shll8     r7
+          fmov      fr12,@-r15
+          not       r7,r2
+          mov.l     @r1,r1
+          shlr      r2
+          mov.l     r14,@-r15
+          shlr2     r2
+          mov.l     r13,@-r15
+          mov.l     r12,@-r15
+          mov.l     @(0,r1),r6
+          mov.l     @(8,r1),r3
+          mov.l     r11,@-r15
+          mova      nlsystemwork_adr2,r0
+          mov.l     r10,@-r15
+          mov.l     r9,@-r15
+          and       r2,r6
+          mov.l     r8,@-r15
+          mov.l     @(16,r1),r8
+          and       r2,r3
+          and       r2,r8
+          sts.l     pr,@-r15
+          stc.l     gbr,@-r15
+          ldc.l     @r0+,gbr
+          lds       r0,pr
+          or        r7,r6
+          or        r7,r3
+          or        r7,r8
+          mov       r6,r0
+          mov.l     r0,@(72,gbr)
+          mov       r3,r0
+          mov.l     r0,@(80,gbr)
+          mov       r8,r0
+          mov.l     r0,@(88,gbr)
+nlObjectDraw_3:
+          mov.l     @(0,r4),r13
+          mov       r4,r14
+          sts.l     pr,@-r15
+          mov       r13,r0
+          tst       #62,r0
+          mov.l     r13,@-r15
+          bt        nlObjectDraw_8
+          mov.l     nlpushmatrix_adr2,r1
+          jsr       @r1
+          mov       #0,r4
+          mov       r13,r0
+          tst       #2,r0
+          mov.l     nltranslate_adr,r1
+          mov       r14,r4
+          bt/s      nlObjectDraw_4
+          add       #8,r4
+          fmov      @r4+,fr4
+          fmov      @r4+,fr5
+          jsr       @r1
+          fmov      @r4,fr6
+          mov       r13,r0
+nlObjectDraw_4:
+          tst       #56,r0
+          bt/s      nlObjectDraw_7
+          tst       #32,r0
+          mov.l     nlrotateaz_adr,r3
+          bt        nlObjectDraw_5
+          jsr       @r3
+          mov.l     @(28,r14),r4
+          mov       r13,r0
+nlObjectDraw_5:
+          tst       #16,r0
+          mov.l     nlrotateay_adr,r2
+          bt        nlObjectDraw_6
+          jsr       @r2
+          mov.l     @(24,r14),r4
+          mov       r13,r0
+nlObjectDraw_6:
+          tst       #8,r0
+          mov.l     nlrotateax_adr,r1
+          bt        nlObjectDraw_7
+          jsr       @r1
+          mov.l     @(20,r14),r4
+          mov       r13,r0
+nlObjectDraw_7:
+          tst       #4,r0
+          mov.l     nlscalev_adr,r3
+          bt        nlObjectDraw_8
+          mov       r14,r4
+          jsr       @r3
+          add       #32,r4
+nlObjectDraw_8:
+          mov.l     @(4,r14),r4
+          tst       r4,r4
+          mov.l     r14,@-r15
+          bt        nlObjectDraw_9
+          bsr       nlModelDrawSub
+          nop
+          mov.l     @(0,r15),r14
+          mov.l     @(4,r15),r13
+nlObjectDraw_9:
+          mov.l     @(44,r14),r4
+          tst       r4,r4
+          bt        nlObjectDraw_10
+          bsr       nlObjectDraw_3
+          nop
+          mov.l     @(4,r15),r13
+          mov.l     @(0,r15),r14
+nlObjectDraw_10:
+          mov       r13,r0
+          tst       #62,r0
+          mov.l     nlpopmatrix_adr2,r1
+          add       #8,r15
+          bt        nlObjectDraw_11
+          jsr       @r1
+          mov       #1,r4
+nlObjectDraw_11:
+          mov.l     @(48,r14),r4
+          lds.l     @r15+,pr
+          tst       r4,r4
+          bf        nlObjectDraw_3
+          rts
+          nop
+          .DATA.W   0
+local_adr8:
+          .DATA.L   _nl_forced_trans_flag
+nlpushmatrix_adr2:
+          .DATA.L   _nlPushMatrix
+nltranslate_adr:
+          .DATA.L   _nlTranslate
+nlrotateaz_adr:
+          .DATA.L   _nlRotateAZ
+nlrotateay_adr:
+          .DATA.L   _nlRotateAY
+nlrotateax_adr:
+          .DATA.L   _nlRotateAX
+nlscalev_adr:
+          .DATA.L   _nlScaleV
+nlpopmatrix_adr2:
+          .DATA.L   _nlPopMatrix
+kmicurrentvertexbuff_adr2:
+          .DATA.L   _kmiCurrentVertexBuff
+nlsystemwork_adr2:
+          .DATA.L   _NLSystemWork_
+          .DATA.L   H'E7FFD117
+          .DATA.L   H'4709C612
+          .DATA.L   H'61124709
+          .DATA.L   H'63034709
+          .DATA.L   H'6803C616
+          .DATA.L   H'6277C614
+          .DATA.L   H'55125410
+          .DATA.L   H'23795614
+          .DATA.L   H'20794F17
+          .DATA.L   H'24292879
+          .DATA.L   H'26292529
+          .DATA.L   H'250B243B
+          .DATA.L   H'1140268B
+          .DATA.L   H'11641152
+          .DATA.L   H'E07FD10A
+          .DATA.L   H'40284F26
+          .DATA.L   H'401868F6
+          .DATA.L   H'400169F6
+          .DATA.L   H'21026AF6
+          .DATA.L   H'6CF66BF6
+          .DATA.L   H'6EF66DF6
+          .DATA.L   H'FDF9FCF9
+          .DATA.L   H'000BFEF9
+          .DATA.L   H'0009FFF9
+          .DATA.L   _kmiCurrentVertexBuff
+          .DATA.L   _nl_scale_factor
+          .DATA.L   _NLSystemWork_
+
+; L_DrawTable: the routine for each type of chunk: 32 for one light (packed intensities), then 32
+; for several lights (packed colours).
+_L_DrawTable:
+          .DATA.L   skip_2
+          .DATA.L   skip_data
+          .DATA.L   _nlModelDraw_CG_I
+          .DATA.L   _nlModelDraw_CG_T_I
+          .DATA.L   _nlModelDraw_CG_P_I
+          .DATA.L   _nlModelDraw_CG_PAL_I
+          .DATA.L   _nlModelDraw_CG_T_PAL_I
+          .DATA.L   _nlModelDraw_CG_P_PAL_I
+          .DATA.L   _nlModelDraw_CT_EXP
+          .DATA.L   skip_4
+          .DATA.L   _nlModelDraw_CT_PID
+          .DATA.L   _nlModelDraw_CT_UVScale
+          .DATA.L   _nlModelDraw_CM_D_I
+          .DATA.L   _nlModelDraw_CM_S_I
+          .DATA.L   _nlModelDraw_CM_DS_I
+          .DATA.L   _nlModelDraw_CM_AF_I
+          .DATA.L   _nlModelDraw_CS_I
+          .DATA.L   _nlModelDraw_CS_UV_I
+          .DATA.L   _nlModelDraw_CS_VC
+          .DATA.L   _nlModelDraw_CS_ENV_I
+          .DATA.L   _nlModelDraw_CS_UV_VC
+          .DATA.L   _nlModelDraw_CS_BUMP
+          .DATA.L   skip_data
+          .DATA.L   skip_data
+          .DATA.L   _nlModelDraw_CS_VC
+          .DATA.L   _nlModelDraw_CS_UV_VC
+          .DATA.L   _nlModelDraw_CS_VC
+          .DATA.L   skip_data
+          .DATA.L   _nlModelDraw_CS_UV_VC
+          .DATA.L   skip_data
+          .DATA.L   skip_data
+          .DATA.L   skip_data
+; and for several lights
+          .DATA.L   skip_2
+          .DATA.L   skip_data
+          .DATA.L   _nlModelDraw_CG
+          .DATA.L   _nlModelDraw_CG_T
+          .DATA.L   _nlModelDraw_CG_P
+          .DATA.L   _nlModelDraw_CG_PAL
+          .DATA.L   _nlModelDraw_CG_T_PAL
+          .DATA.L   _nlModelDraw_CG_P_PAL
+          .DATA.L   _nlModelDraw_CT_EXP
+          .DATA.L   skip_4
+          .DATA.L   _nlModelDraw_CT_PID
+          .DATA.L   _nlModelDraw_CT_UVScale
+          .DATA.L   _nlModelDraw_CM_D
+          .DATA.L   _nlModelDraw_CM_S
+          .DATA.L   _nlModelDraw_CM_DS
+          .DATA.L   _nlModelDraw_CM_AF
+          .DATA.L   _nlModelDraw_CS
+          .DATA.L   _nlModelDraw_CS_UV
+          .DATA.L   _nlModelDraw_CS_VC
+          .DATA.L   _nlModelDraw_CS_ENV
+          .DATA.L   _nlModelDraw_CS_UV_VC
+          .DATA.L   _nlModelDraw_CS_BUMP
+          .DATA.L   skip_data
+          .DATA.L   skip_data
+          .DATA.L   _nlModelDraw_CS_VC
+          .DATA.L   _nlModelDraw_CS_UV_VC
+          .DATA.L   _nlModelDraw_CS_VC
+          .DATA.L   skip_data
+          .DATA.L   _nlModelDraw_CS_UV_VC
+          .DATA.L   skip_data
+          .DATA.L   skip_data
+          .DATA.L   skip_data
+
+; the chunks that nothing is drawn for: over their 2 or 4 bytes, or
+skip_2:
+          rts
+          add       #2,r4
+skip_4:
+          rts
+          add       #4,r4
+
+; nlModelDraw_CT_EXP: the specular exponent's chunk: 1-9 as they are, 10 for 17 and up, as an offset
+; into calc_spec_exp's branches.
+_nlModelDraw_CT_EXP:
+          mov.w     @(2,r4),r0
+          mov       #17,r1
+          cmp/ge    r1,r0
+          bf        nlModelDraw_CT_EXP_2
+          bra       nlModelDraw_CT_EXP_3
+          mov       #10,r0
+nlModelDraw_CT_EXP_2:
+          mov       #9,r1
+          cmp/ge    r1,r0
+          bf        nlModelDraw_CT_EXP_3
+          mov       r1,r0
+nlModelDraw_CT_EXP_3:
+          shll2     r0
+          mov.l     specular_exp_adr,r1
+          mov.l     r0,@r1
+          rts
+          add       #4,r4
+          .DATA.W   0
+specular_exp_adr:
+          .DATA.L   _nl_specular_exp
+; over as many bytes as the chunk says
+skip_data:
+          mov.w     @(2,r4),r0
+          add       #4,r4
+          rts
+          add       r0,r4
+
+; nlModelDraw_CT_UVScale: the texture scale's chunk: fr3 is what a vertex's whole-number coordinates
+; are multiplied by.
+_nlModelDraw_CT_UVScale:
+          mov.w     @(2,r4),r0
+          add       #4,r4
+          lds       r0,fpul
+          float     fpul,fr0
+          fldi1     fr3
+          rts
+          fdiv      fr0,fr3
+          .ALIGN    32
+
+_nl_forced_trans_flag:
+          .DATA.W   H'0000
+          .DATA.W   H'0000
+
+_nl_forced_trans_alpha:
+          .DATA.W   H'0000
+          .DATA.W   H'0000
+
+_nl_forced_trans_packed_alpha:
+          .DATA.W   H'0000
+          .DATA.W   H'0000
+
+_nl_specular_flag:
+          .DATA.W   H'0000
+          .DATA.W   H'0000
+          .DATA.W   H'0000
+          .DATA.W   H'0000
+          .DATA.W   H'0000
+          .DATA.W   H'0000
+          .DATA.W   H'0000
+          .DATA.W   H'0000
+          .DATA.W   H'0000
+          .DATA.W   H'0000
+
+          .END

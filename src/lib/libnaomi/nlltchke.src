@@ -1,0 +1,118 @@
+; nlltchke: which lights reach a sphere, in assembler. Sega keeps it with the code that sits on
+; cache lines of its own (P$32).
+
+          .SECTION  P$32,CODE,ALIGN=32
+          .EXPORT   _nlLightCheckEffective
+          .IMPORT   _nl_light, _nl_lightOn, _nlLength
+
+DIR:      .EQU 128              ; a light's direction, 52 before it its angle's cosine
+; nlLightCheckEffective: r4 the sphere, its centre and radius. Gives a bit for each light that is
+; on and reaches it; one of no place, or of a kind other than 2 to 4, is left out or taken as it is.
+_nlLightCheckEffective:
+          fmov      fr12,@-r15
+          fmov      fr13,@-r15
+          mov.l     r14,@-r15
+          mov.l     r13,@-r15
+          mov.l     r12,@-r15
+          mov       #1,r12              ; the light's bit
+          mov.l     light_on_ptr,r13
+          mov.l     r11,@-r15
+          mov       #0,r11              ; the answer
+          mov.l     light_ptr,r14
+          mov.w     light_size,r1
+          mov.l     @r13,r13
+          fmov      @r4+,fr4
+          fmov      @r4+,fr5
+          fmov      @r4+,fr6
+          shlr      r13
+          fmov      @r4+,fr7
+light:
+          bf        next
+          mov.w     @(2,r14),r0         ; its kind
+          mov       r14,r5
+          add       #116,r5
+          cmp/eq    #2,r0
+          mov.w     range,r4
+          bt        reaches
+          cmp/eq    #3,r0
+          bt        placed
+          cmp/eq    #4,r0
+placed:
+          bf        next
+          fmov      @r5+,fr0
+          fmov      @r5+,fr1
+          add       r14,r4
+          fmov      @r5+,fr2
+          fsub      fr4,fr0
+          pref      @r4
+          fsub      fr5,fr1
+          fldi0     fr3
+          fsub      fr6,fr2
+          fmov      @r4,fr12
+          fadd      fr7,fr12
+          fipr      fv0,fv0
+          cmp/eq    #3,r0
+          fsqrt     fr3                 ; how far off it is
+          bt/s      point
+          fcmp/gt   fr12,fr3
+          bt        next
+          fcmp/gt   fr3,fr7             ; it is in the sphere
+          fldi0     fr11
+          bt        reaches
+          mov       #-DIR,r0
+          fldi1     fr13
+          extu.b    r0,r0
+          fdiv      fr3,fr13
+          add       r14,r0
+          fmov      @r0+,fr8
+          fmov      @r0+,fr9
+          fsub      fr3,fr3
+          fmov      @r0+,fr10
+          fipr      fv0,fv8
+          fneg      fr11
+          fcmp/gt   fr11,fr3            ; it is behind the light
+          bt        next
+          add       #-52,r0
+          fmul      fr13,fr11
+          fmov      @r0,fr8
+          add       #76,r0
+          fcmp/gt   fr11,fr8
+          fmov      @r0+,fr9
+          bt        reaches
+          fmul      fr7,fr13            ; the angle the sphere takes up
+          fmul      fr13,fr9
+          fldi1     fr10
+          fmul      fr13,fr13
+          fsub      fr13,fr10
+          fsqrt     fr10
+          fmul      fr10,fr8
+          fsub      fr9,fr8
+          fcmp/gt   fr11,fr8
+point:
+          bt        next
+reaches:
+          or        r12,r11
+next:
+          shll      r12
+          add       r1,r14
+          tst       r13,r13
+          bf/s      light
+          shlr      r13
+          mov       r11,r0
+          mov.l     @r15+,r11
+          mov.l     @r15+,r12
+          mov.l     @r15+,r13
+          mov.l     @r15+,r14
+          fmov      @r15+,fr13
+          rts
+          fmov      @r15+,fr12
+          nop
+          nop
+          nop
+          nop
+range:        .DATA.W   160
+light_size:   .DATA.W   176
+light_on_ptr: .DATA.L   _nl_lightOn
+light_ptr:    .DATA.L   _nl_light
+length_ptr:   .DATA.L   _nlLength        ; not used
+          .END

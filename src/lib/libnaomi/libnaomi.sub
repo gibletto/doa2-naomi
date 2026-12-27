@@ -1,0 +1,26 @@
+; libnaomi: this repo's modules, and the SDK's where its version is the program's. nldraw is libnaomik2's there.
+create build\lib\libnaomi.lib
+add build\obj\nlsysver.obj
+add build\obj\nlcmntex.obj
+add build\obj\kmloadtexture_rom.obj
+add build\obj\nlcmnpal.obj
+add build\obj\nlsystem.obj
+add build\obj\nlmath.obj
+add build\sdk\3\libnaomik2.lib(nldraw)
+add build\obj\nlprint.obj
+add build\obj\nlglobal.obj
+add build\sdk\3\libnaomi.lib(nlpublic)
+add build\sdk\3\libnaomi.lib(nlcdsim)
+add build\obj\nlfog.obj
+add build\obj\nlrendtx.obj
+add build\obj\nlsetgp.obj
+add build\obj\nlSystemWork.obj
+add build\obj\nlPaletteWork.obj
+add build\sdk\3\libnaomi.lib(memcpy32)
+add build\obj\nlmatha.obj
+add build\obj\nlcmnPalette.obj
+add build\sdk\3\libnaomi.lib(nlfont)
+add build\obj\nlxmtr.obj
+add build\sdk\3\libnaomi.lib(nlvect)
+add build\obj\nlproj.obj
+exit

@@ -1,0 +1,4519 @@
+# provisional names of Sega's routines and work, until symbols_lib.txt has them
+0C0200C4 task_init
+0C0200F0 task_exec
+0C0201A8 task_create
+0C0201CA task_exit
+0C0201F8 task_kill
+0C02021E task_sleep
+0C020274 task_pause
+0C02028C task_restart
+0C0202A4 task_state
+0C0202B4 task_no task
+0C0203A4 boot_task main
+0C020558 boot_mes_set
+0C02056A back_color_cycle
+0C0206B8 boot_disp_task main
+0C02083C io_check_task main
+0C020A04 main
+0C020EF4 key_init
+0C021008 key_read
+0C0215D8 led_set
+0C0215EE print_swap
+0C021608 vblank_func main
+0C0216A4 draw_skip_swap main
+0C02186C ccr_set main
+0C021876 vblank_func2 main
+0C0218AE backup_load main
+0C0219C0 backup_date_save
+0C021A10 backup_write
+0C021A2C str_head_cmp
+0C021A7C snd_frame
+0C021A8E snd_init
+0C021B34 snd_ext_load
+0C021B60 snd_ext_free
+0C021B66 snd_ext_stop
+0C021BC4 snd_talk_load
+0C021C08 snd_voice_load
+0C021C68 snd_voice_read
+0C021C7A snd_voice_send
+0C021D04 snd_voice_free_all
+0C021D42 snd_voice_free
+0C021D50 snd_se
+0C021DC6 snd_se_ch
+0C021E4A snd_req_set
+0C021E92 snd_voice
+0C021EFE snd_send
+0C021F78 snd_sys
+0C021FCE snd_sys_wait
+0C022028 snd_ext
+0C022096 bgm_load
+0C0220FC bgm_play
+0C0221BA bgm_stream
+0C022304 snd_req_exec
+0C0224B4 bgm_pause
+0C0224BE bgm_continue
+0C0224C8 bgm_fade_out
+0C0224D8 bgm_fade_in
+0C0224E8 snd_stop
+0C022600 snd_chr_voice
+0C022610 snd_voice_se
+0C0226B0 file_host_load
+0C0226FE file_load
+0C0227E4 file_load_start
+0C0228A0 file_find
+0C022918 dist3
+0C022930 dist2
+0C022942 slot_get
+0C022980 slot_data
+0C0229C8 credit_stat
+0C022A56 credit_stat_kind
+0C022ACC credit_use
+0C022BA0 backup_init
+0C022CF4 setting_check
+0C023010 setting_bad
+0C023420 setting_default
+0C023632 rank_init
+0C0238BC record_init
+0C023C4C md_reloc
+0C023ED4 chr_reloc
+0C023F34 common_reloc
+0C023FBC game_task
+0C0240FE game_init
+0C02419C game_sys_init
+0C024236 game_tex_init
+0C0242C8 game_work_init
+0C0244D2 game_vol_set
+0C0245CC game_reset
+0C024724 game_time
+0C0247AC frame_init
+0C0247B6 game_pairs_clear
+0C02480C state_attract
+0C0248CE state_select
+0C024924 state_play
+0C024CCE state_quit
+0C024DC2 state_entry
+0C024E70 state_record
+0C02520E task_kill_all
+0C0252B2 game_pause
+0C0252D8 game_restart
+0C025320 game_start_check
+0C0257AA coin_use
+0C0257C6 game_start
+0C0258C4 game_continue
+0C025BA0 join_main
+0C026090 game_time_add
+0C0260FA game_result
+0C0263A8 game_win_count
+0C02647C rank_place
+0C02653A partner_slot
+0C026584 tag_change
+0C026604 movie_end_ck
+0C026620 movie_cut
+0C0266B8 game_soft_reset
+0C026770 game_soft_reset_ck
+0C026800 draw_work_init
+0C026920 dbg_empty_1
+0C026924 dbg_empty_2
+0C0269A0 dbg_msg_put
+0C0269C2 dbg_empty_3
+0C0269C6 dbg_menu_move
+0C026AF4 main_menu_put
+0C026C18 pos_menu
+0C026D80 pos_move
+0C02735E pos_speed_set
+0C027442 pos_speed_y_set
+0C0274EC conf_menu
+0C027910 conf_menu_put
+0C027C78 dbg_cursor_put
+0C027CAA etc_menu
+0C027DEC etc_menu_put
+0C028052 dbg_empty_4
+0C028056 dbg_empty_5
+0C02806C fight_test_task
+0C0281E4 fight_test_start
+0C0282A4 mode_open_default
+0C02832C efc_load
+0C028588 game_data_load
+0C02872A common_data_load
+0C02878C demo_data_load
+0C028930 chr_model_reloc
+0C028A54 stg_model_reloc
+0C028B5C model_tex_free_all
+0C028C78 chr_tex_free
+0C028D1A stg_tex_free
+0C028DEC load_init
+0C028EF2 load_chr_req
+0C028F74 load_stg_req
+0C028FAE load_start
+0C028FE2 load_cancel
+0C029244 load_wait
+0C029274 load_task
+0C029D36 spr_movie_load
+0C029DEC spr_movie_free
+0C029E26 ep_load
+0C029FE4 ep_free
+0C02A00C chr_change_task
+0C02A106 chr_load
+0C02A1C0 chr_file_load
+0C02A362 chr_voice_load
+0C02A3DA stg_load
+0C02A49C stg_file_load
+0C02A574 dma_wait
+0C02A5DC load_retry
+0C02A7E0 conte_dummy
+0C02A7E4 conte_main
+0C02A932 conte_wait_main
+0C02A936 conte_init
+0C02AAAC conte_run
+0C02B738 conte_nothing
+0C02B73C conte_key_ck
+0C02B74E conte_load_end
+0C02B76A conte_frame
+0C02B876 conte_wait
+0C02B892 conte_restart
+0C02B89E conte_loop_start
+0C02B8BA conte_loop
+0C02B8E8 conte_end
+0C02B950 conte_wait_cmd_set
+0C02B96E conte_time_reset
+0C02B984 conte_wait_time
+0C02B9B2 conte_wait_key
+0C02B9F0 conte_unk_08
+0C02BA0A conte_cpu_wait_set
+0C02BA24 conte_wait_load_set
+0C02BA60 conte_task_start
+0C02BABC conte_task_kill
+0C02BB0C conte_task_pause
+0C02BB54 conte_task_restart
+0C02BC18 conte_hud
+0C02BC70 conte_load_wait
+0C02BD64 conte_load_start
+0C02BE52 conte_nop
+0C02BE62 conte_sound
+0C02BF3C conte_voice_load
+0C02BF6A conte_voice_free
+0C02BF7C conte_file_load
+0C02C140 conte_file_load_alone
+0C02C32A conte_voice_set
+0C02C404 conte_next_load
+0C02C428 conte_talk_load
+0C02C47C conte_ext_load
+0C02C504 conte_game_init
+0C02C56E conte_pl_init
+0C02C5BA conte_pl_place
+0C02C67C conte_step_set
+0C02C6B2 conte_pl_reset
+0C02C7F0 conte_chr_set
+0C02C8B4 conte_entry
+0C02C8DA conte_slot
+0C02C910 conte_life
+0C02C952 conte_show
+0C02C986 conte_life_dec
+0C02C9A6 conte_judge
+0C02C9D4 conte_round_time
+0C02C9F8 conte_move
+0C02CA2C conte_team
+0C02CAE8 conte_change_slot
+0C02CB82 conte_team_set
+0C02CC8C conte_change
+0C02CD6C conte_cmd
+0C02CDA4 conte_hold
+0C02CDBE conte_vsync_set
+0C02CDEE conte_se
+0C02CE0C conte_camera
+0C02CEF0 conte_hud_off_set
+0C02CF0A conte_camera_scene
+0C02CF2E conte_mode
+0C02CFA0 conte_partner_leave
+0C02CFC0 conte_stg14
+0C02CFE0 conte_look_set
+0C02D072 conte_shadow_off_set
+0C02D08C conte_fade
+0C02D0F4 conte_face_one
+0C02D12A conte_hand
+0C02D196 conte_light
+0C02D1B6 conte_light_part
+0C02D1D6 conte_face
+0C02D204 conte_fight_set
+0C02D21E conte_announce
+0C02D238 conte_color
+0C02D28C conte_stg_bit
+0C02D2AE conte_tex_swap_set
+0C02D2C8 conte_fly
+0C02D2F8 conte_tone
+0C02D33A conte_scene
+0C02D354 conte_volume
+0C02D42A conte_stg_part
+0C02D440 conte_gaze
+0C02D476 conte_shake
+0C02D4A4 conte_mono
+0C02D4BE conte_scene_fight
+0C02D4D4 conte_poly_cut
+0C02D524 conte_sprite
+0C02D5E0 conte_log_set
+0C02D606 conte_unk_65
+0C02D66C conte_load_task
+0C02D7A6 conte_test_task
+0C02D898 conte_test_init
+0C02D9A2 conte_test_sel
+0C02DA20 conte_load
+0C02DBF6 conte_nothing2
+0C02DC20 ending_init
+0C02DC86 ending_test_init
+0C02DD10 ending_main
+0C02DE94 ending_end
+0C02DED4 ending_tex_load
+0C02DFC4 ending_snd_stop
+0C02DFDE ending_scene_start
+0C02E096 ending_task
+0C02E0CE ending_scene_cut
+0C02E12C name_entry_init
+0C02E1CA name_entry_load
+0C02E244 name_entry_main
+0C02E4A4 name_entry_end
+0C02E4A8 name_entry_key
+0C02E5A8 name_entry_enter
+0C02E688 name_entry_delete
+0C02E74A name_entry_letter
+0C02E7E0 name_entry_cursor
+0C02E822 name_entry_store
+0C02E8E4 mode_sel_task
+0C02E95C sel_init select
+0C02F814 sel_end select
+0C02FB24 sel_file_load select
+0C03091A camera_close_each select
+0C030958 sel_view_start select
+0C030DB8 sel_view_end select
+0C030E54 sel_motion_load select
+0C030FB8 sel_key_init select
+0C031180 sel_key_read select
+0C0313C8 mode_sel_main
+0C03141E mode_sel_count select
+0C0314EA mode_sel_key select
+0C031860 mode_sel_step select
+0C031BB4 mode_sel_time select
+0C031F10 mode_sel_back select
+0C0320D2 mode_sel_draw select
+0C032892 chr_sel_main
+0C0328F4 chr_sel_join select
+0C03296E chr_sel_count select
+0C032AE4 chr_sel_key select
+0C033060 chr_sel_order select
+0C033172 chr_sel_step select
+0C0337A2 chr_sel_disp select
+0C033804 chr_sel_time select
+0C033B68 chr_sel_back select
+0C033E44 chr_sel_name select
+0C034228 chr_sel_prof select
+0C0345DC chr_sel_face select
+0C034AA8 chr_sel_costume select
+0C034D5C chr_sel_team select
+0C035126 chr_sel_show select
+0C0352F8 sel_draw_task select
+0C03547C stg_sel_main
+0C0354E8 stg_sel_count select
+0C0355E8 stg_sel_key select
+0C0357F4 stg_sel_step select
+0C0358C2 stg_sel_time select
+0C035C0C stg_sel_back select
+0C035DC6 stg_sel_draw select
+0C036CB8 stg_sel_name select
+0C036E14 stg_sel_show select
+0C036F68 sel_join select
+0C03713C costume_step select
+0C0371F8 chr_step select
+0C037330 mode_get select
+0C03735E mode_sel_end
+0C037536 chr_ok select
+0C03755E chr_sel_set select
+0C0376A8 team_order_set select
+0C0377C4 costume_new_ck
+0C03798C mode_now
+0C0379A4 costume_find
+0C037A20 sel_bar_put select
+0C037F48 sel_bar_put_thin select
+0C038494 sel_bar_put2 select
+0C038544 sel_arrow_init select
+0C03857A sel_arrow_put select
+0C038672 chr_load_init select
+0C0386EA chr_load_task select
+0C038742 sel_chr_show select
+0C03879E chr_load_move select
+0C038872 chr_load_motion select
+0C03892A chr_load_ep_adt select
+0C03899C chr_load_ep_mot select
+0C038A44 chr_load_ep_copy select
+0C038AC8 chr_load_reloc select
+0C038B78 chr_load_model select
+0C038C8A chr_load_apv select
+0C038D56 chr_load_sup select
+0C038E0C chr_load_tex select
+0C038EA0 chr_load_tex_set select
+0C038F58 stg_load_init select
+0C038F82 stg_load_task select
+0C038FC8 sel_stg_read select
+0C0390BE stg_load_model select
+0C039210 stg_load_dat select
+0C0392A0 stg_load_tex select
+0C039324 stg_load_tex_set select
+0C039430 sel_load_init select
+0C0394E8 sel_load_task select
+0C0395AC cont_sel_task
+0C0395F4 cont_sel_init select
+0C03A798 cont_sel_end select
+0C03A884 cont_title_put select
+0C03A9D4 cont_time_put select
+0C03AB64 cont_step_count select
+0C03ABB0 cont_mode_main select
+0C03ABC4 cont_mode_key select
+0C03AD0C cont_mode_draw select
+0C03B144 cont_mode_step select
+0C03B1C8 cont_chr_main select
+0C03B1DC cont_chr_key select
+0C03B45C cont_chr_draw select
+0C03BC70 cont_chr_step select
+0C03BD0C judge_task
+0C03BD34 judge_main
+0C03C4A6 time_main
+0C03C59A life_main
+0C03C768 unk_0C03C768
+0C03C76C damage_clear
+0C03C7C4 judge_tag
+0C03CA1C judge_tag_time
+0C03CBF4 appeal_ck
+0C03CC30 score_main
+0C03CFA4 score_hit
+0C03D028 item_get
+0C03D20C judge_init
+0C03D274 round_init
+0C03D320 unk_0C03D320
+0C03D3AC fight_task
+0C03D460 fight_init fight
+0C03D4EC fight_set
+0C03DAEA fight_task_create fight
+0C03DB70 fight_over fight
+0C03DDC4 fight_continue fight
+0C03DFEA entry_count fight
+0C03E182 fight_mode_ck
+0C03E2E0 fight_load fight
+0C03E836 fight_start fight
+0C03E9B8 fight_play fight
+0C03EC78 fight_end fight
+0C03F29E fight_replay fight
+0C03F51C fight_result fight
+0C0402BE match_load fight
+0C04084A next_stage_load
+0C040AB8 pl_round_init
+0C040BAA round_place_set fight
+0C040F48 pl_life_full
+0C040F64 opp_costume
+0C04100E com_level_set fight
+0C0410B8 fight_bgm_load fight
+0C0411EE fight_bgm_play fight
+0C04127E story_opp_set fight
+0C0416F0 time_opp_set fight
+0C0419DA tag_opp_set fight
+0C041EF0 demo_opp_set fight
+0C042140 surv_opp_set fight
+0C0422E2 surv_opp_pick fight
+0C0423E0 fight_stage_set fight
+0C042498 match_keep fight
+0C042534 tag_next_in fight
+0C04266C tag_heal fight
+0C04270C tag_change_ck
+0C04275E partner_ck
+0C042794 partner_with_set
+0C04281C partner_in
+0C04288E surv_next fight
+0C042A54 surv_next_in fight
+0C042B56 surv_next_load fight
+0C042C4A surv_voice_load fight
+0C042D70 last_result fight
+0C042F20 vs_count fight
+0C043258 game_count fight
+0C043638 stage_count fight
+0C043824 tag_pair_find
+0C043894 fight_intro fight
+0C043B14 round_call fight
+0C043BDC scene_before fight
+0C044104 scene_after fight
+0C04427E scene_start
+0C044296 scene_task
+0C0442AE scene_load_ck
+0C044394 scene_next_ck
+0C0443B4 scene_files_load
+0C044640 story_scene_load fight
+0C0448C8 scene_before_load fight
+0C044B80 match_reload fight
+0C044E96 match_reload2
+0C04517E scene_load fight
+0C045364 match_req fight
+0C04554C scene_req fight
+0C045706 scene_req2 fight
+0C045900 scene_change fight
+0C045A16 opp_req fight
+0C045B72 scene_slot_get
+0C045D26 stg_slot_get
+0C045D72 scene_chr_get
+0C045D9E scene_costume_get
+0C045E02 opp_bgm_get
+0C045E58 disp_off
+0C045E76 story_next_load fight
+0C046022 start_place_set
+0C0460E6 pl_place
+0C046140 pl_place_opp
+0C0461AE start_place_turn fight
+0C04627C lose_voice fight
+0C0463D4 disp_on
+0C04641C match_next_get fight
+0C046550 match_fade fight
+0C046620 fight_dummy
+0C046638 view_task
+0C0466A8 view_reset
+0C0466B6 view_reset2
+0C0466C4 poly_ck view
+0C046A5E shadow_light_set view
+0C046B2C light_init
+0C046C40 light_main
+0C046E8C scene_draw light
+0C047004 scene_light_put
+0C047064 nml_move light
+0C0471D0 mlt_move light
+0C04747A scene_shine light
+0C04763C light_conte_init
+0C047790 light_conte_end
+0C0477D4 light_nml_set
+0C047804 light_mlt_set
+0C047866 light_mlt_edit
+0C047E2C nml_edit_scene light
+0C048238 mlt_edit_pos light
+0C048530 mlt_edit_dir light
+0C04896E light_mlt_menu_init
+0C04897A light_nml_menu_init
+0C048986 light_edit_back
+0C0489A8 pos_draw light
+0C048C08 ml_put light
+0C048D2C ml_light_set
+0C048D9E ml_light_end
+0C048EBC light_pl_put
+0C048F92 chr_light_turn light
+0C0491A0 light_chr_set
+0C049214 light_partner_set
+0C049246 light_nml_edit
+0C049450 nml_edit_chr light
+0C049864 ml_fade light
+0C0499A4 ml_fade_set light
+0C0499F0 shine_ck light
+0C049A5E shine_move light
+0C049B90 shine_intro light
+0C049C60 light_reset
+0C049D1C light_scene_put
+0C049E38 screen_init
+0C04A0A8 screen_draw
+0C04A138 screen_keep
+0C04A1B6 mtx_front_set
+0C04A348 mtx_front_set2
+0C04A4B0 screen_blur
+0C04A54A screen_nega_ck
+0C04A584 screen_nega
+0C04A59C screen_cross
+0C04A658 obj_v_fit
+0C04A722 obj_v_fit2
+0C04A794 obj_vtx_get
+0C04A86E vtx_get screen
+0C04A8D2 obj_vtx_set
+0C04A9B0 vtx_set screen
+0C04AA06 view_color_init
+0C04AA2C view_color_step
+0C04AB04 view_color_to
+0C04AB3C view_color_put
+0C04AC3C color_step
+0C04ACC8 view_fog_set
+0C04AD9C screen_reset
+0C04ADE4 view_color_no
+0C04AE12 shard_init screen
+0C04AF34 shard_main screen
+0C04B09C screen_scene
+0C04B224 obj_flip_off
+0C04B24E hand_color_edit
+0C04B3CE hand_rgb_edit
+0C04B480 warp_init
+0C04B4E2 warp_main
+0C04B52C screen_fade
+0C04B73A beam_init
+0C04B7BC screen_clear
+0C04B800 screen_clear2
+0C04B83C screen_smoke
+0C04BA20 tex_draw_init
+0C04BA54 tex_draw
+0C04BD5C env_tex_draw texdraw
+0C04BECA env_tex_put texdraw
+0C04C0E4 finish_blur_set texdraw
+0C04C26C scene_tex_set texdraw
+0C04C390 tv_draw texdraw
+0C04C4E0 tv_view_set texdraw
+0C04C960 seq_main
+0C04C9C0 seq_init
+0C04C9EA seq_work_init
+0C04CA14 seq_work_main
+0C04CA6C seq_step
+0C04CB1E seq_command
+0C04CC34 pad_to_cmd
+0C04CC88 cmd_task
+0C04DC4C cmd_init_check
+0C04DE24 cmd_dir_set_all
+0C04DE4C cmd_dir_set
+0C04DFB6 cmd_wait_set
+0C04E180 cmd_ok
+0C04E184 cmd_guard_set
+0C04E1C2 move_getup_ck
+0C04E1F8 move_getup_att_ck
+0C04E210 move_hold_ck
+0C04E228 move_3e_ck
+0C04E240 opp_att_even_ck
+0C04E27C opp_att_odd_ck
+0C04E2C8 act_free_ck
+0C04E304 act_free_ck2
+0C04E35C ryu_move_ck
+0C04E39C wall_ck
+0C04E406 stage_out_ck
+0C04E43A cmd_rand
+0C04E494 hit_side_move_get
+0C04E4CE getup_move_get
+0C04E554 getup_dir_get
+0C04E5CE opp_move_ck
+0C04E61A move_list_ck
+0C04E648 cmd_same
+0C04E64C hold_disp
+0C04E784 cmd_place_end
+0C04E7CC cmd_place_main
+0C04E86A cmd_place_set
+0C04E9FA cmd_down_ck
+0C04EB60 cmd_b1_ck
+0C04EBEC key_hist_init
+0C04EC40 cmd_queue_ck
+0C04EC94 cmd_main
+0C04F984 cmd_free
+0C0503C0 cmd_stance
+0C0504A6 cmd_free_first
+0C050B9E cmd_stance_first
+0C050FB4 hit_side_move_set
+0C0510C4 ukemi_ck
+0C051300 cmd_jump
+0C05135C cmd_down
+0C0515C2 down_move_set
+0C051630 cmd_getup
+0C0516B0 down_wait
+0C051754 cmd_speed
+0C0517E0 guard_trg_init
+0C05182C guard_trg_main
+0C05190C guard_set
+0C051A88 hist_on
+0C051AF0 hist_trg
+0C051B58 hist_trg2
+0C051BE8 cmd_list_read
+0C051C6E cmd_list_read2
+0C051CF4 cmd_list_read_opp
+0C051D8E cmd_read
+0C05252A cmd_turn
+0C05255A cr_use
+0C052590 cr_on
+0C0525A0 cr_trg
+0C0525C0 cr_trg2
+0C052660 cr_prev
+0C0526A0 cr_back
+0C052706 cr_skip
+0C05275A cr_hold_end
+0C0527A0 cr_time
+0C0527B4 cr_wait
+0C0527D2 cr_trg_same
+0C0528B8 cr_trg_any
+0C05295A cr_on_same
+0C052A40 cr_on_any
+0C052AEC cr_push_same
+0C052C24 cr_long_same
+0C052DA2 cr_long_all
+0C052EE8 cr_trg_next
+0C053020 cr_trg_next_all
+0C053102 cr_on_next
+0C053228 cr_on_next_all
+0C053300 cr_trg_not
+0C053422 cr_trg_not_all
+0C053544 cr_push_next
+0C05363A cr_req_time
+0C053694 cr_req
+0C0536CC cr_move_time
+0C05374A cr_move_not
+0C0537AE cr_move
+0C053808 cr_opp_move_time
+0C05388A cr_opp_chr_move
+0C053974 cr_opp_act_time
+0C0539C2 cr_opp_high
+0C053A68 cr_ng
+0C053A74 cr_back_ck
+0C053AC4 cr_front_ck
+0C053AFC cr_side_ck
+0C053B14 cr_side_not
+0C053BCC cr_tag_ck
+0C053BEE cr_tag_ck2
+0C053C10 cr_tag_ck3
+0C053C32 cr_genfu_ck
+0C053C5C cr_down_att_ck
+0C053C72 cr_crouch_ck
+0C053CA6 cr_crouch_not
+0C053CD8 cr_stat_ck
+0C053CFA cr_frame_ck
+0C053D34 cr_opp_down_ck
+0C053D88 cr_turn_set
+0C053EC0 turn_opp_set
+0C053EF8 cr_end
+0C053F1C cmd_queue_init
+0C053F52 guard_move_ck
+0C053F8C cmd_queue_next
+0C054204 next_ok_init
+0C05421A free_way_main
+0C054532 free_way_start
+0C05467C helena_way_start
+0C0546FE hold_count
+0C05479A free_way_end
+0C054840 cmd_guard
+0C054AC4 com_init
+0C054CC2 com_list_get
+0C054CD6 com_main
+0C055EC0 com_opp_act
+0C0560AA com_follow
+0C056282 com_back
+0C0565B0 com_opp_free
+0C05676C com_stand
+0C056B78 com_opp_late
+0C056EB0 com_near
+0C057432 com_opp_air
+0C057690 com_opp_down
+0C05786C com_vs_getup
+0C057970 com_list_set
+0C05799E com_common_set
+0C0579BE com_next
+0C057B8C com_next_set
+0C057BE4 com_answer
+0C057D96 com_answer_set
+0C057DE4 com_script_set
+0C057E2C com_script
+0C059D7C com_script_wait
+0C059DA0 com_script_nop
+0C059DA4 com_down
+0C059F44 com_down_wait
+0C059FB0 com_speed
+0C05A07C com_hold
+0C05A2B2 com_hold_init
+0C05A2C6 com_hold_learn
+0C05A4FA com_move_ca
+0C05A604 com_ukemi
+0C05A7AC com_getup_att
+0C05A866 com_rate_ck
+0C05A8C0 com_move_get
+0C05AA54 com_open_set
+0C05AB70 com_open_get
+0C05AD76 com_move_ck
+0C05AFA4 com_approach
+0C05B310 com_approach_stance
+0C05B466 com_walk
+0C05B630 com_step
+0C05B6C0 com_wall_ck
+0C05B980 com_attack
+0C05BBD8 com_attack_wait
+0C05BE04 com_expect_set
+0C05BEA8 com_expect_get
+0C05BF1C com_att_get
+0C05BFEA com_att_ck
+0C05C0AC com_att_kind
+0C05C136 com_rate_init
+0C05C172 com_rate_add
+0C05C1E0 com_rate_add_all
+0C05C2EC com_rate_get
+0C05C33E com_rate_get2
+0C05C36A com_still_ck
+0C05C40E com_miss_ck
+0C05C444 com_learn_init
+0C05C496 com_log_again
+0C05C518 com_log
+0C05C8E0 com_log_next
+0C05CA6A com_log_answer
+0C05CFB2 com_dummy
+0C05D0A8 com_tag_ck
+0C05D3B0 com_side
+0C05D444 com_guard
+0C05D630 com_hold_answer
+0C05D69A com_ready_init
+0C05D6DC com_opp_free_ck
+0C05D734 com_ready_move
+0C05DAAC com_ready_nop
+0C05DAB0 com_ready
+0C05DB36 com_no_move
+0C05DB40 pl_task
+0C05DE14 pl_work_init
+0C05E120 pl_end_ck
+0C05E15A pl_start_main
+0C05E4AC pl_frame_init
+0C05E6AA pl_act_main
+0C05E828 act_stand
+0C05F130 act_jump
+0C05F3CA act_attack
+0C05F412 act_throw
+0C05F890 act_guard
+0C05F9CE act_hit
+0C05FF40 act_down_att
+0C060172 act_down
+0C060224 act_other
+0C060390 hit_main
+0C060780 damage_set
+0C0616F8 hit_ok_ck
+0C0618CC hit_ck
+0C061DEC hit_set
+0C061F08 hit_put
+0C061F2C down_hit_set
+0C062204 hold_hit_set
+0C062376 damage_main
+0C0624DC damage_rate_get
+0C062704 first_damage_get
+0C06279C next_damage_get
+0C06280C react_ang_get
+0C0628F4 move_start_ck
+0C0629C8 pl_move_next
+0C062BDE react_set
+0C062CDE react_side_get
+0C062EE2 throw_stand_set
+0C062FFC throw_down_set
+0C0630C2 throw_set
+0C06316A stun_damage_get
+0C063184 stun_limit_get
+0C063188 stun_max_get
+0C0631A2 stun_life_get
+0C0631F0 move_hit_ck
+0C063208 move_stun_ck
+0C063220 combo_ck
+0C0632DC throw_free_ck
+0C0634FC throw_kind_get
+0C063838 throw_try
+0C06389E throw_both_ck
+0C0638DC throw_catch
+0C0639DE throw_end
+0C063A0C pl_work2_init
+0C063A62 att_kind_get
+0C063A90 move_att_kind
+0C063AF4 att_hold_get
+0C063B20 move_attack
+0C063B5C stun_time_get
+0C063B92 pl_act_get
+0C063BCE pl_react_act_get
+0C063C04 move_act
+0C063C74 react_act_get
+0C063C9E stand_move_set
+0C063D70 pl_dir_main
+0C063F38 pl_cond_ck
+0C06422C cond_list_ck
+0C064280 axis_turn_get
+0C064308 pl_turn
+0C064472 turn_limit
+0C064528 pl_turn_add
+0C064594 att_turn
+0C064718 pl_way_get
+0C064754 face_ang_get
+0C064848 foot_swap
+0C064934 pl_face_set
+0C06499C side_old_save
+0C0649B2 pl_back_ck
+0C064A3E pl_back_opp_ck
+0C064A6A side_ck
+0C064B82 back_now_get
+0C064B88 pl_side
+0C064BAC throw_wall_start
+0C064EA4 wall_hit_kind_set
+0C064EDC throw_wall_set
+0C064F94 hold_pos_set
+0C065100 move_att_set
+0C065270 move_set
+0C06539C fall_move_set
+0C065446 react_move_set
+0C0654B8 pl_old_save
+0C065564 throw_rec_get
+0C065642 throw_fall_hit_get
+0C065650 throw_fall_ck
+0C06565E throw_edge_stay_get
+0C06566C throw_wall_get
+0C06567A damage_get
+0C065910 other_damage_get
+0C0659AC att_damage_get
+0C065A20 att_next_get
+0C065A82 att_rank_ck
+0C065B60 hold_time_get
+0C065BA6 move_act_get
+0C065BF6 pl_fly_get
+0C065C34 react_fly_get
+0C065C84 hit_back_ck
+0C065D04 view_back_ck
+0C065D38 motion_get
+0C065EBC move_time_get
+0C065F0E pose_stand_ck
+0C065F44 react_fall_ck
+0C065FA2 ukemi_set
+0C066010 throw_turn_ck
+0C06602C hold_counter_get
+0C0660B8 throw_counter_get
+0C066154 move_dist_ck
+0C066248 hold_class_ck
+0C0665AE throw_back_get
+0C06666A next_hold_ck
+0C0666BC pl_air_set
+0C066888 pl_air_ck
+0C066890 hold_move_get
+0C066906 throw_move_get
+0C06699C throw_dir_get
+0C066A08 view_side_get
+0C066AA6 pose_next_set
+0C066AEC foot_get
+0C066C14 att_limb_get
+0C066E18 part_side_get
+0C066E58 opp_away_ck
+0C066EAC away_ck
+0C066EF2 hold_take_get
+0C066FFC hold_take_kind_get
+0C067224 stun_end_get
+0C067320 hold_hit_ck
+0C067492 att_hit_ck
+0C06751C air_hit_ck
+0C0675D6 hold_no_get
+0C0676C4 info_damage_set
+0C0677A4 info_lever_set
+0C0677DC hold_odd_ck
+0C067846 info_att_set
+0C0679E6 info_throw_set
+0C067AC0 info_hold_set
+0C067BF4 att_info_set
+0C067CE0 react_counter_get
+0C067DA2 pl_way_disp
+0C067FD0 woman_move_set
+0C06803C react_now_ck
+0C068072 hurt_ck
+0C0680CC hit_kind_back_ck
+0C068100 hit_kind_counter
+0C06813E hit_kind_normal
+0C06817A hit_kind_turn
+0C0681D2 move_work_set
+0C068388 react_get
+0C068428 counter_get
+0C06860E opp_busy_ck
+0C0686A2 tag_room_set
+0C068720 tag_out_ck
+0C068798 ko_wait_set
+0C0687A0 ko_wait_ck
+0C068886 tag_next_ck
+0C06889E tag_out_set
+0C068A68 tag_in_set
+0C068CE4 bone_front_ck
+0C068D66 bone_ground_ck
+0C068DB8 move_pose_get
+0C068E64 move_act_data
+0C068EAC slot_act_get
+0C068EDA slot_fly_get
+0C068F48 tag_throw_list_ck plmove
+0C069008 tag_throw_ck
+0C06900C tag_throw_ck2
+0C069010 tag_throw_ck3
+0C069038 tag_throw_get
+0C0690F8 throw_room_get
+0C069220 wall_push
+0C0692F8 tag_throw_set
+0C069614 tag_throw_main
+0C0697B0 att_row_set
+0C06992C react_ko_get
+0C069962 turn_motion_ck
+0C06998E hit_turn_set
+0C069AB0 pose_swap
+0C069AE2 down_motion_ck
+0C069B0E opp_stand_ck
+0C069B50 att_second_get
+0C069BE8 att_react_get
+0C069C62 turn_move_ck
+0C069CAC pass_ck
+0C069D18 wall_move_get
+0C069D70 edge_move_get
+0C069DEC edge_move_ck
+0C069F38 act_motion_get
+0C069F62 move_motion_get
+0C069F92 leave_motion_get
+0C06A000 tag_change_set
+0C06A11C tag_far_set
+0C06A5CC lose_ck
+0C06A690 tag_change_main
+0C06A8B4 throw_loose_ck
+0C06A8FA lie_ang_get
+0C06AA58 motion_swap
+0C06AB68 body_pos_set
+0C06ABEA partner_leave_ck
+0C06AC2C scene_ck
+0C06AD28 throw_catch_ck
+0C06AD70 throw_ok_set
+0C06ADE8 opp_ang_get
+0C06AE1A clash_grab_ck
+0C06AEA4 win_init
+0C06AEDA win_cond_ck
+0C06AFE4 chr_pose_get
+0C06B040 win_pose_get
+0C06B37C win_main
+0C06B5C2 lane_stop
+0C06B63C tag_win_set
+0C06B792 appear_set
+0C06B97A tag_appear_set
+0C06BA70 partner_pose_set
+0C06BB84 win_pos_set
+0C06BD4C win_turn
+0C06BDCC win_pose_ck
+0C06BE18 ground_main
+0C06C218 pos_save
+0C06C2A2 push_set
+0C06C518 edge_look
+0C06C708 push_main
+0C06C888 push_over
+0C06CA20 push_hit
+0C06CFA4 edge_free_ck
+0C06D08E edge_stay_ck
+0C06D0E2 push_ck
+0C06D0F8 fall_ck
+0C06D10E edge_land_get
+0C06D19C edge_y_get
+0C06D1D2 stg_start_set
+0C06D1F8 stg_part_set
+0C06D3A8 stage_change
+0C06DC98 near_pos_get
+0C06DD08 wall_pos_fit
+0C06E04E push_end_ck
+0C06E2CA win_edge_ck
+0C06E2F0 edge_out_ck
+0C06E33C wall_free_ck
+0C06E404 wall_touch
+0C06E5AC edge_fall_set
+0C06E6CC edge_fall
+0C06E76E edge_hang
+0C06E95E throw_next_get
+0C06EA40 throw_wall_ck
+0C06ED58 floor_break_ck
+0C06EE96 floor_break_main
+0C06EFD0 clash_ck
+0C06EFEA away_now_ck
+0C06F034 turn_ang
+0C06F11C hurt_floor_ck
+0C06F136 slip_ck
+0C06F190 stun_start_ck
+0C06F1E6 stun_start_get
+0C06F234 throw_wall_search
+0C06F620 throw_pos_set
+0C06F934 wall_near_ck
+0C06F96C edge_react_get
+0C06FA04 edge_line_ck
+0C06FAEE edge_lines_ck
+0C06FB60 edge_find
+0C07018E throw_over_ck
+0C07028C jump_next
+0C070436 wall_stop_ck
+0C0704FC edge_pos_set
+0C070592 edge_turn_ck
+0C0705D4 clash_end
+0C07069E clash_main
+0C070832 edge_line_put
+0C070936 edge_disp
+0C070A38 rail_hit
+0C070C0A stage_hit_get
+0C070CE0 wall_foot_hit
+0C070E16 wall_hit_get
+0C070F26 edge_damage_get
+0C070FA8 pl_pos_task
+0C071078 pl_pos_init
+0C07116A pos_init
+0C071238 body_push_off_ck
+0C071372 hit_push
+0C0717F4 pos_nop
+0C071800 off_ground_main
+0C071B82 edge_drop_start
+0C071BCA round_step_all
+0C071C14 body_push_set
+0C071D7E body_push_back
+0C071F06 throw_vec_set
+0C071F70 edge_fly_ck
+0C0721C6 fly_start
+0C072674 fly_main
+0C0727E8 jump_start
+0C07288E box_room_get
+0C072EDE jump_main
+0C0730B0 down_att_start
+0C073408 down_att_main
+0C0734BA edge_drop_set
+0C0735F8 edge_wall_get
+0C073700 edge_drop_calc
+0C073A62 drop_main
+0C073B1E pair_shift
+0C073B98 air_now_ck
+0C073CF4 ground_keep
+0C073D7A ground_y_get
+0C073D98 ground_y_pos
+0C073DF4 pl_land
+0C073E88 drop_start
+0C074144 drop_time_get
+0C074258 round_step
+0C074420 near_push_get
+0C074568 body_near_fit
+0C074678 body_push_main
+0C074D86 ground_fit
+0C074E30 bankotsu_down_move
+0C074ED0 push_vec_get
+0C074F2C fly_get
+0C074FA0 body_ang_get
+0C074FD4 jump_time_get
+0C075012 screen_pos_get
+0C07508C tag_move_fit
+0C07528C tag_move_main
+0C0752E4 mot_start
+0C075C2E step_set
+0C075D30 mot_script_set
+0C076128 joint_turn
+0C076184 joint_ang_get
+0C076204 limb_turn
+0C076266 mot_voice
+0C0762F2 chr_se1_set
+0C07637C chr_se2_set
+0C0763F4 mot_work_clr
+0C0765F6 mix_timed_ck
+0C076646 mix_time_get
+0C076958 mot_se
+0C07697A mot_se_ch
+0C0769D8 life_ahead_ck
+0C076A02 hand_set
+0C076A74 mot_script_skip
+0C076B48 mot_script_run
+0C077F6C unk_0C077F6C
+0C077F70 body_part_init
+0C0780AE att_part_set
+0C078128 body_part_set
+0C0781B4 bone_pos_set
+0C078520 pl_pos_calc
+0C07855C bone_shape_set
+0C078640 att_shape_set
+0C0786CA body_shape_set
+0C078700 body_ball_set
+0C0787A4 body_capsule_set
+0C078858 touch_part_set
+0C0788D8 touch_pos_set
+0C078A9A touch_shape_set
+0C078AD0 touch_ball_set
+0C078B5C touch_capsule_set
+0C078C16 body_touch_ck
+0C078DBE touch_capsule_ck
+0C078E86 touch_part_main
+0C07909C mix_main
+0C079140 mix_step
+0C079562 stand_pose_set
+0C079860 mix_set
+0C079C98 joint_mix_set
+0C079D96 limb_mix_set
+0C079ED0 waist_ofs_get
+0C079F9C curve_start
+0C07A0C0 curve_hold_ck
+0C07A180 curve_step
+0C07A27A curve_next
+0C07A358 curve_set
+0C07A420 curve_to_set
+0C07A442 curve_len_set
+0C07A45C pl_bone_task
+0C07A56C pl_bone_init
+0C07A654 pl_bone_start
+0C07A710 pl_bone_end
+0C07A84C pl_motion_main
+0C07AA12 scene_link_ck
+0C07AB14 scene_link_set
+0C07ADC2 pl_show
+0C07AE2C pl_show_main
+0C07AE6E pl_show_pose
+0C07AE9A pl_show_draw
+0C07AEAC pl_show_set
+0C07AEFC pl_show_start
+0C07AF12 pl_show_end
+0C07AF26 pl_show_init
+0C07AFA4 guard_step_ck
+0C07AFE8 script_mark_set
+0C07B0B8 mot_frame_end
+0C07B1B0 mot_turn
+0C07B598 pose_kind_get
+0C07B662 wall_push_main
+0C07BED4 mot_init
+0C07C0A8 mot_pl_init
+0C07C1DC limb_init
+0C07C428 mot_old_clear
+0C07C478 look_init
+0C07C504 work_clear
+0C07C51A look_main
+0C07C5EA look_other
+0C07C674 look_joint_set
+0C07C716 look_mode_get
+0C07C9BC look_head_keep
+0C07CA60 look_head_own
+0C07CBD6 look_head_turn
+0C07D0E8 gaze_start
+0C07D144 gaze_set
+0C07D1D8 gaze_main
+0C07D228 gaze_script
+0C07D2EE gaze_target_set
+0C07D39C gaze_move
+0C07D44C gaze_pos_get
+0C07D4E6 look_eyes_set
+0C07D4EA look_end
+0C07D4EE look_eyes
+0C07D9D8 mot_play
+0C07DB84 mot_time_run
+0C07DCAC mot_pos_set
+0C07E134 mot_ang_set
+0C07E70E pose_mix
+0C07E980 pose_get
+0C07F0B6 pose_pos_mix
+0C07F132 pose_joint_get
+0C07F190 pose_joint_mix
+0C07F2B0 pose_ang_mix
+0C07F394 mot_set
+0C07F460 mot_data_set
+0C07F874 waist_step
+0C07F9D4 skel_set
+0C07FD48 limb_to_set
+0C080120 limb_dir_set
+0C0801C0 trunk_set
+0C08072C replay_init
+0C080742 replay_main
+0C080A32 replay_start
+0C080B1A replay_close
+0C080B3C replay_fit
+0C080BE8 replay_stg_set
+0C080C3C replay_write
+0C080C48 replay_read
+0C080C54 replay_put
+0C080FFC replay_get
+0C081646 look_ang_mix
+0C0817B4 rec_se_set
+0C0817E2 replay_copy
+0C08183C replay_save_all
+0C081844 replay_save
+0C081928 replay_load
+0C081A28 replay_save_no
+0C081B1E replay_load_no
+0C081C28 limb_bone_set
+0C082B64 pl_hit_task
+0C082B9C pl_hit_main
+0C082C40 pl_hit_ck
+0C082EDC hit_height_set
+0C082F24 ball_ball_ck
+0C082F98 capsule_ball_ck
+0C08307E bone_touch_ck
+0C0832E4 camera_task
+0C0833C0 camera_scene_step camera
+0C08357C camera_work_init
+0C083668 camera_init camera
+0C083858 camera_pl camera
+0C0839F4 view_ang_get camera
+0C083A50 camera_ask camera
+0C0840CC camera_ask_move camera
+0C084930 camera_step camera
+0C084F28 camera_near camera
+0C08500C view_lift_get camera
+0C0850C6 view_lift_set camera
+0C085126 view_lift_end camera
+0C0851A4 camera_shake camera
+0C0852B0 view_calc camera
+0C0853E2 camera_disp camera
+0C0857F8 camera_side camera
+0C08597C camera_end camera
+0C085CD0 camera_test camera
+0C086232 ease_to
+0C08629E ease_ang
+0C08631A len_xz
+0C086336 len_xyz
+0C086362 appear_clip_get camera
+0C0863B8 camera_reset
+0C0863DE camera_start
+0C08640A camera_open
+0C086484 camera_close
+0C0864C2 camera_test_set
+0C08652A camera_test_get
+0C08655C unk_0C08655C
+0C086570 camera_set
+0C0865F4 none_arg camera
+0C0865FE middle_arg camera
+0C086608 fight_arg camera
+0C08660C side_arg camera
+0C086610 stay_arg camera
+0C086614 pl_floor_arg camera
+0C086624 pl_head_arg camera
+0C086634 pl_chest_arg camera
+0C086644 pl_up_arg camera
+0C086654 pl_watch_arg camera
+0C086664 place_arg camera
+0C08668C turn_arg camera
+0C0866B4 near_arg camera
+0C0866D0 opp_arg camera
+0C0866E0 edge_arg camera
+0C0866E4 round_arg camera
+0C0866F4 hit_arg camera
+0C0866F8 replay_arg camera
+0C0866FC win_arg camera
+0C08670C win_view_arg camera
+0C08671C win_key_arg camera
+0C086720 loser_arg camera
+0C086730 script_arg camera
+0C086778 clip_arg camera
+0C0867A2 path_arg camera
+0C08683A camera_kind_get
+0C086884 camera_kind_next
+0C0868B4 camera_pos_set
+0C0869C8 camera_now_set
+0C0869FC camera_no
+0C086A04 camera_each
+0C086A64 camera_on_ck
+0C086A98 cam_view_set
+0C086C98 camera_shake_set
+0C086CE0 camera_shake_get
+0C086D0E camera_scroll_set
+0C086D64 camera_scroll_get
+0C086DDC camera_scale_set
+0C086E14 view_ang_set
+0C086E22 camera_script_set
+0C086E40 cam_place_get
+0C086EAC lie_view_ang
+0C086FE6 camera_log_num
+0C087044 camera_time
+0C087074 win_view_get
+0C0873B2 curve_val
+0C08745C curve_val_draw
+0C0874D2 curve_pos
+0C08754A curve_draw
+0C08762C bezier_val
+0C08768A bezier_val_draw
+0C087708 bezier_pos
+0C0877C2 bezier_draw
+0C0878A4 line_pos
+0C087920 line_cross
+0C087B3E line_ck
+0C087BCA stg_line_ck
+0C087C4A stg_line_draw
+0C087D0C checker_disp
+0C087D4C camera_kind
+0C087FA2 middle_main camkind
+0C087FF4 fight_main camkind
+0C088234 fight_view_set camkind
+0C0885EC fight_to_set camkind
+0C089068 fight_ang_get camkind
+0C0890FE fight_div_set camkind
+0C0892FC fight_dist_get camkind
+0C089414 demo_main camkind
+0C089808 place_main camkind
+0C08A198 loser_main camkind
+0C08A510 script_main camkind
+0C08B032 path_main camkind
+0C08B664 stay_main camkind
+0C08B6A8 pl_floor_main camkind
+0C08B7DC pl_watch_main camkind
+0C08B8B8 pl_up_main camkind
+0C08B9C8 pl_head_main camkind
+0C08BB58 pl_chest_main camkind
+0C08BCE8 side_main camkind
+0C08BE54 turn_main camkind
+0C08C684 near_main camkind
+0C08C94A opp_main camkind
+0C08CBB4 lie_wall_ck
+0C08CD34 edge_main camkind
+0C08CF50 edge_church_main camkind
+0C08D2F4 edge_opera_main camkind
+0C08D4B6 edge_hills_main camkind
+0C08D978 edge_cave_main camkind
+0C08DC7A edge_water_main camkind
+0C08E154 edge_spiral_main camkind
+0C08E2FE edge_valley_main camkind
+0C08E506 round_main camkind
+0C08E642 hit_view_main camkind
+0C08E750 replay_view_main camkind
+0C08ED9A win_round_main camkind
+0C08F4C0 win_view_main camkind
+0C08F730 win_key_main camkind
+0C08FC1A view_pos_set camkind
+0C08FC76 pushed_view_set camkind
+0C08FCD0 clip_main camkind
+0C08FDFC clip_mtx_set camkind
+0C090070 clip_origin camkind
+0C0900E8 clip_place camkind
+0C090174 clip_turn camkind
+0C090238 clip_turn_at camkind
+0C09031C clip_pl camkind
+0C09062C clip_flip camkind
+0C09087C clip_who camkind
+0C0908D2 clip_nop camkind
+0C0908EA clip_cut camkind
+0C090906 clip_keep camkind
+0C090932 clip_jump camkind
+0C090964 clip_jump_if camkind
+0C090D00 clip_track camkind
+0C090D82 clip_track_at camkind
+0C090E1C clip_wait camkind
+0C090E3C clip_track_main camkind
+0C090FCA track_run camkind
+0C091174 track_none camkind
+0C0911B0 track_still camkind
+0C0911DA track_line camkind
+0C091212 track_curve camkind
+0C091256 track_bone camkind
+0C0912D8 track_line_on camkind
+0C0913DC track_curve_on camkind
+0C091574 track_mtx camkind
+0C091608 track_wait camkind
+0C091648 track_val_run camkind
+0C09170A track_val_none camkind
+0C091720 track_val_still camkind
+0C09173E track_val_line camkind
+0C091768 track_val_curve camkind
+0C09179E track_val_bone camkind
+0C0917B0 track_val_line_on camkind
+0C091806 track_val_curve_on camkind
+0C091814 track_val_mtx camkind
+0C091822 track_val_wait camkind
+0C091834 track_ratio camkind
+0C09189C track_line_get camkind
+0C0918E0 track_curve_get camkind
+0C091990 track_bezier_get camkind
+0C091A30 track_val_curve_get camkind
+0C091A84 side_pos_get
+0C091BAC scroll_init
+0C091BBE scroll_main
+0C091D5C scroll_move
+0C091ED0 scroll_cell_get
+0C091EF4 stg00_hit_set hitmap
+0C091F6C stg02_hit_set hitmap
+0C092040 stg03_hit_set hitmap
+0C0920B2 stg05_hit_set hitmap
+0C09217C stg05_hit_set2 hitmap
+0C0921F4 stg07_hit_set hitmap
+0C0922C4 stg09_hit_set hitmap
+0C092336 stg10_hit_set hitmap
+0C092410 stg11_hit_set hitmap
+0C092486 stg12_hit_set hitmap
+0C092554 stg13_hit_set hitmap
+0C0925D0 stg15_hit_set hitmap
+0C0926C0 stg16_hit_set hitmap
+0C09273C stg18_hit_set hitmap
+0C092828 stg20_hit_set hitmap
+0C0928A4 stg21_hit_set hitmap
+0C09298C stg24_hit_set hitmap
+0C092A06 stg27_hit_set hitmap
+0C092AE8 stg21_floor_set1
+0C092B2E stg21_wall_set1
+0C092B44 stg21_floor_set2
+0C092B8A stg21_wall_set2
+0C092C08 stg21_floor_set3
+0C092C4E stg21_wall_set3
+0C092CB4 stg_hit_set
+0C092FD4 stg_hit_end
+0C092FD8 floor_y
+0C09316C floor_y_near
+0C093224 tri_in_ck
+0C093258 floor_norm_get
+0C0936E0 stage_hit
+0C0937C2 floor_kind
+0C093838 wall_near
+0C09385A wall_near_search hitmap
+0C093994 wall_line_dist hitmap
+0C093A9E wall_line_get hitmap
+0C093D4C wall_search
+0C093EBE stg_wall_near
+0C093F64 stg_wall_push
+0C0940BA stg_wall_dist_get
+0C09426A wall_dist_get
+0C09428C wall_dist_ang_get
+0C0942AE wall_dist_side_get
+0C0942CA wall_line_search hitmap
+0C0943BE wall_line_cross hitmap
+0C0944F6 stg_search
+0C0947F4 wall_line_range hitmap
+0C094AE4 wall_near_xz
+0C094B08 wall_near_get
+0C094B2C wall_disp
+0C095024 floor_disp
+0C09553C floor_disp_end
+0C09554E floor_cell_get
+0C0955BC stg03_hit_open
+0C095636 stg13_hit_change
+0C09566A stg15_hit_fix
+0C095798 stg_task
+0C0958DC stg_env_load
+0C095950 stg_env_free
+0C0959A0 chr_env_load
+0C0959DE chr_env_free
+0C095A18 stg_light_edit
+0C095E24 stg_fog_clear
+0C095E56 stg_start stg
+0C095EF8 stg_light_put
+0C096022 obj_blend_set
+0C09606C obj_blend_get
+0C09609A stg_light_set
+0C0960CE obj_fog_set
+0C096150 stg_fog_set
+0C0961B2 unk_0C0961B2
+0C0961B6 obj_uv_scroll
+0C0962CC stg_wall_max
+0C09630C stg_wall_get
+0C096346 stg_wall_broken
+0C09637C stg_wall_break
+0C0963B2 floor_kind_get stg
+0C0963C6 stg_floor_kind
+0C0963F6 stg_set
+0C09642C stg_get
+0C096462 stg_ground_y
+0C0964AC fade_color_set
+0C096500 obj_shadow_set
+0C096578 obj_mipmap_set
+0C096612 morph_off_clear
+0C09661A morph_off_set
+0C0966A0 stg_parts_load
+0C0966CC stg_mono
+0C096746 mono_twiddle stg
+0C096AD4 mono_vq stg
+0C096C64 mono_mipmap stg
+0C097008 chr_mono
+0C09708A stg_dat_fix
+0C0970BC obj_mono stg
+0C0971E6 vtx_mono stg
+0C097224 efc_mono
+0C09727C tex_mono stg
+0C097370 wind_init
+0C097516 wind_main
+0C0977AC wave_get stgwind
+0C0978BE swing_get
+0C09793E wind_add
+0C0979B0 blow_main stgwind
+0C097A28 blow_get stgwind
+0C097A8C unk_0C097A8C
+0C097A90 wind_room_cut
+0C097AFC stg00_init
+0C097D04 stg00_main
+0C09810C fog_init stg00
+0C0981C0 lean_init stg00
+0C09822A lean_main stg00
+0C098782 puff_all_init stg00
+0C09885C puff_main stg00
+0C098C4C puff_get stg00
+0C098C90 puff_free stg00
+0C098D1C state_main stg00
+0C098E9A stg00_set
+0C098EFE stg00_get
+0C098F1C state_get stg00
+0C0990A4 stg00_rec_count
+0C099120 stg00_spot_ck
+0C0991A6 stg00_ground_y
+0C0991B2 breath_main
+0C09928C breath_set stg00
+0C099382 stg00_dat_fix
+0C09940C stg01_init
+0C099430 stg01_main
+0C0994C4 stg02_init
+0C099770 stg02_main
+0C099CB0 pane_draw stg02
+0C099F48 mtx_set stg02
+0C09A0B0 room_draw stg02
+0C09A224 fog_main stg02
+0C09A332 pane_replay stg02
+0C09A4DC pane_ck stg02
+0C09A8BC burst_main stg02
+0C09AA8E smoke_draw stg02
+0C09AC48 flash_draw stg02
+0C09ADC8 ring_put stg02
+0C09AEBC spark_init stg02
+0C09B026 spark_main stg02
+0C09B200 shard_init stg02
+0C09B3C0 shard_main stg02
+0C09B512 trail_init stg02
+0C09B5B4 trail_main stg02
+0C09B7B0 chip_init stg02
+0C09BA64 chip_main stg02
+0C09BC5E stg02_room_ck
+0C09BCB0 flare_draw stg02
+0C09C0BC cam_room_ck stg02
+0C09C17C item_main stg02
+0C09C23E item_set stg02
+0C09C4CE item_draw stg02
+0C09C6BC item_fall stg02
+0C09C812 item_stay stg02
+0C09C8B4 item_swing stg02
+0C09C95C item_turn stg02
+0C09C9D6 item_float stg02
+0C09CA46 item_float2 stg02
+0C09CAD4 item_float3 stg02
+0C09CB44 item_take stg02
+0C09CC04 item_ck stg02
+0C09CCDA item_kind_get stg02
+0C09CD56 glow_main stg02
+0C09D0F8 pane_draw2 stg02
+0C09D254 stg03_init
+0C09D644 stg03_main
+0C09DA26 shaft_draw stg03
+0C09DFEA obj_tex_get stg03
+0C09E06C obj_tex_set stg03
+0C09E0BE burst_init stg03
+0C09E19A stg03_burst_init
+0C09E1A4 stg03_burst_main
+0C09E650 ring_set stg03
+0C09E6C0 ring_main stg03
+0C09E7B0 ring_put stg03
+0C09E89C flash_set stg03
+0C09E8DA flash_draw stg03
+0C09EAD4 beam_main stg03
+0C09EB7C beam_draw stg03
+0C09ED8C flame_clear stg03
+0C09EDE6 flame_mtx_set stg03
+0C09EEB8 flame_set stg03
+0C09EF02 flame_main stg03
+0C09F148 flame_draw stg03
+0C09F4E8 stg04_init
+0C09F7E0 stg04_main
+0C09FE32 flame_get stg04
+0C09FF50 vtx_get stg04
+0C09FFB4 flame_set stg04
+0C0A008A vtx_set stg04
+0C0A00E0 flame_main stg04
+0C0A032C fire_tex_step stg04
+0C0A0390 spark_main stg04
+0C0A054A spark_init stg04
+0C0A0724 blaze_main stg04
+0C0A084C stg05_init
+0C0A0AB4 stg05_main
+0C0A100C fog_main stg05
+0C0A116A color_mix stg05
+0C0A1220 uv_move stg05
+0C0A12D0 obj_uv_add stg05
+0C0A132E sea_move stg05
+0C0A141E sky_draw stg05
+0C0A160C cloud_draw stg05
+0C0A1800 hall_draw stg05
+0C0A1920 bolt_main stg05
+0C0A19D0 bolt_line_put stg05
+0C0A1B36 bolt_draw stg05
+0C0A1C0A bolt_flare stg05
+0C0A1CF0 bolt_set stg05
+0C0A1F38 bolt_move stg05
+0C0A2034 burst_replay stg05
+0C0A2134 burst_ck stg05
+0C0A22BE burst_main stg05
+0C0A2402 smoke_draw stg05
+0C0A25B2 flash_draw stg05
+0C0A2734 wave_draw stg05
+0C0A2858 chip_init stg05
+0C0A2A60 chip_main stg05
+0C0A2C16 spark_init stg05
+0C0A2E7E spark_main stg05
+0C0A301C line_get stg05
+0C0A3122 window_alpha stg05
+0C0A32B4 fence_ck stg05
+0C0A3384 fence_front stg05
+0C0A3424 turbine_draw stg05
+0C0A34FC stg_spot_init stg05
+0C0A37DC stg06_init
+0C0A380C stg06_main
+0C0A38DC stg07_init
+0C0A3900 stg07_main
+0C0A39C4 stg08_init
+0C0A39C8 stg08_main
+0C0A39CC stg09_init
+0C0A3E92 stg09_main
+0C0A4474 exit_draw stg09
+0C0A450C yard_draw stg09
+0C0A4634 yard_draw2 stg09
+0C0A46B8 pane_set stg09
+0C0A479C pane_draw stg09
+0C0A483C wall_draw stg09
+0C0A4E26 room_draw stg09
+0C0A4FCC arm_draw stg09
+0C0A59F4 shaft_draw stg09
+0C0A5AD8 gate_draw stg09
+0C0A5BE4 fog_main stg09
+0C0A5DFC pane_replay stg09
+0C0A60B4 pane_ck stg09
+0C0A64F0 burst_main stg09
+0C0A66C0 smoke_draw stg09
+0C0A682A flash_draw stg09
+0C0A69AC ring_put stg09
+0C0A6ABC spark_init stg09
+0C0A6C7A spark_main stg09
+0C0A6E2C shard_init stg09
+0C0A6FEC shard_main stg09
+0C0A713E trail_init stg09
+0C0A71E0 trail_main stg09
+0C0A7412 chip_init stg09
+0C0A7690 chip_main stg09
+0C0A788E ride_main stg09
+0C0A7AD8 ride_camera stg09
+0C0A7B44 ride_se stg09
+0C0A7BFC stg10_init
+0C0A7CB4 stg10_main
+0C0A8408 rail_replay stg10
+0C0A87FA rail_ck stg10
+0C0A8B76 burst_main stg10
+0C0A8C48 piece_put stg10
+0C0A8CD4 piece_init stg10
+0C0A8D98 piece_main stg10
+0C0A8EA0 chip_init stg10
+0C0A8FCC chip_main stg10
+0C0A90B2 smoke_init stg10
+0C0A91F8 smoke_main stg10
+0C0A934C wall_put stg10
+0C0A95B4 rug_put stg10
+0C0A969E sight_put stg10
+0C0A978A stg10_fog stg10
+0C0A98E0 stg11_init
+0C0A9A4C stg11_main
+0C0AA3B0 rail_replay stg11
+0C0AA580 rail_ck stg11
+0C0AA752 burst_main stg11
+0C0AA858 piece_init stg11
+0C0AA948 piece_main stg11
+0C0AAA58 chip_init stg11
+0C0AAB78 chip_main stg11
+0C0AAC66 smoke_init stg11
+0C0AADAC smoke_main stg11
+0C0AAEB8 lamp_set stg11
+0C0AAF0C lamp_main stg11
+0C0AB014 dust_main stg11
+0C0AB0D0 stg12_init
+0C0AB14E stg12_main
+0C0AB4DC stg12_pillar stg12
+0C0AB5F8 stg13_init
+0C0AB7B0 stg13_main
+0C0ABC9C win_draw stg13
+0C0ABFAC win_max
+0C0ABFB0 win_get
+0C0AC000 win_broken
+0C0AC04C win_broken_set
+0C0AC078 sky_draw stg13
+0C0AC0F4 shard_clear stg13
+0C0AC266 shard_set stg13
+0C0AC304 shard_main stg13
+0C0AC3DC shard_draw stg13
+0C0AC4B2 shard_burst stg13
+0C0AC93A burst_ck stg13
+0C0AC998 burst_main stg13
+0C0ACA9A burst_set stg13
+0C0ACBA2 splash_main stg13
+0C0ACC60 splash_put stg13
+0C0ACD26 splash_set stg13
+0C0ACDCA trail_draw stg13
+0C0ACF22 trail_set stg13
+0C0ACFAC glow_draw stg13
+0C0AD0AE glow_set stg13
+0C0AD170 win_rec stg13
+0C0AD324 stg14_init
+0C0AD78C stg14_main
+0C0ADBC0 shape_color stg14
+0C0ADDBA shape_get stg14
+0C0ADF2A shape_set stg14
+0C0AE010 vtx_set stg14
+0C0AE066 seq_main stg14
+0C0AE2D8 shape_morph stg14
+0C0AE40C shape_swell stg14
+0C0AE6BE stg14_tex_draw
+0C0AE6C4 stg15_init
+0C0AED20 stg15_main
+0C0AF2DE far_put stg15
+0C0AF404 fence_init stg15
+0C0AF4A8 fence_main stg15
+0C0AFA48 fence_put stg15
+0C0AFC4C line_get stg15
+0C0AFD60 lantern_alpha stg15
+0C0AFF48 lantern_put stg15
+0C0B01B0 cloth_put stg15
+0C0B02BA obj_uv_move stg15
+0C0B038C obj_uv_get stg15
+0C0B0414 obj_uv_put stg15
+0C0B0494 water_init stg15
+0C0B053C water_move stg15
+0C0B06D4 obj_tex_get stg15
+0C0B0722 obj_tex_set stg15
+0C0B0774 stg15_wall_max
+0C0B079C stg15_wall_get
+0C0B080E stg15_floor_kind
+0C0B0858 land_ck stg15
+0C0B08C4 firefly_main stg15
+0C0B0BB0 firefly_big stg15
+0C0B10B4 firefly_init stg15
+0C0B170C obj_two_side stg15
+0C0B1778 stg16_init
+0C0B1E28 stg16_main
+0C0B22A8 trnsl_put stg16
+0C0B2484 fence_init stg16
+0C0B2530 fence_main stg16
+0C0B2AD0 fence_put stg16
+0C0B2CAC walk_put stg16
+0C0B2DCC tree_put stg16
+0C0B2E80 water_move stg16
+0C0B313C stg16_floor_kind
+0C0B3182 water_y stg16
+0C0B3188 obj_tex_get stg16
+0C0B31D6 obj_tex_set stg16
+0C0B3228 obj_uv_move stg16
+0C0B3296 obj_uv_get stg16
+0C0B331E obj_uv_put stg16
+0C0B33B6 land_ck stg16
+0C0B33F4 stg17_init
+0C0B3474 stg17_main
+0C0B37A4 stg17_sign stg17
+0C0B39A8 stg17_lamp stg17
+0C0B3CE4 stg17_dummy
+0C0B3D04 stg17_light stg17
+0C0B3DC0 stg18_init
+0C0B41DC stg18_main
+0C0B48D8 stg18_tex_step stg18
+0C0B4978 stg18_fog stg18
+0C0B4AA8 rain_put stg18
+0C0B4BA8 obj_repeat_set
+0C0B4C54 flash_main stg18
+0C0B4D90 stg18_burst
+0C0B4EE4 stg18_spark_init
+0C0B4F80 stg18_spark_main
+0C0B503E stg18_flare
+0C0B51A4 ash_init stg18
+0C0B528C dusk_light stg18
+0C0B533A scene_blossom stg18
+0C0B54E4 scene_crag stg18
+0C0B55E8 scene_main stg18
+0C0B5894 stg19_init
+0C0B5898 stg19_main
+0C0B589C stg20_init
+0C0B5CFA stg20_main
+0C0B6220 obj_anim stg20
+0C0B62A2 side_set stg20
+0C0B63BC bay_draw stg20
+0C0B65D4 run_draw stg20
+0C0B66AE side_draw stg20
+0C0B675A pillar_draw stg20
+0C0B67FC tube_replay stg20
+0C0B69DE tube_ck stg20
+0C0B6C20 burst_main stg20
+0C0B6D32 smoke_draw stg20
+0C0B6EA2 flash_draw stg20
+0C0B6FBA chip_init stg20
+0C0B71C8 chip_main stg20
+0C0B73EC spark_init stg20
+0C0B75DC spark_main stg20
+0C0B7754 post_set stg20
+0C0B7B90 light_draw stg20
+0C0B7C84 stg_spot_init stg20
+0C0B7E76 front_draw stg20
+0C0B7F34 stg21_init
+0C0B8000 stg21_main
+0C0B8790 sky_main stg21
+0C0B88DC rail_replay stg21
+0C0B8D28 rail_ck stg21
+0C0B90F4 burst_main stg21
+0C0B91C0 piece_init stg21
+0C0B92C4 piece_main stg21
+0C0B93D4 chip_init stg21
+0C0B94F8 chip_main stg21
+0C0B95E6 smoke_init stg21
+0C0B975C smoke_main stg21
+0C0B98B0 stg21_fog stg21
+0C0B9A02 air_main stg21
+0C0B9AD8 stg22_init
+0C0B9B9A stg22_main
+0C0B9BC4 stg22_none
+0C0B9C24 stg22_burst
+0C0BA138 stg22_sky
+0C0BA280 stg22_flower
+0C0BA434 sky_tex_set stg22
+0C0BA474 stg22_trunk
+0C0BA8CC stg22_bit
+0C0BA92C bit_init stg22
+0C0BAAA2 bit_main stg22
+0C0BAB4A stg22_fly
+0C0BAB5C stg22_fly_init
+0C0BAB68 fly_init stg22
+0C0BAC54 stg22_fly_start
+0C0BACEA stg22_fly_end
+0C0BACF6 fly_move stg22
+0C0BAFFC fly_draw stg22
+0C0BB060 stg22_sun
+0C0BB82A cut_move stg22
+0C0BB9CE stg22_fan
+0C0BBC30 fan_set stg22
+0C0BBD40 ring_put stg22
+0C0BBEDC cut_draw stg22
+0C0BC0FC dust_set stg22
+0C0BC194 dust_main stg22
+0C0BC3CC stg23_init
+0C0BC406 stg23_main
+0C0BC480 stg23_poster stg23
+0C0BC5A4 stg23_desert stg23
+0C0BC714 stg23_fog stg23
+0C0BC79C stg23_flare stg23
+0C0BCDB4 stg24_init
+0C0BCF04 stg24_main
+0C0BD0FE side_draw stg24
+0C0BD1FC turn_draw stg24
+0C0BD300 wall_draw stg24
+0C0BD6AA lamp_draw stg24
+0C0BD976 bolt_init stg24
+0C0BDA68 bolt_main stg24
+0C0BE04C bolt_set stg24
+0C0BE134 bolt_put stg24
+0C0BE18C bolt_line stg24
+0C0BE364 flash_main stg24
+0C0BE574 arc_main stg24
+0C0BEA78 arc_set stg24
+0C0BF2EE obj_tex_get stg24
+0C0BF33C obj_tex_set stg24
+0C0BF39C stg25_init
+0C0BF3C0 stg25_main
+0C0BF3E0 stg26_init
+0C0BF404 stg26_main
+0C0BF424 stg27_init
+0C0BF744 stg27_main
+0C0BFC2E stg27_tex_step stg27
+0C0BFCFE stg27_fog stg27
+0C0BFE04 flake_init stg27
+0C0BFE84 flake_main stg27
+0C0BFFD4 stg27_fall stg27
+0C0C0062 stg27_fall_ck stg27
+0C0C0066 stg27_uv stg27
+0C0C0118 puff_main stg27
+0C0C050C stg28_init
+0C0C087C stg28_main
+0C0C0CEC stg28_tex_step stg28
+0C0C0D84 stg28_fog stg28
+0C0C0E28 leaf_init stg28
+0C0C0ECE leaf_main stg28
+0C0C1094 stg28_shadow stg28
+0C0C1104 stg29_init
+0C0C119C stg29_main
+0C0C1298 stg29_room stg29
+0C0C14C4 stg29_beam
+0C0C1614 stg29_lamp stg29
+0C0C16EC stg29_swing stg29
+0C0C18E4 stg29_shine stg29
+0C0C1988 stg29_flare stg29
+0C0C1ED0 stg29_fog stg29
+0C0C1F5A stg29_uv stg29
+0C0C1FF2 smoke_init stg29
+0C0C20D8 smoke_main stg29
+0C0C2254 chip_init stg29
+0C0C2350 chip_main stg29
+0C0C249C ring_init
+0C0C24F6 ring_clear
+0C0C253E ring_get water
+0C0C2578 ring_free water
+0C0C2634 ring_set water
+0C0C2688 ring_move
+0C0C26D8 ring_draw
+0C0C2780 ring_pl_set
+0C0C28E2 water_ck_all water
+0C0C2904 splash_init
+0C0C296E splash_clear
+0C0C299E splash_get water
+0C0C29D8 splash_free water
+0C0C2A96 splash_set water
+0C0C2B28 splash_move
+0C0C2BC4 splash_draw
+0C0C2D4C drop_init
+0C0C2D7A drop_clear
+0C0C2D9C drop_get water
+0C0C2DD6 drop_free water
+0C0C2E88 drop_set water
+0C0C2F90 drop_move
+0C0C30E8 drop_draw
+0C0C3198 water_pl_set
+0C0C357C high_put water
+0C0C35E6 high_get water
+0C0C3638 water_high_clear
+0C0C368C water_bone_clear
+0C0C36FC water_high_set
+0C0C378E water_bone_high
+0C0C37C6 water_y_set
+0C0C37CE water_y_0 water
+0C0C37D2 water_ring_set
+0C0C37DA water_ck_set
+0C0C3800 puff_init
+0C0C3978 puff_clear
+0C0C39C2 puff_get puff
+0C0C3A00 puff_free puff
+0C0C3AA6 puff_set
+0C0C3B06 puff_move
+0C0C3B94 puff_draw
+0C0C3D9C puff_pl_set
+0C0C41E8 puff_ck_set
+0C0C41F0 puff_floor_ck puff
+0C0C421E puff_blend_set
+0C0C423C sway_clear
+0C0C4254 sway_set
+0C0C4462 sway_reset
+0C0C4472 sway_reset_keep
+0C0C44A8 alt_set plsway
+0C0C4570 sphere_set plsway
+0C0C45E0 vtx_pos_set plsway
+0C0C4638 sway_main
+0C0C4A30 sway_main_wait
+0C0C4CA0 link_floor plsway
+0C0C4D36 rope_set plsway
+0C0C4DDE rope_reset plsway
+0C0C4FB2 rope_main plsway
+0C0C531C link_hit plsway
+0C0C5490 hit_box plsway
+0C0C55B6 hit_round plsway
+0C0C56CE hit_pole plsway
+0C0C5780 hit_ball plsway
+0C0C57DE hit_oval plsway
+0C0C5856 norm_calc plsway
+0C0C59C4 rope_put plsway
+0C0C5D20 rope_skin_put plsway
+0C0C6032 cloth_vtx_set plsway
+0C0C6140 cloth_vtx_copy
+0C0C61E8 vtx_list_set plsway
+0C0C629A cloth_set plsway
+0C0C651E cloth_reset plsway
+0C0C6CCC cloth_main plsway
+0C0C769E link_hit2 plsway
+0C0C7880 hit_pole2 plsway
+0C0C7BF0 hit_ball2 plsway
+0C0C7CCC hit_oval2 plsway
+0C0C7E6E hang_set plsway
+0C0C7F3E hang_reset plsway
+0C0C804C hang_main plsway
+0C0C8F42 stg_water_y
+0C0C8FB0 stream_get plsway
+0C0C90DA sp_set plsway
+0C0C9190 sp_main plsway
+0C0C924C fit_set plsway
+0C0C929E fit_main plsway
+0C0C994C ang_near
+0C0C99F8 wing_mode_set
+0C0C9A50 wing_set plsway
+0C0C9B50 wing_main plsway
+0C0CA572 lid_set
+0C0CA5B0 lid_main plsway
+0C0CA840 trail_set
+0C0CA87C trail_reset plsway
+0C0CA8C8 trail_main plsway
+0C0CAEC0 hold_set
+0C0CAEC4 hold_main plsway
+0C0CAF78 demo_set
+0C0CAF80 demo_main plsway
+0C0CB1AE sway_redraw
+0C0CB22C flag_set
+0C0CB398 flag_move
+0C0CB8F8 flag_init
+0C0CB924 flag_main
+0C0CBB6C pl_draw_task
+0C0CBC14 slot_ck pldraw
+0C0CBD98 waiter_draw pldraw
+0C0CBE06 tag_draw_ck
+0C0CBE18 model_num_get
+0C0CBE26 model_tex_get
+0C0CBE64 strip_color_get pldraw
+0C0CBEC2 strip_color_set pldraw
+0C0CBF7E model_color_set
+0C0CBFF0 model_color_set_one
+0C0CC044 model_strip_color_set
+0C0CC11C model_cull_off
+0C0CC198 slot_draw_init
+0C0CC1F0 slot_draw_reset
+0C0CC244 slot_draw_set
+0C0CC2C8 part_set plset
+0C0CC54C slot_draw_end
+0C0CC568 pl_put
+0C0CC612 bone_put
+0C0CC6FA eye_put
+0C0CC7B0 env_draw
+0C0CC920 env_put plput
+0C0CC9AC chr_shine_set
+0C0CC9C0 tex_swap_main
+0C0CCB7A tex_swap_set
+0C0CCC98 hand_shine_ck plput
+0C0CCDF8 morph_init
+0C0CCED0 morph_file_clear
+0C0CCF28 morph_file_set
+0C0CCFBA morph_chr_ck plmorph
+0C0CD1C4 morph_main
+0C0CD704 morph_none_init
+0C0CD708 morph_none_main
+0C0CD70C morph_none_draw
+0C0CD73C face_part_init
+0C0CD878 face_main
+0C0CDBD6 face_draw
+0C0CDD38 mouth_init
+0C0CDE24 mouth_main
+0C0CE166 mouth_draw
+0C0CE2C8 bust_main
+0C0CE308 bust_draw
+0C0CE426 hand_init
+0C0CE4C4 hand2_init
+0C0CE5B8 hand_main
+0C0CE714 hand2_main
+0C0CE8A8 hand_put plmorph
+0C0CEA42 hand_draw
+0C0CEADE hand2_draw
+0C0CEB7C wrist_put plmorph
+0C0CED1C wrist_draw
+0C0CED44 wrist2_draw
+0C0CED80 elbow_main
+0C0CEF08 elbow2_main
+0C0CF090 elbow_draw
+0C0CF0FC elbow2_draw
+0C0CF16A face_set
+0C0CF1D6 face_move_ck plmorph
+0C0CF266 face_next plmorph
+0C0CF6FC hand_shape_set
+0C0CF7CC hand_next plmorph
+0C0CF90C blink_set
+0C0CF91C face_one_set
+0C0CF984 ofs_tbl_set
+0C0CF9BA ofs_tbl2_set
+0C0CFA08 ofs_list_set
+0C0CFA48 vtx_move
+0C0CFA92 vtx_pack_move
+0C0CFAD8 vtx_pack_blend
+0C0CFB3E vtx_pack_set
+0C0CFB72 vtx_pack_add
+0C0CFBB4 bounce_init
+0C0CFD04 bounce_main
+0C0CFD68 bounce_move bounce
+0C0CFF3C bounce_pos bounce
+0C0D0158 bounce_end
+0C0D0170 chr_color_set
+0C0D0CA8 pose_eff_init
+0C0D0CD0 pose_eff_reset
+0C0D0CFE pose_eff_clear
+0C0D0D06 eff_clear_all
+0C0D0D28 eff_clear poseeff
+0C0D0DFC pose_eff_shine_ck
+0C0D0E48 pose_eff_set
+0C0D0F40 pose_eff_main
+0C0D1054 eff_draw
+0C0D14BC eff_in_draw
+0C0D1786 eff_shine_draw
+0C0D17AC eff_in_set
+0C0D1E8E eff_in_move
+0C0D1FCC eff_in_step
+0C0D228A eff_bit_set
+0C0D2E2C eff_move
+0C0D310C eff_step
+0C0D3516 eff_shine_ck
+0C0D352E pose_eff_shine_get
+0C0D356C pose_eff_shine_put
+0C0D35BC eff_bubble
+0C0D3A3C shadow_init
+0C0D3A48 shadow_level_set
+0C0D3B44 shadow_put
+0C0D4026 shadow_pos
+0C0D4052 shadow_pos_floor
+0C0D4092 shadow_pos_wall
+0C0D413C shadow_joint_put
+0C0D41B6 shadow_limb_put
+0C0D4260 env_part_set
+0C0D42C2 env_part_clear
+0C0D42E6 env_part_put
+0C0D4678 env_part_draw
+0C0D46F8 partner_pose_give partner
+0C0D4912 partner_init
+0C0D4926 partner_main
+0C0D4966 partner_draw
+0C0D49E0 partner_same_set partner
+0C0D4AA4 partner_other_set partner
+0C0D4B28 partner_leave_set
+0C0D4B46 partner_in_set
+0C0D4B6A partner_throw_set
+0C0D4BA4 partner_stay_set
+0C0D4C14 partner_end
+0C0D4D02 partner_take partner
+0C0D4D66 partner_end_set
+0C0D4DA2 partner_turn
+0C0D4E3C partner_start partner
+0C0D4EA4 partner_mot_start partner
+0C0D4FCC partner_script partner
+0C0D5452 partner_face
+0C0D545C partner_hand partner
+0C0D54B4 partner_mot_set partner
+0C0D56A4 partner_mot_play partner
+0C0D597E tag_curve_run partner
+0C0D5AC4 tag_joint_get
+0C0D5AF0 partner_waist_clear partner
+0C0D5B1A partner_step partner
+0C0D5C24 partner_skel_set partner
+0C0D5CA0 partner_limb_to_set partner
+0C0D5E04 partner_trunk_set partner
+0C0D5EB0 partner_limb_init partner
+0C0D5FA0 partner_limb_set partner
+0C0D6B10 partner_count partner
+0C0D6BB2 partner_mot_end partner
+0C0D6C68 tone_set
+0C0D6C8C tone_scene_set
+0C0D6CB0 tone_scene_end
+0C0D6D90 tone_clear
+0C0D6DC0 tone_chr_set
+0C0D6E0E tone_init
+0C0D6EEE tone_put_all
+0C0D6F1C tone_put
+0C0D6FB0 tone_put_color skintone
+0C0D7098 hud_task
+0C0D7114 spr_game_init
+0C0D71D8 spr_game_make
+0C0D7420 spr_game_etc_init
+0C0D7450 spr_select_init
+0C0D7682 spr_demo_make
+0C0D79B6 spr_demo_init
+0C0D79CE spr_ending_init
+0C0D7A3A spr_font_init
+0C0D7A48 efc_blend_init
+0C0D7AA0 hud_init hud
+0C0D7CEE copyright_init hud
+0C0D7D1E copyright_draw hud
+0C0D7DB4 unk_0C0D7DB4 hud
+0C0D7E36 num_str
+0C0D7E36 num_str hud
+0C0D7EE4 credit_init hud
+0C0D7F2C credit_draw hud
+0C0D8BC8 hud_draw hud
+0C0D8CCC title_draw hud
+0C0D9130 unk_0C0D9130
+0C0D9190 spr_anim_init
+0C0D92AE spr_anim_draw
+0C0D9532 spr_anim_set
+0C0D9654 spr_anim_end
+0C0D9696 spr_anim_move
+0C0D9794 spr_anim_stop
+0C0D97D0 hud_reset
+0C0D9868 unk_0C0D9868
+0C0D986C unk_0C0D986C
+0C0D9870 unk_0C0D9870
+0C0D9874 replay_time_set hud
+0C0D98CA box_mtx_set
+0C0D99EC fix_obj_make
+0C0D9BE4 hud_item_init
+0C0D9C46 unk_0C0D9C46
+0C0D9C4A unk_0C0D9C4A
+0C0D9C4E hud_dummy
+0C0D9C6C hud_game_draw
+0C0D9F98 hud_game_init
+0C0D9FA4 hud_game_reset
+0C0DA190 life_init
+0C0DA28C try_num_set
+0C0DA34C life_disp
+0C0DB1E4 time_init
+0C0DB214 time_disp
+0C0DB3F0 combo_msg_disp
+0C0DB770 near_msg_disp
+0C0DB9AC disp_near_hit
+0C0DBA50 stun_msg_disp
+0C0DBC96 disp_stun
+0C0DBD58 hit_msg_disp
+0C0DC3FC disp_hit
+0C0DC4D4 grip_msg_disp
+0C0DC78A hud_hold_set
+0C0DC7D6 hold_msg_disp
+0C0DC9E8 disp_hold
+0C0DCA88 win_mark_init
+0C0DCB4E win_mark_disp
+0C0DCCF2 win_row_init
+0C0DD0B8 clock_init
+0C0DD288 clock_disp
+0C0DD424 score_init
+0C0DD694 score_disp
+0C0DD96A point_disp
+0C0DDDC0 point_set
+0C0DDE20 chance_disp
+0C0DDFE0 chance_set
+0C0DE000 stage_no_init
+0C0DE1D0 announce_disp
+0C0DEE8C announce_time_set
+0C0DEEA0 msg_row_get
+0C0DEF0C bar_break_init
+0C0DF198 bar_break_set
+0C0DF1DE bar_break_disp
+0C0DF5D8 font_init
+0C0DFF22 text_color_set
+0C0DFF42 text_home
+0C0DFF56 text_size_set
+0C0DFF68 text_pos_set
+0C0DFF82 text_alpha_set
+0C0DFF8C text_z_set
+0C0DFFB0 text_put
+0C0E013C kana_pos_set
+0C0E0156 kana_put
+0C0E029C panel_put
+0C0E0330 staff_init
+0C0E03BE staff_draw
+0C0E05E4 rank_disp_init
+0C0E0628 rank_disp_main
+0C0E07BE rank_disp_end
+0C0E07F4 rank_time_draw
+0C0E0C24 rank_surv_draw
+0C0E1158 rank_chr_draw
+0C0E175C rank_pair_draw
+0C0E1B1A font_code
+0C0E1BC2 font_char
+0C0E1C2C font_spr_init
+0C0E1C68 font_pos_set
+0C0E1C74 font_pos_add
+0C0E1C88 font_step_set
+0C0E1C8E font_z_set
+0C0E1C94 font_alpha_set
+0C0E1CA2 rank_alpha_set
+0C0E1CF6 rank_alpha_set2
+0C0E1D96 font_scale_set
+0C0E1DD0 font_put
+0C0E1EA0 font_put_w
+0C0E1F3E font_width
+0C0E1F5A font_put_n
+0C0E2000 font_put_code
+0C0E20DC rank_count_put
+0C0E216A font_put_2
+0C0E2268 font_put_2b
+0C0E2330 font_num_put
+0C0E2426 font_num_put_dim
+0C0E2568 font_float_put
+0C0E2730 rank_win_put
+0C0E27EA face_init
+0C0E2884 face_put
+0C0E28F2 face_put2
+0C0E2962 rank_time_put
+0C0E2A94 rank_time_put2
+0C0E2B90 rank_time_put3
+0C0E2C48 rank_no_put
+0C0E2D94 line_init
+0C0E2DC4 line_put
+0C0E2DF0 line_put2
+0C0E2E1C line_put3
+0C0E2E48 title_init
+0C0E2E9C title_time_put
+0C0E2F28 title_surv_put
+0C0E2FB8 title_use_put
+0C0E3044 title_time_put2
+0C0E30F8 title_surv_put2
+0C0E3168 percent_put
+0C0E31DE and_put
+0C0E3284 bar_put
+0C0E3368 bar_put2
+0C0E3458 result_disp_init
+0C0E34E0 result_disp_main
+0C0E3516 result_disp_end
+0C0E3528 result_time_draw
+0C0E3726 rank_entry_draw
+0C0E37CC rank_entry_time_draw
+0C0E3CD4 rank_entry_surv_draw
+0C0E4678 result_surv_draw
+0C0E488C pair_sort
+0C0E48FC attract_task
+0C0E49DA attract_init
+0C0E4A30 attract_scene_set
+0C0E4A9C attract_next
+0C0E4C84 attract_logo
+0C0E4DC0 attract_view
+0C0E4EA2 attract_wait
+0C0E4EA6 attract_fight
+0C0E4ECC attract_movie
+0C0E4EFC attract_rank
+0C0E4F38 attract_coin_ck
+0C0E5014 attract_start_ck
+0C0E50EE demo_fight_start
+0C0E5230 demo_fight_end
+0C0E52EA movie_start
+0C0E5358 movie_task
+0C0E5408 movie_end
+0C0E54EC view_start
+0C0E56D0 rank_demo_init
+0C0E56D8 rank_demo_start
+0C0E57B4 rank_demo_main
+0C0E5896 rank_demo_end
+0C0E58B4 rank_kind_next
+0C0E592C rank_demo_time
+0C0E5950 rank_use_chr_set
+0C0E5A3C rank_use_pair_set
+0C0E5B20 view_task_start
+0C0E5B3E view_task_end
+0C0E5B80 dev_task
+0C0E5C88 dev_init devmenu
+0C0E5EA0 dev_work_init devmenu
+0C0E5F04 dev_frame_init
+0C0E5F74 main_scr devmenu
+0C0E6434 game_scr devmenu
+0C0E6534 game_menu_draw devmenu
+0C0E674E set_menu_init devmenu
+0C0E67D0 set_story_draw devmenu
+0C0E694C set_time_draw devmenu
+0C0E6B24 set_tag_draw devmenu
+0C0E6CE4 set_surv_draw devmenu
+0C0E6EA0 set_vs_draw devmenu
+0C0E7074 set_nation_draw devmenu
+0C0E71D8 snd_scr devmenu
+0C0E72F0 rank_scr devmenu
+0C0E7440 book_scr devmenu
+0C0E7552 mode_scr devmenu
+0C0E766A mode_word_main devmenu
+0C0E770C mode_draw devmenu
+0C0E790A set_put devmenu
+0C0E7A98 set_val_put devmenu
+0C0E7C8A snd_no_draw devmenu
+0C0E7D48 snd_sub_draw devmenu
+0C0E7E14 snd_test devmenu
+0C0E8078 speaker_draw devmenu
+0C0E814C bgm_vol_draw devmenu
+0C0E8230 voice_vol_draw devmenu
+0C0E8344 sys_vol_draw devmenu
+0C0E8434 se_vol_draw devmenu
+0C0E851C snd_default_draw devmenu
+0C0E8670 rank_menu_draw devmenu
+0C0E8858 rank_time_list devmenu
+0C0E8F8C rank_surv_list devmenu
+0C0E92B0 rate_draw devmenu
+0C0E94A4 rank_clear_draw devmenu
+0C0E94DC book_menu_draw devmenu
+0C0E96F0 game_count_draw devmenu
+0C0E99E4 time_count_draw devmenu
+0C0EA04C cpu_time_draw devmenu
+0C0EA474 vs_time_draw devmenu
+0C0EA870 stg_count_draw devmenu
+0C0EAA68 book_clear_draw devmenu
+0C0EAAA4 menu_main devmenu
+0C0EAC52 val_step devmenu
+0C0EAC9A num_main devmenu
+0C0EAE08 item_put devmenu
+0C0EAF0A cursor_put devmenu
+0C0EAFC4 chr_use_draw devmenu
+0C0EB1E8 pair_use_draw devmenu
+0C0EB430 rate_calc devmenu
+0C0EBBC8 rate_all_draw devmenu
+0C0EBD00 rate_chr_draw devmenu
+0C0EBE8C rate_pair_draw devmenu
+0C0EC522 num_put devmenu
+0C0EC664 sec_put devmenu
+0C0EC82C frame_put devmenu
+0C0EC960 rate_put devmenu
+0C0ECA32 confirm_main devmenu
+0C0ECB08 back_color_main devmenu
+0C0ECC7E secret_name_ck
+0C0ECDB0 secret_name_ck_one
+0C10C8A0 fsca_sin
+0C10C8C0 fsca_cos
+0C10C8E0 mtx_mul2
+0C10C940 mtx_load_pref
+0C10C980 mtx_load_d
+0C10C9A0 mtx_store_d
+0C10C9C0 mtx_load
+0C10CA00 mtx_mul_store
+0C10CA80 mtx_store
+0C10CAC0 mtx_load_gbr
+0C10CB00 mtx_list_set
+0C10CB0C mtx_list_mul
+0C10CB60 mtx_mul_pref
+0C10CBA0 mtx_mul
+0C10CBE0 mtx_mul_d
+0C10CC20 vec_turn_unit
+0C10CC40 fsrra_rsqrt
+0C10CC60 vec_normal
+0C10CCC0 vec_calc_n
+0C10CCE0 vec_turn_n
+0C10CD00 vec_mix_unit
+0C10CD40 vec_sub_unit
+0C10CD80 vec_add_scale
+0C10CDC0 vec_add
+0C10CDE0 mtx_mix
+0C10CE40 vec_normal2
+0C10CEA0 mtx_load_top
+0C10CEE0 vec_scale
+0C10CF00 vec_scale_to
+0C10CF20 vec_set_length
+0C10CF40 vec_set_length_to
+0C10CF60 obj_put_lit_a
+0C10CF80 obj_put_lit
+0C10D080 obj_put
+0C10D0A0 obj_put_a
+0C10D140 mtx_load33
+0C10D160 mtx_store33
+0C10D180 mtx_rot_x
+0C10D1C0 mtx_rot_y
+0C10D200 mtx_rot_z
+0C10D240 mtx_move_y
+0C10D260 vec_set_ang
+0C10D2A0 mtx_load_calc
+0C10D2C0 mtx_load_turned
+0C10D300 mtx_copy
+0C10D360 mtx_copy_load
+0C10D3A0 mtx_scale_xy
+0C10D3E0 swing_pos_set
+0C10D460 vec_ofs
+0C10D4A0 vec_follow
+0C10D500 vec_step
+0C10D540 vec_calc_xyz
+0C10D560 vec_calc_self
+0C10D580 vec_calc
+0C10D5C0 vtx_mix
+0C10D620 vtx_mix2
+0C10D6A0 vtx_add
+0C10D6E0 vtx_copy
+0C10D720 fatan2
+0C10D7C0 fatan
+0C10D860 xyz_length
+0C10D880 cache_invalidate
+0C10D8C0 cache_purge
+0C10D900 cache_write_back
+0C10D920 vec_look_ang
+0C10D960 obj_put_ml_a
+0C10D980 obj_put_ml
+0C10DA80 obj_put_ml_unlit
+0C10DB20 vec_outer
+0C12D020 pad_info
+0C13C0DC palette_busy
+0C13C0E0 fog_busy
+0C13C0E4 rts_print
+0C13C0E8 rts_draw0
+0C13C0EC rts_draw1
+0C13C0F0 rts_draw2
+0C13C0F4 rts_draw3
+0C13C0F8 rts_draw4
+0C13C0FC rts_draw5
+0C13C100 rts_draw6
+0C13C104 rts_draw7
+0C13C108 rts_draw8
+0C13C10C rts_draw9
+0C13C110 unk_flag
+0C13C114 backup_error
+0C13C118 pad_buf
+0C13C120 boot_mes
+0C13C13C led_tbl
+0C13C1BC voice_file
+0C13C204 voice_cmd
+0C13C24C talk_file
+0C13C2E4 voice_patch
+0C13C300 bgm_file
+0C13C394 bgm_cmd
+0C13C428 bgm_loop
+0C13C4BC voice_se
+0C13C4E0 file_tbl
+0C13D890 setting_tbl
+0C13D908 rank_time_att_def
+0C13D9F8 rank_b_def
+0C13DAE8 rank_tag_def
+0C13DBD8 rank_surv_def
+0C13DCC8 tag_pair_no
+0C13DCDA tag_pair
+0C13DD60 md_adr
+0C13DD70 mot_adr
+0C13DD80 stg_pair
+0C13DDA9 chr_sel_no
+0C13DDFC start_check_cnt
+0C13DE00 dbg_msg
+0C13E110 file_name
+0C13E82C chr_file
+0C13ED3C stg_file
+0C13EE32 chr_file_scene
+0C13F342 ep_file
+0C13F3D4 chr_tex_ofs
+0C13F3EC chr_adr
+0C13F43C stg_adr
+0C13F44C ep_ofs
+0C13F524 ep_use
+0C13F6D4 conte_load_tbl
+0C152848 conte_tbl
+0C152974 conte_place
+0C1537FC conte_look
+0C153DF0 conte_spr
+0C154A98 conte_spr_to
+0C155028 gaze_point
+0C155070 conte_path
+0C155074 ending_scene_tbl
+0C155084 name_entry_y
+0C1550AC name_default
+0C1550B4 costume_num_tbl
+0C1550CB chr_ng
+0C1550D3 chr_order
+0C1550DF costume_std
+0C1550E9 costume_kasumi
+0C1550F4 costume_list
+0C155150 chr_rival
+0C155168 sel_stg
+0C15517C mode_name
+0C155188 mode_no_tbl
+0C15518C chr_name
+0C1551E8 costume_num_tbl2
+0C1551FF costume_num_max
+0C155218 mode_tex
+0C155228 mode_word_tex
+0C155230 cur_tex
+0C155238 costume_tex
+0C155260 face_tex
+0C1552BC name_tex
+0C155318 name_w
+0C155374 name_tex_w
+0C1553D0 prof_tex_j
+0C1553FE prof_tex_e
+0C15542C stand_clip
+0C155488 pose_clip
+0C1554E4 stg_tex_no
+0C15558C stg_name_tex
+0C155634 stg_name
+0C1556DC stg_clip
+0C155784 stg_another
+0C155804 step_limit
+0C155810 pose_motion
+0C155940 rule_off
+0C155942 life_tbl
+0C15594E appeal_move
+0C1559E0 score_tbl
+0C1559F0 level_tbl
+0C155A1C level_tag
+0C155A34 level_surv
+0C155AA2 life_max_tbl
+0C155AAE time_tbl
+0C155AB3 win_tbl
+0C155AB8 story_opp
+0C155B36 story_cand
+0C155C32 tag_opp_tbl
+0C155C3E opp_tbl
+0C155C4A chr_bgm
+0C155C61 story_scene_tbl
+0C155E28 scene_list
+0C155F42 story_stage
+0C155F9D story_stage_cand
+0C156012 tag_stage
+0C156019 time_stg
+0C15601E time_stage
+0C156021 vs_stage
+0C156037 chr_story_no
+0C156044 start_place
+0C156204 start_place_no
+0C15636C poly_std
+0C1563CC poly_tina
+0C15642C poly_kasumi
+0C15648C poly_ayane
+0C1564EC poly_leifang
+0C15654C poly_helena
+0C1565AC poly_cost
+0C156608 poly_stage
+0C156680 shine_chr
+0C158648 shine_pose_tbl
+0C1586A4 chr_select_light
+0C1588CC nml_cmd_tbl
+0C159528 mlt_cmd_tbl
+0C1622B8 mlt_slot
+0C1622D8 chr_light_tbl
+0C162500 beam_vtx screen
+0C162E90 view_color_tbl screen
+0C1633D0 smoke_no screen
+0C16349C stg_tex_tbl texdraw
+0C163540 tv_key texdraw
+0C163640 seq_script_a
+0C16365A seq_script_b
+0C163698 getup_tbl
+0C1636E8 zack_list
+0C1636EA tina_list
+0C1636EE jannlee_list
+0C1636F0 ein_list
+0C1636F2 hayabusa_list
+0C1636F4 kasumi_list
+0C1636F6 genfu_list
+0C1636F8 helena_list
+0C1636FA leon_list
+0C1636FC bass_list
+0C1636FE raidou_list
+0C163700 leifang_list
+0C163702 ayane_list
+0C163704 bankotsu_list
+0C163708 chr_move_list
+0C163750 jannlee_list2
+0C163754 chr_move_list2
+0C16379C ryu_turn_list
+0C164C20 cmd_place_tbl
+0C1656E0 free_move_list
+0C1657CC chr_free_move_tbl
+0C165814 chr_free_move_top
+0C165888 free_way_tbl
+0C16589C free_way_tbl2
+0C1658D8 free_way_dir
+0C1658F8 free_way_lever
+0C165A50 com_common_script
+0C165C18 com_common_list
+0C165C40 com_throw_tbl
+0C165C64 com_down_move
+0C165C88 com_tag_throw
+0C165CAC com_tag_throw2
+0C165CD0 com_tag_throw3
+0C165CF4 com_ca_rate
+0C166224 com_level_tbl
+0C166238 com_level_demo
+0C1664C0 near_move
+0C1665D4 turn_list
+0C16660C keep_list
+0C166638 dash_list
+0C16665C away_list
+0C166680 opp_taken_list
+0C1666D0 turned_list
+0C1666E8 throw_next_list
+0C16679C thrown_high_list
+0C1667B4 guard_list
+0C1667C0 chr_back_ang
+0C166878 stun_fall_move
+0C1668D8 stun_react_move
+0C166938 stun_edge_move
+0C168B98 wall_move
+0C168BF4 wall_react
+0C168F6C tag_throw
+0C168FC8 tag_throw2
+0C169024 tag_throw3
+0C169080 tag_throw_over
+0C169138 throw_wall_tbl
+0C169570 thrown_edge_list
+0C1695F0 react_ko
+0C169608 att_two_list
+0C169638 foot_list
+0C169648 flown_list
+0C16966C down_motion
+0C1696B8 turn_motion
+0C1696D6 pose_swap_tbl
+0C1696DE chr_woman
+0C1696F6 woman_move
+0C169768 throw_catch_tbl
+0C16977C throw_ok_tbl
+0C1698CC izuna_list
+0C169900 thrown_air_list
+0C169914 att_grab_list
+0C16999C throw_loose
+0C1699E4 getup_ang
+0C169A04 edge_moves
+0C169AA4 ein_jump_list
+0C169AAC thrown_wall_list
+0C169AB4 throw_room
+0C169B20 throw_room2
+0C169B50 hold_ang
+0C169B70 hold_away_move
+0C169CA4 pose_common
+0C169CB2 zack_win
+0C169CCA tina_win
+0C169CD2 jannlee_win
+0C169CEA ein_win
+0C169CF6 hayabusa_win
+0C169D06 kasumi_win
+0C169D16 genfu_win
+0C169D26 helena_win
+0C169D42 leon_win
+0C169D4E bass_win
+0C169D56 leifang_win
+0C169D72 ayane_win
+0C169D96 boss_win
+0C169D9A other_win
+0C169DA0 chr_win
+0C169DFC bass_tina_pose
+0C169E0A tina_bass_pose
+0C169E18 kasumi_com_pose
+0C169E28 win_chr
+0C169E48 zack_streak
+0C169E74 tina_streak
+0C169EA0 jannlee_streak
+0C169ECC ein_streak
+0C169EF8 hayabusa_streak
+0C169F20 kasumi_streak
+0C169F38 genfu_streak
+0C169F68 helena_streak
+0C169F98 leon_streak
+0C169FC4 bass_streak
+0C169FE8 leifang_streak
+0C16A018 ayane_streak
+0C16A048 boss_streak
+0C16A054 other_streak
+0C16A058 chr_streak
+0C16A0B4 zack_story
+0C16A0D4 tina_story
+0C16A0F0 jannlee_story
+0C16A110 ein_story
+0C16A130 hayabusa_story
+0C16A150 kasumi_story
+0C16A170 genfu_story
+0C16A190 helena_story
+0C16A1B0 leon_story
+0C16A1D0 bass_story
+0C16A1EC leifang_story
+0C16A20C ayane_story
+0C16A22C other_story
+0C16A230 chr_story
+0C16A28C zack_retry
+0C16A2AC tina_retry
+0C16A2C8 genfu_retry
+0C16A2E8 helena_retry
+0C16A308 leon_retry
+0C16A328 bass_retry
+0C16A344 leifang_retry
+0C16A364 chr_retry
+0C16A3C0 tag_appear_common
+0C16A3D0 zack_tag_appear
+0C16A400 tina_tag_appear
+0C16A430 jannlee_tag_appear
+0C16A450 ein_tag_appear
+0C16A470 hayabusa_tag_appear
+0C16A490 kasumi_tag_appear
+0C16A4B0 genfu_tag_appear
+0C16A4D0 helena_tag_appear
+0C16A500 leon_tag_appear
+0C16A530 bass_tag_appear
+0C16A560 leifang_tag_appear
+0C16A590 ayane_tag_appear
+0C16A5B0 boss_tag_appear
+0C16A5C0 other_tag_appear
+0C16A5D0 chr_tag_appear
+0C16A62C tag_win_common
+0C16A63C zack_tag_win
+0C16A66C tina_tag_win
+0C16A6AC jannlee_tag_win
+0C16A6DC ein_tag_win
+0C16A71C hayabusa_tag_win
+0C16A74C kasumi_tag_win
+0C16A76C genfu_tag_win
+0C16A78C helena_tag_win
+0C16A7BC leon_tag_win
+0C16A7EC bass_tag_win
+0C16A81C leifang_tag_win
+0C16A85C ayane_tag_win
+0C16A87C boss_tag_win
+0C16A88C other_tag_win
+0C16A89C chr_tag_win
+0C16A8F8 partner_win
+0C16A926 partner_other_side
+0C16A94A rise_move
+0C16A95C tag_lose_common
+0C16A96C stg07_land
+0C16A98C stg00_land
+0C16A9AC stg10_land
+0C16A9FC stg12_land
+0C16AA3C stg15_land
+0C16AA7C stg20_land
+0C16AA9C stg_edge
+0C16AB50 fall_damage
+0C16ABA0 stg13_side
+0C16ABD0 stg15_side
+0C16AC10 stg26_side
+0C16AC30 stg18_side
+0C16AC70 stg21_side
+0C16ACC8 stg24_side
+0C16ACD8 stg15_rim
+0C16AD08 stg00_line
+0C16AD28 stg10_line
+0C16AD48 stg15_line
+0C16AD78 stg15_line2
+0C16AD88 stg26_line
+0C16ADA8 stg20_line
+0C16ADE8 stg21_line0
+0C16AE08 stg21_line1
+0C16AE38 stg21_line2
+0C16AE48 stg12_rail
+0C16AE78 rail_shape
+0C16AE9C wall_shape
+0C16AEB4 edge_react
+0C16AEE4 edge_fall_react
+0C16AEF4 throw_next
+0C16B86C cmd_list_tbl
+0C16B8F0 move_act_tbl
+0C16D9A0 counter_frames
+0C16D9A4 down_att_fall
+0C16D9A8 chr_rate
+0C16DA04 chr_rate2
+0C16DA08 chr_rate3
+0C16DA10 move_time_list
+0C16DA7C move_time_list2
+0C16DAD8 ukemi_time
+0C16DADA pose_tbl
+0C16DD5C round_fast
+0C16DDAC round_normal
+0C16DDFC round_slow
+0C16DE4C round_tbl
+0C16DEA8 drop_center
+0C16DEB4 drop_center_r
+0C16DEB8 drop_center2
+0C16DEC4 drop_center2_r
+0C16DEC8 apart_spd
+0C16DED0 body_rate_old
+0C16DED8 apart_add
+0C16DEDC fly_data
+0C16E548 fly_fall
+0C16E598 knock_att
+0C16E5F8 knock_att2
+0C16E658 knock_same
+0C16E6B8 knock_tbl
+0C16E6C4 jump_data
+0C16E70C jump_fall
+0C16E724 chr_light
+0C16E780 fly_height
+0C16E7DC chr_build
+0C16E7F4 build_push
+0C16E818 push_data
+0C16ED58 push_data2
+0C16EE58 push_first
+0C16EE5C tag_thrown_move plmotion
+0C16EEA4 stand_part
+0C16EEB6 act_part
+0C16EEC8 getup_part
+0C16EEDA crouch_part
+0C16F5A0 body_part_tbl
+0C16F6E8 touch_part_tbl
+0C16F714 hold_pose
+0C16F7A0 hold_pose_l
+0C16F82C stand_pose
+0C16F8B8 stand_pose_l
+0C16F944 crouch_pose
+0C16F9D0 crouch_pose_l
+0C16FA5C pose_joint
+0C16FA60 scene_link_tbl
+0C170600 skeleton_std
+0C1706B4 skeleton_tbl
+0C170728 chr_se1
+0C17080C chr_se2
+0C170858 chr_stance_ang
+0C170A08 pose_stance_ang
+0C170A20 joint_turn_tbl
+0C170A70 pose_chr
+0C170A84 bone_swap0
+0C170A93 bone_swap
+0C170AA4 chr_se
+0C170B7C chr_voice
+0C170C54 face_tbl
+0C170C64 mix_time_tbl
+0C170E6C gaze_hold
+0C171170 head_data
+0C1712A4 limb_bone
+0C1712E4 bone_same
+0C1712F4 kind_arg_set
+0C17135C near_round camkind
+0C1715CC cam_shake
+0C1715F0 cam_shake_num
+0C1C0B0C cam_clip
+0C1C0B34 camera_scene
+0C1C0C48 cam_ask_all2
+0C1C1B48 cam_ask_all
+0C1C6FD8 cam_ask_chr
+0C1C7038 cam_ask_hit
+0C1C7098 cam_ask_chr2
+0C1C7118 lie_place
+0C1C9F98 cam_place
+0C1C9FF8 cam_wall_react
+0C1CA290 stg_line
+0C1CA3E0 camera_line
+0C1CA408 appear_clip
+0C1CA654 cam_script
+0C1CA820 cam_path
+0C1CC2FC win_view
+0C1CC358 dat_adr hitmap
+0C1CC360 stg21_hit1 hitmap
+0C1D0AB8 stg21_hit2 hitmap
+0C1D5B78 stg21_hit3 hitmap
+0C1DBB3C stg03_gate hitmap
+0C1DBB7C stg15_edge hitmap
+0C1DBBCC spr_game_tex
+0C1DBD6C spr_game_etc_tex
+0C1DBDBC spr_select_tex
+0C1DC2BC spr_demo_tex
+0C1DC35C spr_ranking_tex
+0C1DC3EC spr_ending_tex
+0C1DC46C spr_end_etc_tex
+0C1DC4BC spr_test_tex
+0C1DC55C spr_font_tex
+0C1DC5EC spr_movie_tg_tex
+0C1DC61C spr_prof_j_tex
+0C1DC6EC spr_prof_e_tex
+0C1DC7BC spr_prof_etc_tex
+0C1DC7DC spr_movie_hi_tex
+0C1DC89C stg_env stg
+0C1DCA88 stg_main_tbl
+0C1DCB2C stg_init_tbl stg
+0C1DCBD0 wall_max_tbl stg
+0C1DCC74 wall_get_tbl stg
+0C1DCD18 wall_broken_tbl stg
+0C1DCDBC wall_break_tbl stg
+0C1DCE60 floor_kind_tbl stg
+0C1DCF04 stg_set_tbl stg
+0C1DCFA8 stg_get_tbl stg
+0C1DD04C wind_set stg
+0C1DD16C draw_no stg00
+0C1DD1EC trnsl_no stg00
+0C1DD2A8 trnsl2_no stg00
+0C1DD368 shadow_no stg00
+0C1DD440 lean_no stg00
+0C1DD478 lean2_no stg00
+0C1DD4B0 lean_xz stg00
+0C1DD520 slide_no stg00
+0C1DD55C step_no stg00
+0C1DD5B0 foot_no stg00
+0C1DD5C4 spot_pos stg00
+0C1DD5D0 dat_fix stg00
+0C1DDCEC item_obj stg02
+0C1DDD08 item_data stg02
+0C1DDD94 item_scale stg02
+0C1DDDD8 lamp_tbl stg02
+0C1DDE48 lamp2_tbl stg02
+0C1DDFE8 pane_no stg02
+0C1DDFFC pane_no2 stg02
+0C1DE010 draw_no stg02
+0C1DE0EC draw_no2 stg02
+0C1DE13C shard_no stg02
+0C1DE148 smoke_no stg02
+0C1DE238 spark_no stg02
+0C1DE260 room_box stg02
+0C1DE2A0 room_box2 stg02
+0C1DE2E0 light_ang_tbl stg02
+0C1DE2F4 pane_step stg02
+0C1DE330 pane_pos stg02
+0C1DE420 glow_pos stg02
+0C1DE510 room_pos stg02
+0C1DE540 room_light stg02
+0C1DE570 light_tbl stg03
+0C1DE5D0 draw_tbl stg03
+0C1DE860 far_tbl stg03
+0C1DEC10 shadow_no stg03
+0C1DECD4 no_shadow_no stg03
+0C1DED60 shaft_tbl stg03
+0C1DEDD0 ring_no stg03
+0C1DEE0C flame_no stg03
+0C1DEE28 beam_no stg03
+0C1DEE34 unused_no stg03
+0C1DEE48 flame_tex_no stg03
+0C1DEE80 flame_src_no stg03
+0C1DEEB8 flame_pos stg03
+0C1DEFB8 stg04_door
+0C1DF048 stg04_balcony
+0C1DF258 sea_frame stg05
+0C1DF298 fence_pos stg05
+0C1DF358 hall_pos stg05
+0C1DF398 window_pos stg05
+0C1DF3C8 turbine stg05
+0C1DF454 bolt_y stg05
+0C1DF460 pre_no2 stg05
+0C1DF470 pre_no stg05
+0C1DF5AC bolt_no stg05
+0C1DF5BC draw_no stg05
+0C1DF600 draw_no2 stg05
+0C1DF610 turbine_no stg05
+0C1DF624 floor_no stg05
+0C1DF648 fence_no stg05
+0C1DF6A8 fence_no2 stg05
+0C1DF708 sea_no stg05
+0C1DF718 cloud_no stg05
+0C1DF730 sky_no stg05
+0C1DF748 hall_no stg05
+0C1DF768 lamp_no stg05
+0C1DF788 wall_no stg05
+0C1DF7A8 window_no stg05
+0C1DF7B8 floor_no2 stg05
+0C1DF7F0 far_no stg05
+0C1DF83C smoke_no stg05
+0C1DF8B4 spark_no stg05
+0C1DF8D4 hall_off stg05
+0C1DF8EC room_dir stg09
+0C1DF91C gate_no stg09
+0C1DF954 shaft_no stg09
+0C1DF9F4 yard_no2 stg09
+0C1DFA14 yard_no3 stg09
+0C1DFA58 yard_no stg09
+0C1DFB04 exit_no stg09
+0C1DFB80 dat_adr stg09
+0C1DFB88 pane_no stg09
+0C1DFB9C pane_no2 stg09
+0C1DFBB0 shard_no stg09
+0C1DFBBC smoke_no stg09
+0C1DFCAC spark_no stg09
+0C1DFD54 pane_step stg09
+0C1DFDCC light_ang_tbl stg09
+0C1DFDE0 pane_pos stg09
+0C1DFED0 ride_up stg09
+0C1DFEDC ride_out stg09
+0C1DFEE8 ride_end stg09
+0C1DFEF4 ride_next stg09
+0C1DFF00 lift_pos stg09
+0C1E1A64 mode_time stg14
+0C1E1A74 seq_start0 stg14
+0C1E1A78 seq_start1 stg14
+0C1E1A7C seq_start2 stg14
+0C1E1A80 seq_start3 stg14
+0C1E1A84 seq_loop0 stg14
+0C1E1A8A seq_loop1 stg14
+0C1E1ABC seq_loop2 stg14
+0C1E1AEE seq_loop3 stg14
+0C1E1BC8 key_pos stg14
+0C1E200C key_tbl stg14
+0C1E2234 morph_tri stg14
+0C1E392C anim_no1 stg14
+0C1E39AC anim_no2 stg14
+0C1E3A2C light_tbl stg14
+0C1E3AAC base_tbl stg14
+0C1E3ABC shine_tbl stg14
+0C1E3ACC part_pos stg15
+0C1E3AE4 part_ang stg15
+0C1E3AFC draw_tbl stg15
+0C1E3E9C wall_tbl stg15
+0C1E3F14 floor_no stg15
+0C1E3F24 no_shadow stg15
+0C1E3FF4 pond_order stg15
+0C1E4014 far_tbl stg15
+0C1E4034 fence stg15
+0C1E41BC piece_no stg15
+0C1E41DC lantern_tbl stg15
+0C1E421C cloth_tbl stg15
+0C1E435C spray_no stg15
+0C1E4394 land_pos stg15
+0C1E51D4 light_pos stg20
+0C1E53B4 run_tbl stg20
+0C1E5634 pillar_pos stg20
+0C1E5694 tube_tbl stg20
+0C1E57F4 post_tbl stg20
+0C1E5934 post_kind_a stg20
+0C1E5948 post_kind_b stg20
+0C1E595C post_kind_c stg20
+0C1E5970 post_kind_d stg20
+0C1E5984 light_no stg20
+0C1E5BAC blend_no stg20
+0C1E5BDC draw_no2 stg20
+0C1E5C5C pillar_no_a stg20
+0C1E5C7C pillar_no_b stg20
+0C1E5C9C pillar_no_c stg20
+0C1E5CBC pillar_no_d stg20
+0C1E5CDC bay_no_a stg20
+0C1E5CEC bay_no_b stg20
+0C1E5CF4 bay_no_c stg20
+0C1E5CFC bay_no_d stg20
+0C1E5D04 bay_no_e stg20
+0C1E5D0C bay_no_f stg20
+0C1E5D14 bay_no_g stg20
+0C1E5D1C bay_no_h stg20
+0C1E5D24 bay_no_i stg20
+0C1E5D2C bay_no_j stg20
+0C1E5D34 bay_no_k stg20
+0C1E5D40 neon_no stg20
+0C1E5D4C draw_no stg20
+0C1E5DD4 side_no_a stg20
+0C1E5E10 side_no_b stg20
+0C1E5E4C side_no_c stg20
+0C1E5E88 side_no_d stg20
+0C1E5EC4 screen_no stg20
+0C1E5ED0 screen_no2 stg20
+0C1E5EDC front_no stg20
+0C1E5EE8 smoke_no stg20
+0C1E5F60 spark_no stg20
+0C1E5F88 frame_a stg20
+0C1E5F98 frame_c stg20
+0C1E5FAF frame_b stg20
+0C1E5FB9 frame_d stg20
+0C1E6708 trunk_tbl stg22
+0C1E6724 trunk_tbl2 stg22
+0C1E6740 smoke_no stg22
+0C1E680C bit_no stg22
+0C1E6854 path_pos stg22
+0C1E68F0 path_pos2 stg22
+0C1E6920 path_pos3 stg22
+0C1E6998 path_time stg22
+0C1E69AC path_time2 stg22
+0C1E69B4 path_time3 stg22
+0C1E69C4 path stg22
+0C1E69D0 path2 stg22
+0C1E69DC path3 stg22
+0C1E69E8 path_tbl stg22
+0C1E69F4 cut_tbl stg22
+0C1E6DF0 draw_tbl stg24
+0C1E6E98 no_shadow_no stg24
+0C1E6F94 side_tbl stg24
+0C1E7090 turn_tbl stg24
+0C1E7180 ring_turn stg24
+0C1E71A8 wall_tbl stg24
+0C1E7228 oil_cnt stg24
+0C1E722C lamp_tbl stg24
+0C1E7294 door_tbl stg24
+0C1E736C pole_ang stg24
+0C1E7384 pole_pos stg24
+0C1E73CC bolt_no stg24
+0C1E90DC model_part_tbl
+0C1E9128 model_file pldraw
+0C1EB2D4 part_ayane
+0C1EB9E8 part_bass
+0C1ED024 part_leon
+0C1EE698 part_genfu
+0C1F28B4 part_helena
+0C1F3670 part_jannlee
+0C1F9A90 part_kasumi
+0C1FA31C part_ein
+0C1FBDF8 part_leifang
+0C1FC264 part_roland
+0C1FC744 part_mam
+0C1FE3E8 part_hayabusa
+0C201198 part_tina
+0C2020E4 part_bankotsubou
+0C202150 part_wakabass
+0C202DB8 part_zack
+0C20CD20 ring_mtx envpart
+0C20CD60 ctl_mtx envpart
+0C20CE60 ctl_wt envpart
+0C20CF20 env_list_adr envpart
+0C20D554 pal_text_white
+0C20D574 pal_text_red
+0C20D594 pal_text_green
+0C20D5B4 pal_text_blue
+0C20D5D4 pal_ramp_white
+0C20D5F4 pal_ramp_red
+0C20D614 pal_ramp_green
+0C20D634 pal_ramp_blue
+0C20D654 pal_glint
+0C20D674 pal_glint2
+0C20D694 pal_glint3
+0C20D6B4 pal_fade_black
+0C20D6D4 pal_fade_blue
+0C20D6F4 pal_fade_orange
+0C20D714 pal_fade_red
+0C20D734 pal_fade_white
+0C20D754 pal_fade_yellow
+0C20D774 pal_fade_green
+0C20D794 pal_figure
+0C20D7B4 pal_fade_white2
+0C20D7D4 pal_fade_white3
+0C20D7F4 announce_uv
+0C20D9F4 announce_uv2
+0C20DA74 msg_uv
+0C20DD14 credit_uv
+0C20DE64 score_uv
+0C20E0F4 demo_year_tex
+0C20F0F4 end_year_tex
+0C20F4F4 bar_name_u
+0C20F554 bar_name_v
+0C20F5B4 bar_name_w
+0C20F614 face_uv
+0C20F86C row_mark_uv
+0C20F8D0 hit_name hudgame
+0C20F8F4 break_pos
+0C217D88 key
+0C217DCE sys_key
+0C217DDC analog
+0C217DEC credit
+0C217E58 cpu_wait
+0C217E5C sys_info
+0C217E60 frame_cnt
+0C217E64 sec_vsync
+0C217E68 play_sec
+0C217E6C key_num
+0C217E70 coin_num
+0C217E74 analog_num
+0C217E78 key_board
+0C217E7C key_bytes
+0C217E80 jvs_ofs
+0C217E84 frame_over
+0C217E8C backup_size
+0C217E90 backup_stat
+0C217E94 rand_seed
+0C217E98 vsync_cnt
+0C217E9C vsync_cnt2
+0C217EA0 vsync_fog
+0C217EA4 pad_recv
+0C2186C4 pad_send
+0C218EE4 pad_work
+0C219F04 boot_line_buf
+0C219F2C boot_msg
+0C219F30 boot_line
+0C219F34 boot_pos
+0C219F38 boot_wait
+0C219F3C io_check_end
+0C219F40 io_error
+0C219F44 boot_buf
+0C219FC4 bg_lv0
+0C219FC5 bg_lv1
+0C219FC6 bg_lv2
+0C219FC8 bg_unit0
+0C219FCC bg_unit1
+0C219FD0 bg_unit2
+0C219FD4 bg_up0
+0C219FD5 bg_up1
+0C219FD6 bg_up2
+0C219FD8 rtc
+0C219FF8 io_err_frame
+0C219FFC io_err_ack_old
+0C21A000 io_err_report_old
+0C21A004 io_err_ack
+0C21A008 io_err_report
+0C21A04C snd_req
+0C21A14C bgm_no
+0C21A154 snd_error
+0C21A15C bgm_stream_no
+0C21A160 bgm_pos
+0C21A164 bgm_stream_file
+0C21A168 voice_num
+0C21A170 bgm_name
+0C21A174 snd_cmd
+0C21A178 matrix_stack
+0C21A5B8 tex_work
+0C234FF8 render_tex_work
+0C235414 sprite_work
+0C2420D4 palette_work
+0C2424D8 join_cnt
+0C2424DC conte_on
+0C2424DD conte_busy
+0C2424DE join_conte
+0C2424DF conte_fight
+0C2424E0 last_sec
+0C2424E4 demo_chr_used
+0C2424F0 demo_tag_used
+0C2424F6 demo_tag
+0C2424F7 title_voice_no
+0C2424F8 view_no
+0C2424FA surv_life
+0C2424FD match_chr
+0C242529 sec_count_on
+0C24252A game_mode_old
+0C24252C unk_0C24252C
+0C24252D unk_0C24252D
+0C24252E unk_0C24252E
+0C24252F main_menu
+0C242534 unk_0C242534
+0C242538 pos_on_1p
+0C242539 pos_on_2p
+0C24253C pos_speed_1p
+0C242540 pos_speed_2p
+0C242544 unk_0C242544
+0C24254C unk_0C24254C
+0C242550 unk_0C242550
+0C242554 unk_0C242554
+0C242558 unk_0C242558
+0C242559 input_disp
+0C24255A unk_0C24255A
+0C24255B unk_0C24255B
+0C24255C unk_0C24255C
+0C24255D unk_0C24255D
+0C24255E back_area_disp
+0C24255F ltd_disp
+0C242560 hit_area_disp
+0C242561 stg_bank_chng
+0C242562 push_test
+0C242563 air_test
+0C242564 morf_stop
+0C242565 unk_0C242565
+0C242568 panel_spr
+0C2425A0 att_info
+0C242600 unk_0C242600
+0C242601 unk_0C242601
+0C242602 chr_disp
+0C242604 unk_0C242604
+0C242608 entry_last
+0C242614 chr_model
+0C242624 stg_model
+0C24262C efc_model
+0C242630 fix_model
+0C242634 chr_tex
+0C242664 stg_tex
+0C24267C load
+0C2426A8 chr_slot_no
+0C2426AC spr_movie
+0C2426B0 chr_ready
+0C2426B4 tex_error
+0C2426C4 load_save
+0C2426F0 load_retry_step
+0C2426F4 conte_vsync
+0C2426FC conte
+0C24270C chr_load_req
+0C242710 stg_load_req
+0C242712 chr_free_req
+0C242716 stg_free_req
+0C24271A conte_wait_cmd
+0C24271B conte_hud_off
+0C24271C cmd_place
+0C242720 conte_time
+0C242724 conte_cmd_time
+0C24272E conte_chr
+0C242742 stg14_seq
+0C242743 conte_shadow_off
+0C242744 look_set
+0C242748 look_pos
+0C242760 eff_scene
+0C242761 eff_scene2
+0C242762 cross_time
+0C242764 conte_tex_swap
+0C242765 next_load_on
+0C242766 conte_next
+0C242767 conte_stop
+0C242768 story_on
+0C242769 bgm_fade
+0C24276A bgm_fade_vol
+0C24276B bgm_fade_to
+0C24276C bgm_fade_now
+0C24276E bgm_fade_add
+0C242770 conte_cut
+0C242774 conte_log_num
+0C242778 conte_log
+0C242F78 conte_wait_load
+0C242F79 conte_wait_tag
+0C242F7C conte_test_step
+0C242F80 ending_on
+0C242F84 ending_time
+0C242F88 ending_scene
+0C242F98 name_entry
+0C242FAC sel_work
+0C2430F4 sel_key
+0C243104 mode_list
+0C243108 chr_list
+0C24311F chr_costume_num
+0C243136 costume_num_a
+0C24314D costume_num_b
+0C243164 chr_costume
+0C2431C8 sel_spr
+0C243200 arrow_spr
+0C243238 sel_chr_load
+0C243260 slot_tex_on
+0C243270 slot_chr
+0C243278 chr_load_cnt
+0C2432A4 sel_stg_load
+0C2432B4 stg_tex_on
+0C2432BC sel_load
+0C243308 cont_work
+0C243360 cont_chr_list
+0C243377 cont_chr_place
+0C24338E cont_costume_num_b
+0C2433A5 cont_costume_num_a
+0C2433BC cont_chr_costume
+0C243418 time_cnt
+0C243419 clock_cnt
+0C24341A clock_cnt_old
+0C24341B round_on
+0C243420 perfect_all
+0C243422 ready_old
+0C243423 time_up
+0C243424 gain_wait
+0C243426 clock_min_old
+0C243427 clock_sec_old
+0C243428 clock_frm_old
+0C24342C join_old
+0C243430 loss_combo
+0C243438 loss_left
+0C243440 combo_old
+0C243448 combo_on_old
+0C243450 surv_score_old
+0C243454 chain_time
+0C243456 chain_time_old
+0C243458 chain_num
+0C24345A chain_num_old
+0C24345C chain_move
+0C24345E score_move_old
+0C243460 score_combo_old
+0C243461 score_act_old
+0C243464 fight_step
+0C24346C opp_again
+0C24346D opp_main
+0C243470 count_wait
+0C243474 over_wait
+0C243478 over_wait2
+0C24347C cont_voice
+0C24347D entry_old
+0C24347F load_first
+0C243480 credit_old0
+0C243484 coin_old0
+0C243488 credit_old1
+0C24348C coin_old1
+0C243490 heal_cnt
+0C243494 win_info
+0C243498 lose_info
+0C24349C win_side
+0C24349D round_next
+0C24349E play_stat_old
+0C24349F main_pl_old
+0C2434A0 round_cnt
+0C2434A4 end_dist
+0C2434A8 bgm_ready
+0C2434A9 stage_order
+0C2434B6 scene_no
+0C2434B7 scene_chr
+0C2434BF main_sel
+0C2434C2 story_scene
+0C2434E5 scene_fight
+0C2434E6 scene_on
+0C2434E8 end_wait
+0C2434EC voice_step
+0C2434ED com_init_req
+0C2434EE scene_skip
+0C2434EF fade_step
+0C2434F1 replay_save_slot
+0C2434F2 tag_opp
+0C2434FC result_load
+0C243500 shadow_light
+0C243501 screen_req_old
+0C243502 scene_old
+0C243503 draw_load
+0C243504 edit_back
+0C24353C nml_cmd
+0C243558 mlt_cmd
+0C243648 scene_light
+0C243660 ml_light
+0C243890 pl_light
+0C2438D8 mlt_menu
+0C2438D9 mlt_menu_no
+0C2438DA nml_menu
+0C2438DB nml_menu_no
+0C2438DC light_end_old
+0C2438DD light_intro_old
+0C2438DE light_step_old
+0C2438DF light_chr_old
+0C2438E2 light_fade
+0C2438E4 light_move_old
+0C2438F0 fade_time_req
+0C2438F4 back_stg
+0C243930 cross_cnt
+0C243934 keep_cnt
+0C243938 fade_cnt
+0C24393C fade_time
+0C243940 kept_vtx
+0C2490C0 kept_vtx_num
+0C2490C4 blur_alpha
+0C2490C8 shard_vtx
+0C24BA08 shard_vtx_now
+0C24E348 shard_pos
+0C24E870 shard screen
+0C24F7E8 shard_obj
+0C252218 warp_uv
+0C252D08 fade_kind
+0C252D0C view_color_next
+0C252D28 view_color_cnt
+0C252D2C hand_color
+0C252D68 blur_on
+0C252D69 eff_old
+0C252D6A fight_start_old
+0C252D6B conte_on_old
+0C252D6C stg_reload_old
+0C252D6D pic_keep
+0C252D70 refl_mtx
+0C252DB0 refl_ang
+0C252DB4 kept_chr
+0C252DB6 kept_slot
+0C252DB8 kept_stg
+0C252DB9 kept_stg_slot
+0C252DBC seq_val
+0C252DC8 seq_move
+0C252DEC seq_ptr
+0C252DF0 com_level_row
+0C252DF4 com_run_cnt
+0C252DF8 cmd_off
+0C252E18 down_held
+0C252E20 free_way
+0C252E28 free_way_on
+0C252E34 free_way_now
+0C252E3C cmd_list_no
+0C252E40 cmd_list_kind
+0C252E44 cmd_list_common
+0C252E48 stance_now
+0C252E4C down_keys
+0C252E54 down_max
+0C252E5C front_y
+0C252E64 free_way_time
+0C252E72 com_stage
+0C252E73 com_kind_old
+0C252E75 com_ready_step
+0C252E77 com_ready_on
+0C252E81 dummy_no
+0C252E82 dummy_no_old
+0C252E92 cmd_pl
+0C252E93 cmd_opp
+0C252E98 cmd_move
+0C252E9C cmd_info
+0C252EA0 cmd_opp_info
+0C252EA4 throw_next_ok
+0C252EA6 att_next_ok
+0C252EA8 move_time
+0C252EAC move_time_old
+0C252EB0 cmd_act
+0C252EB2 cmd_act_old
+0C252EB4 cmd_act_old2
+0C252EB6 cmd_req
+0C252EBC move_now
+0C252EC0 cmd_req_old
+0C252EC4 cmd_first
+0C252ECA crouch_time
+0C252ECE cmd_req_time
+0C252ED2 cmd_back
+0C252ED4 cmd_mirror
+0C252ED6 cmd_lane
+0C252ED8 cmd_wait
+0C252EDC down_cnt
+0C252EE0 down_step
+0C252EE2 opp_move_last
+0C252EE4 cmd_queue
+0C252EF4 cmd_queue_num
+0C252F04 com_level
+0C252F08 com_work
+0C2530F8 com_wk
+0C2530FC com_param
+0C253100 com_list_done
+0C253108 att_start
+0C25310C att_active
+0C253110 att_recover
+0C253114 att_left
+0C25311C act_old
+0C25311E part_old
+0C253120 move_old
+0C253124 move_next_old
+0C253128 cmd_stat_old
+0C25312A life_old
+0C25312E match_ready_old
+0C25312F free_old
+0C253131 move_stat_old
+0C253133 crouch_old
+0C253135 fall_old
+0C253137 act_last
+0C253139 cmd_init_wait
+0C25313A com_init_wait
+0C25313C cancel_cnt
+0C25313E throw_next_lock
+0C253142 auto_guard
+0C253146 key_hist
+0C2531CC cmd_hist
+0C2531D5 hist_past
+0C2531D6 hist_past_on
+0C2531D8 throw_next_from
+0C2531DC throw_next_miss
+0C2531DE throw_next_to
+0C2531E0 throw_next_len
+0C2531E2 hold_disp_old
+0C2531E4 att_view_ang
+0C2531E8 guard_trg
+0C2531F0 move_last
+0C2531F4 com_log_ans
+0C2531F5 com_log_on
+0C2531F6 hold_cnt
+0C253204 mash_speed
+0C25320C com_hold_easy
+0C253218 scroll_x
+0C25321C scroll_z
+0C253221 stg_no
+0C253228 view_mtx
+0C25330C game_mode
+0C25330D pause_page
+0C253318 stg_disp
+0C25331C replay_time
+0C253320 pl_shine
+0C253324 mlt_on
+0C253328 fog_table
+0C25352C fog_density
+0C253530 fog_color
+0C253534 view_color
+0C253550 intro_pl
+0C253551 intro_done
+0C253552 body_part_none
+0C253554 edge_drop_on
+0C253555 stg_part
+0C253558 body_rate
+0C25355C vs_cnt
+0C25355D vs_stg02
+0C25355F costume_secret
+0C253561 vs_bgm
+0C253562 vs_stg_sel
+0C253563 stg_burst
+0C253564 stg_part_now
+0C253568 stg_bits
+0C25356C blow_pos
+0C253578 blow_on
+0C253579 start_cont
+0C25357A win_pose
+0C25357B sel_step
+0C25357D com_new
+0C25357F finish_blur
+0C253580 morph_off
+0C253581 mono_on
+0C253582 screen_req
+0C253583 poly_load
+0C253584 poly_cut
+0C253588 join_off
+0C253589 pl_new
+0C25358A stg_bank
+0C25358B stg_reload
+0C25358C tag_life
+0C253594 pl_new_cmd
+0C253595 tag_next
+0C253596 scene_first
+0C253597 scene_now
+0C253598 play_sec_on
+0C25359A bounce_ok
+0C25359C best_stage_time
+0C253638 pl_wait
+0C253642 row_pl
+0C253643 row_next
+0C253644 round_best
+0C253655 start_1p
+0C253656 start_2p
+0C253658 play_sec_pl
+0C253668 surv_score
+0C25366C cont_sel_on
+0C25366D story_life
+0C25367A cmd_trg
+0C253682 cmd_on
+0C253686 cmd_old
+0C2536A0 stg_side
+0C2536AC att_hit_done
+0C2536AE move_foot
+0C2536B8 bone_ball
+0C253820 bone_ball_r
+0C253898 body_ball
+0C253A18 body_ball_r
+0C253A98 touch_part
+0C253AA8 touch_capsule
+0C253B68 touch_capsule_r
+0C253B88 touch_ball
+0C253BE8 touch_ball_r
+0C253C08 body_capsule
+0C253F08 body_capsule_r
+0C253F88 att_ball
+0C2540F0 att_ball_r
+0C254168 hit_att_part
+0C25416A hit_body_part
+0C25416C bone_move
+0C25443C att_part
+0C254478 body_part
+0C2544B8 bone_part
+0C2544F4 pl_info
+0C2545C8 pl_mtx
+0C2546C8 bone_mtx
+0C2546C8 model
+0C255DC8 bone_pos
+0C2560F8 game_hold
+0C2560F9 time_left
+0C2560FA time_frac
+0C2560FB time_full
+0C2560FC time_rate
+0C2560FD clock_min
+0C2560FE clock_sec
+0C2560FF clock_frm
+0C256100 cam_side_now
+0C256104 pl_dist
+0C256108 view_ang
+0C25610C cam_kind_now
+0C25610D cam_shake_now
+0C256110 cam_ang_x
+0C256114 cam_ang_y
+0C256118 cam_ang_z
+0C25611C cam_x
+0C256120 cam_y
+0C256124 cam_z
+0C256128 cam_look_x
+0C25612C cam_look_y
+0C256130 cam_look_z
+0C256134 cam_fov
+0C256144 stg_box_w
+0C256148 stg_box_d
+0C25614C stg_out_w
+0C256150 stg_out_d
+0C256158 stage_cnt
+0C256159 round_no
+0C25615A round_num
+0C25615B vs_stg_no
+0C25615D show_stg
+0C256161 com_level_no
+0C256162 main_pl
+0C256163 win_row
+0C256164 sel_done
+0C256165 game_end
+0C256166 attract_on
+0C256167 round_over
+0C256168 match_ready
+0C256169 join_1p
+0C25616A join_2p
+0C25616B game_state
+0C25616C play_stat
+0C25616D fight_stat
+0C25616E cont_on
+0C25616F cont_count
+0C256170 win_pl
+0C256171 win_need
+0C256172 life_max
+0C256176 join_pl
+0C256177 round_start
+0C25617B announce_no
+0C25617D result_no
+0C25617E attract_scene
+0C256180 replay_frame
+0C256184 game_sec
+0C25619C time_start
+0C25619E time_active
+0C2561A0 time_recover
+0C2561A2 time_mix
+0C2561A4 time_wall
+0C2561A6 time_turn_end
+0C2561AC difficult
+0C2561AE cont_ok
+0C2561B0 win_limit
+0C2561B1 last_hit_kind
+0C2561B2 last_hit_move
+0C2561B4 joined
+0C2561B7 mode_pl
+0C2561BE all_clear
+0C2561C8 mode_sel
+0C2561CD last_chr
+0C2561CF last_costume
+0C2563E1 opp_new
+0C2563E2 opp_chr
+0C2563EE scroll_cell
+0C2563EF continue_num
+0C2563F0 continue_old
+0C2563F4 backup
+0C257AE8 pos_moved
+0C257AF0 team_chr
+0C257B04 team_costume
+0C257B18 sel_num
+0C257B1C sel_pl_on
+0C257B20 sel_chr
+0C257B34 sel_costume
+0C257B48 voice_off
+0C257B4E game_pl
+0C257B50 time_no
+0C257B52 fall_level
+0C257B53 drop_level
+0C257B54 life_dec
+0C257B56 cont_sel_ok
+0C257B57 handicap_1p
+0C257B58 handicap_2p
+0C257B5C stage_time
+0C257BBC att_string
+0C257BC4 move_save
+0C257BC8 move_new_save
+0C257BCC pl_old
+0C257C9C pl_old2
+0C257D6C att_move
+0C257D70 att_foot
+0C257D72 att_ang
+0C257D76 move_frame
+0C257D7A damage_no
+0C257D7C hit_no_old
+0C257D7E att_no
+0C257D80 att_landed
+0C257D82 air_rate_on
+0C257D84 air_rate
+0C257D8C tag_air_no
+0C257D8E att_near
+0C257D90 pl_old3
+0C257E60 grab_counter
+0C257E62 counter
+0C257E64 counter_first
+0C257E66 stun_on
+0C257E68 stun_damage
+0C257E6C stun_life
+0C257E70 stun_max
+0C257E74 stun_att
+0C257E78 stun_falls
+0C257E80 stun_hold
+0C257E82 ground_hit
+0C257E86 att_row
+0C257E88 ang_by_move
+0C257E8A getup_move
+0C257E8C edge_free
+0C257E8E edge_stay
+0C257E90 wall_hit
+0C257E92 damage_kind
+0C257E94 damage_kind_next
+0C257E96 edge_over
+0C257E98 wall_struck
+0C257E9A floor_break
+0C257E9C floor_break_time
+0C257EA0 edge_land_y
+0C257EA4 edge_touch
+0C257EA6 over_pl
+0C257EA8 wall_damage
+0C257EAC edge_gone
+0C257EAE throw_over
+0C257EB0 throw_wall_on
+0C257EB4 edge_pos
+0C257EC0 edge_pos_pl
+0C257EC1 move_over
+0C257EC3 opp_slot
+0C257EC5 tag_throw_on
+0C257EC7 act_soon
+0C257EC9 wall_on
+0C257ECC wall_pos
+0C257EE4 wall_ang
+0C257EEC wall_dist
+0C257EF4 wall_kind
+0C257EF8 throw_wall_ang
+0C257F00 wall_no
+0C257F08 wall_side
+0C257F0C throw_wall
+0C257F14 att_no2
+0C257F16 guard_alt
+0C257F18 pl_air
+0C257F1A air_frame
+0C257F1E slam_floor
+0C257F20 throw_start
+0C257F38 throw_rim
+0C257F3C ko_wait
+0C257F40 tag_next_on
+0C257F44 touch_wall_no
+0C257F4C down_att_hit
+0C257F4E fall_high
+0C257F50 hit_turned
+0C257F52 att_both
+0C257F53 edge_on
+0C257F55 wall_pushed
+0C257F57 tag_room
+0C257F59 near_disp
+0C257F5B win_special
+0C257F5D win_posed
+0C257F5F win_pose_old
+0C257F62 win_move
+0C257F66 play_stat_win
+0C257F67 play_stat_pl
+0C257F68 win_by_key
+0C257F69 near_hit
+0C257F6B air_kind
+0C257F6D both_set
+0C257F6E pl_start_step
+0C257F6F down_att_land
+0C257F71 hit_move
+0C257F73 throw_back
+0C257F75 throw_side
+0C257F78 throw_kind
+0C257F7C throw_move
+0C257F80 back_now
+0C257F82 side_now
+0C257F84 pl_back
+0C257F86 pl_side_on
+0C257F88 pl_back_old
+0C257F8A pl_side_old
+0C257F8C dir_keep
+0C257F90 tag_out_pos
+0C257FBC air_spd_x
+0C257FC4 air_spd_y
+0C257FCC air_spd_z
+0C257FD4 throw_vec_x
+0C257FD8 throw_vec_y
+0C257FDC throw_vec_z
+0C257FE0 air_mode
+0C257FE8 hit_fly_time
+0C258014 body_pos
+0C258074 tag_pos
+0C25808C ground_kept
+0C258098 hit_fly_wait
+0C2580A0 stat_old
+0C2580A4 fall_add
+0C2580AC fall_add2
+0C2580B4 air_rate_xz
+0C2580BC air_brake_x
+0C2580C4 air_brake_z
+0C2580CC push_ang
+0C2580D4 push_spd
+0C2580DC push_new
+0C2580E4 push_rec
+0C2580EC body_push
+0C2580FC pos_kept
+0C258114 fly_moved
+0C25812C round_far
+0C258134 touch_depth
+0C258138 bone_reset
+0C258139 bone_time
+0C25813A mot_ended
+0C25813C body_shift_on
+0C258140 body_shift
+0C258164 touch_kind
+0C25816C edge_ang
+0C258174 face_lock
+0C258178 scene_keep
+0C258179 thrown_free
+0C25817B thrown_land
+0C25817D limb_fit
+0C25817F tilt_on
+0C258184 pos_ease
+0C2581BC mot_held
+0C2581C0 turn_back_next
+0C2581C4 waist_carry
+0C2581E4 foot_keep
+0C2581E8 foot_keep_on
+0C2581EA kasumi_put
+0C2581EC kasumi_put_ang
+0C2581F0 joint_key
+0C258228 limb_key
+0C258248 curve_key
+0C2582C0 mot_script
+0C2582C8 body_tilt
+0C2582D0 joint
+0C258438 waist_pos
+0C258450 waist_to
+0C258468 waist_ofs
+0C258480 foot_pos
+0C258498 joint_add
+0C258600 waist_add
+0C258618 mix_on
+0C25861C limb_add
+0C25867C limb_add_x
+0C25868C limb_add_y
+0C25869C pose_no
+0C2586A0 pose_ang
+0C2586A4 pose_on
+0C2586A8 pose_rate
+0C2586B0 pose_rate_add
+0C2586B8 pose_joint_to
+0C258820 pose_limb_pos
+0C258880 pose_limb_ang
+0C2588C0 pose_waist_y
+0C2588C8 mix_time
+0C2588CC waist_ang
+0C2588D4 skel_ang
+0C2588DC skel_ang_keep
+0C2588E4 ang_old
+0C2588E8 turn_back_on
+0C2588EC mot_speed
+0C2588F4 mot_time
+0C2588FC mot_count
+0C258904 mot_frame
+0C258908 mot_shown
+0C25890C mot_no
+0C258910 mot_wait
+0C258914 mot_top
+0C258918 mot_stop
+0C25891C step_kind
+0C25891E step_kind_old
+0C258920 step_time
+0C258924 step_rate
+0C25892C throw_hit_no
+0C25892E mot_turned
+0C258932 crouch_swap
+0C258934 turn_pose
+0C258936 mot_hold
+0C25893A free_set
+0C25893C hold_ok_on
+0C25893E throw_ok_on
+0C258940 att_on
+0C258942 mot_restart
+0C258944 hit_se
+0C25894C counter_se
+0C258954 unk_0C258954
+0C25895C bounce_slow
+0C258960 turn_set
+0C258962 mot_turn_off
+0C258964 fade_on
+0C258968 fade_rate
+0C258970 fade_add
+0C258978 mot_waited
+0C25897A mot_move_old
+0C25897E mot_act_old
+0C258980 waist_ang_hold
+0C258982 skel_ang_hold
+0C258984 hand_shape
+0C258988 pose_kind
+0C25898A face_no
+0C25898E mot_skip
+0C25898F mix_kind
+0C258994 mix_speed
+0C25899C mix_to
+0C2589A4 mix_time_max
+0C2589AC mix_from
+0C2589B0 mix_len
+0C2589B8 shape_flip
+0C2589BC limb
+0C258D5C frame_max
+0C258D60 mix_timed_on
+0C258D64 mot_turn_deg
+0C258D6C mix_fix_limb
+0C258D6E next_fix_limb
+0C258D70 fix_limb
+0C258D72 mix_time_new
+0C258D76 mot_loop
+0C258D7A mot_cut
+0C258D7C look_mot
+0C258D7E look_hold
+0C258D80 body_front
+0C258D98 body_up
+0C258DB0 joint_mtx
+0C258DF0 curve
+0C259228 touch_part_on
+0C25922A chr_shown
+0C25924C bone_mode_old
+0C25924D scene_link_on
+0C25924E scene_link_no
+0C259250 look
+0C2592E8 rec_frame
+0C259330 replay_jump
+0C259331 replay_new
+0C259332 replay_back
+0C259333 replay_skipped
+0C259334 replay_no
+0C259336 replay_mark
+0C259338 replay_end
+0C25933A replay_now_no
+0C25933C replay_next_no
+0C259340 replay_rate
+0C259344 replay_to
+0C259348 replay_now
+0C25934C replay_next
+0C259350 replay_slot
+0C259354 replay_time_old
+0C259358 replay_frame_old
+0C25935A replay_mode_old
+0C25936C part_bone
+0C259378 hit_pos
+0C259384 hit_place
+0C25939C test_key_time
+0C2593B4 camera_work
+0C25A528 hit_file
+0C25A52C hit_size
+0C25A530 hit_y
+0C25A534 hit_x0
+0C25A538 hit_z0
+0C25A53C hit_x1
+0C25A540 hit_z1
+0C25A544 hit_nx
+0C25A548 hit_nz
+0C25A54C hit_line_num
+0C25A550 hit_cell
+0C25A554 hit_point
+0C25A558 hit_line
+0C25A56C chr_obj
+0C25B56C stg_obj
+0C25BD6C efc_obj
+0C25C16C fix_obj
+0C25C36C chr_thd
+0C26436C stg_thd
+0C26836C efc_thd
+0C26A36C fix_thd
+0C26A970 stg_slot_now
+0C26A974 stg_no_now
+0C26A978 mono_cnt
+0C26A97C mono_wait
+0C26A980 stg_conte_old
+0C26A981 fight_stat_old
+0C26A982 replay_off_now
+0C26A983 replay_off
+0C26A984 stg_ambient
+0C26A988 stg_light_rx
+0C26A98C stg_light_ry
+0C26A990 stg_fade
+0C26A99C stg_light
+0C26A9A8 view_inv
+0C26A9E8 wind_work
+0C26AA28 wind_rec stg
+0C26ABA8 wind_no stg
+0C26ABAC blow_time stg
+0C26ABB0 blow stg
+0C26ABB4 wind_room stg
+0C26ABB8 unk_0C26ABB8 stg
+0C26ABBC unk_0C26ABBC stg
+0C26AF50 item stg02
+0C26B040 item_no stg02
+0C26B041 item_act stg02
+0C26B043 glow_cnt stg02
+0C26B044 glow stg02
+0C26B1D4 light_ang2 stg02
+0C26B1E8 lit_pane stg02
+0C26B440 stg02_obj stg02
+0C26B444 flash_time stg02
+0C26B448 burst_pos stg02
+0C26B454 burst_room stg02
+0C26B455 burst_room2 stg02
+0C26B456 burst_wait stg02
+0C26B458 rec_last stg02
+0C26B45A cam_room stg02
+0C26B45C pane stg02
+0C26B72C spark stg02
+0C26C3AC shard stg02
+0C26C7F8 trail stg02
+0C26DD10 chip stg02
+0C26DE7C light_ang stg02
+0C26DE90 lamp stg02
+0C26DF04 rec stg02
+0C26FD7C rec_now stg02
+0C26FD80 rec_no stg02
+0C26FD88 stg02_mtx stg02
+0C26FDC8 pane_mtx stg02
+0C2702C8 room_mtx stg02
+0C2703C8 flare_mtx stg02
+0C270408 unk_0C270408 stg03
+0C270410 unk_0C270410 stg03
+0C270418 light_ofs stg03
+0C270430 put_color stg03
+0C270434 fog_rgb stg03
+0C270438 fog_min stg03
+0C27043C flame_tex stg03
+0C27063C burst_time stg03
+0C270640 ring stg03
+0C270BC0 flash stg03
+0C270BE8 beam stg03
+0C270C08 flame stg03
+0C270D58 unk_0C270D58 stg03
+0C270D60 flame_mtx stg03
+0C270DA0 spark stg04
+0C272140 spark_num stg04
+0C272144 tex_tmp stg04
+0C2721BC tex_adr stg04
+0C272234 fire_step stg04
+0C27226C flame_vtx stg04
+0C27256C flame_put stg04
+0C272E6C flame_num stg04
+0C272E70 sway stg04
+0C272E94 sway_width stg04
+0C272EA0 blaze_time stg04
+0C272EA4 stg04_obj stg04
+0C272EA8 rec stg05
+0C273358 rec_now stg05
+0C27335C rec_no stg05
+0C27335E rec_last stg05
+0C273360 stg05_mtx stg05
+0C2733A0 bolt_mtx stg05
+0C2733E0 bolt stg05
+0C2739D0 bolt_cnt stg05
+0C2739D4 flash_time stg05
+0C2739D8 burst stg05
+0C2739F8 burst_floor stg05
+0C2739FC burst_wait stg05
+0C2739FE burst_in stg05
+0C273A00 sea_ang stg05
+0C273A04 tex_tmp stg05
+0C273A7C tex_sea stg05
+0C273ABC sea_cnt stg05
+0C273AC0 lamp_cnt stg05
+0C273AC4 uv_step stg05
+0C273ADC uv_sky stg05
+0C273B0C uv_cloud stg05
+0C273B3C turbine_ang stg05
+0C273B50 stg05_obj stg05
+0C273B59 hall_on stg05
+0C273B64 spark stg05
+0C2764A4 chip stg05
+0C276610 fence_on stg05
+0C276628 dat_top stg09
+0C27662C stg09_obj stg09
+0C276630 trk_no stg09
+0C276634 frame stg09
+0C276638 flash_time stg09
+0C27663C burst_pos stg09
+0C276648 burst_room stg09
+0C276649 burst_room2 stg09
+0C27664A burst_wait stg09
+0C27664C rec_last stg09
+0C27664E demo_on stg09
+0C276650 room_ang stg09
+0C276654 round_old stg09
+0C276655 round_cnt stg09
+0C276656 cnt stg09
+0C276658 lamp_ang stg09
+0C27665C fog_col stg09
+0C276660 wall_z stg09
+0C276664 wall_z2 stg09
+0C276668 wall_z3 stg09
+0C27666C wall_z4 stg09
+0C276670 wall_rx stg09
+0C276674 wall_rx2 stg09
+0C276678 wall_rx3 stg09
+0C27667C wall_rx4 stg09
+0C276680 sill_z stg09
+0C276684 sill_z2 stg09
+0C276688 sill_z3 stg09
+0C27668C sill_z4 stg09
+0C276690 arm_y stg09
+0C276694 arm_z stg09
+0C276698 arm_rz stg09
+0C27669C arm_rx stg09
+0C2766A0 arm2_y stg09
+0C2766A4 arm2_z stg09
+0C2766A8 arm2_rx stg09
+0C2766AC arm2_rz stg09
+0C2766B0 tube_y stg09
+0C2766B4 tube_z stg09
+0C2766B8 tube_rx stg09
+0C2766BC tube_ry stg09
+0C2766C0 tube_rz stg09
+0C2766C4 tube2_rx stg09
+0C2766C8 tube2_ry stg09
+0C2766CC tube2_rz stg09
+0C2766D0 tube2_y stg09
+0C2766D4 tube2_z stg09
+0C2766D8 dat stg09
+0C2766E0 stg09_mtx stg09
+0C276720 arm_mtx stg09
+0C276760 pane_mtx stg09
+0C276C60 room_mtx stg09
+0C276D60 ride stg09
+0C276D6C lift stg09
+0C276D78 corner_light stg09
+0C276D7C light_ang stg09
+0C276D90 lift_work stg09
+0C276D98 pane stg09
+0C277068 spark stg09
+0C277CE8 shard stg09
+0C278134 trail stg09
+0C27964C chip stg09
+0C2797B8 rec stg09
+0C27B888 rec_now stg09
+0C27B88C rec_no stg09
+0C27B890 rail_rec
+0C27C8F8 rail_now
+0C27C8FC rail_rec_no
+0C27C8FE rail_rec_last
+0C27E478 sn stg13
+0C27E494 win_break stg13
+0C27E4B4 shard stg13
+0C27EDE4 flash stg13
+0C27EE04 unk_0C27EE04 stg13
+0C27EE08 sn_mtx stg13
+0C27EE48 splash stg13
+0C27F008 trail stg13
+0C27F408 smoke stg13
+0C27F428 glow stg13
+0C27F438 win_bits stg13
+0C27F43C unk_0C27F43C stg14
+0C27F448 unk_0C27F448 stg14
+0C27F454 shape_pos stg14
+0C27F460 shape_vtx stg14
+0C282340 shape_vtx0 stg14
+0C285220 tri_n stg14
+0C288010 shape_put stg14
+0C28FD10 tri stg14
+0C291408 vtx_num stg14
+0C29140C swell_ang stg14
+0C291410 seq stg14
+0C291424 seq_p stg14
+0C291428 shape_blend stg14
+0C291430 model_light stg14
+0C2914B0 stg14_time stg14
+0C2914B4 anim_cnt stg14
+0C2914BC seq_mode stg14
+0C2914C0 seq_first stg14
+0C2914C4 wave stg14
+0C2914E4 shape_base stg14
+0C2914F4 shape_shine stg14
+0C291504 stg14_obj stg14
+0C291508 firefly stg15
+0C295B58 firefly_num stg15
+0C295B5C lantern_ang stg15
+0C295B70 part stg15
+0C295C18 spark stg15
+0C295C60 ag_mtx stg15
+0C295CA0 ag stg15
+0C295CD0 fall_u stg15
+0C296AE0 pond_u stg15
+0C2970A8 water_y stg15
+0C2970AC tex_pond stg15
+0C2970EC piece stg15
+0C2973B0 broken stg15
+0C299C6C lamp
+0C299CA8 town_y
+0C299CAC lamp_ang
+0C299CB0 sign_ang
+0C299CBC unk_vec
+0C299E59 scene_ready
+0C29C104 fan_on
+0C29C10C garden_obj
+0C29C110 scene_obj
+0C29C118 rec stg20
+0C29DF90 rec_now stg20
+0C29DF94 rec_no stg20
+0C29DF96 rec_last stg20
+0C29DF98 stg20_mtx stg20
+0C29DFD8 flash_time stg20
+0C29DFDC burst stg20
+0C29DFFC burst_wait stg20
+0C29E000 spark stg20
+0C29FEF0 chip stg20
+0C2A00F8 tube_off stg20
+0C2A0110 tube_obj stg20
+0C2A0168 stg20_obj stg20
+0C2A016C tex stg20
+0C2A0234 anim_a stg20
+0C2A0274 anim_b stg20
+0C2A045C anim_cnt stg20
+0C2A045E anim_cnt2 stg20
+0C2A0460 anim_cnt3 stg20
+0C2A0464 post stg20
+0C2A0554 pillar_off stg20
+0C2A055C side stg20
+0C2A055D run_cnt stg20
+0C2A0560 side_ang stg20
+0C2A0564 light_ang stg20
+0C2A05B4 cam_dist stg20
+0C2A05B8 lit_func stg20
+0C2A05BC put_func stg20
+0C2A29E0 stg22_obj stg22
+0C2A29E4 uv stg22
+0C2A2A84 tex_tmp stg22
+0C2A2B24 tex_sky stg22
+0C2A2BC4 sky_cnt stg22
+0C2A2BC8 flower_pos stg22
+0C2A2BD4 flower_ang stg22
+0C2A2BD8 trunk_no stg22
+0C2A2BDC bit stg22
+0C2A3ADC sun_pos stg22
+0C2A3AE8 sun_ang stg22
+0C2A3AEC sun_scale stg22
+0C2A3AF0 burst_pos stg22
+0C2A3AFC burst_speed stg22
+0C2A3B00 burst_alpha stg22
+0C2A3B04 fan stg22
+0C2A3B38 motion_old stg22
+0C2A3B3C dust stg22
+0C2A430C fan_pl stg22
+0C2A4310 cut_time stg22
+0C2A4314 cut_pos stg22
+0C2A432C fan_rec_no
+0C2A432E rec_last stg22
+0C2A4330 fan_rec stg22
+0C2A445C rec_now stg22
+0C2A4460 fly stg22
+0C2A44E0 stg23_obj
+0C2A44E4 stg23_time
+0C2A44E8 stg23_anim_no
+0C2A4504 oil_tex stg24
+0C2A4554 fall_time stg24
+0C2A4558 bolt stg24
+0C2A4658 flash stg24
+0C2A4660 arc stg24
+0C2A4700 stg27_mtx stg27
+0C2A4740 tex_tmp stg27
+0C2A4790 tex_brook stg27
+0C2A47D0 tex_fall stg27
+0C2A47F0 tex_spray stg27
+0C2A4818 step_brook stg27
+0C2A4819 step_spray stg27
+0C2A481F step_fall stg27
+0C2A4824 wave_ang stg27
+0C2A4828 rope_ang stg27
+0C2A482C scroll_uv stg27
+0C2A4864 flake stg27
+0C2A5E44 wind stg27
+0C2A5E50 fog_off stg27
+0C2A5E54 puff stg27
+0C2A5F54 rope_disp stg27
+0C2A5F58 stg27_obj stg27
+0C2A5F60 stg28_mtx
+0C2A5FA0 tex_tmp
+0C2A5FF0 tex_brook
+0C2A6038 tex_brook2
+0C2A6080 tex_fall
+0C2A60A0 tex_spray
+0C2A60C8 step_brook
+0C2A60C9 step_spray
+0C2A60CF step_fall
+0C2A60D4 wave_ang
+0C2A60D8 wave_ang2
+0C2A60DC rope_ang
+0C2A60E0 scroll_uv
+0C2A6144 leaf
+0C2A6784 wind
+0C2A6790 stg28_obj
+0C2A6798 stg29_time
+0C2A67A0 stg29_mtx
+0C2A6828 beam_ofs
+0C2A6870 glow_pos
+0C2A6960 swing
+0C2A6994 swing_alpha
+0C2A6998 chip
+0C2A6D58 smoke
+0C2A6DF8 stg29_obj
+0C2A6E00 glow_scale
+0C2A9320 sway_work
+0C2BC840 sway_obj
+0C2BC844 sway_mtx
+0C2BC848 sway_inv
+0C2BC850 flag_mtx
+0C2BC9D0 hang_mtx
+0C2BCA10 inv_mtx
+0C2BD210 hang_work
+0C2BDD10 demo_mtx
+0C2BDD50 hang_hand
+0C2BDE50 sway_wind
+0C2BDE5C hang_on
+0C2BDE5D hang_off
+0C2BDE61 sway_pl
+0C2BDE62 sway_slot
+0C2BDE63 wing_mode
+0C2BDE67 wing_time
+0C2BDE6C flag_work
+0C2BFCAC flag_num
+0C2BFCB0 keep_pos
+0C2C2B90 keep
+0C2C2B94 keep_on
+0C2C2B98 cloth_tight
+0C2C2B9C sway_put
+0C2C2BA0 flag_swing
+0C2C2BA8 slot_draw
+0C2C2BC8 draw_bone
+0C2C2C04 draw_shadow
+0C2C2C7C draw_extra
+0C2C2C8C draw_eye
+0C2C2C94 draw_odd
+0C2C2C98 env_mtx
+0C2C2CD8 chr_shine
+0C2C2CE8 swap_tex_adr
+0C2C2DE8 draw_stat_old pldraw
+0C2C2DE9 mode_reset pldraw
+0C2C2DEC morph
+0C2C2F3C face_ask
+0C2C2F60 hand_ask
+0C2C2FA8 face_one
+0C2C2FD8 blink_wait
+0C2C2FE0 face_work
+0C2C33C4 mouth_work
+0C2C3754 bust_work
+0C2C3760 hand_work
+0C2C3850 elbow_bend
+0C2C3868 bounce
+0C2C3988 eff poseeff
+0C2C3A18 eff_bit poseeff
+0C2C4B18 eff_turn poseeff
+0C2C4E18 eff_keep poseeff
+0C2C4E20 body_y shadow
+0C2C4E24 shadow_y shadow
+0C2C4E28 shadow_rate shadow
+0C2C4E2C shadow_level shadow
+0C2C4E2E shadow_wait shadow
+0C2C4E30 light_dir shadow
+0C2C4E40 shadow_mtx shadow
+0C2C4E80 env_part
+0C2C5240 tag_work
+0C2C564C tone_work
+0C2C568C spr_anim
+0C2C57D8 hud_work
+0C2C57E4 hud_disp
+0C2C5F40 life_bar hudgame
+0C2C5F70 name_spr hudgame
+0C2C5FA8 life_spr hudgame
+0C2C5FE0 face_spr hudgame
+0C2C6018 stun_bar hudgame
+0C2C6028 try_num hudgame
+0C2C602C time_spr hudgame
+0C2C60E4 win_mark hudgame
+0C2C6104 win_off_spr hudgame
+0C2C613C win_on_spr hudgame
+0C2C6174 win_row_spr hudgame
+0C2C6568 clock hudgame
+0C2C672C score hudgame
+0C2C69D0 point hudgame
+0C2C6AD0 chance hudgame
+0C2C6AD8 stage_no hudgame
+0C2C6B84 announce hudgame
+0C2C6B94 msg_row hudgame
+0C2C6BE0 break_mtx_1p hudgame
+0C2C6C20 break_mtx_2p hudgame
+0C2C6C60 bar_break hudgame
+0C2CAEB0 staff_y
+0C2CAEB4 staff_speed
+0C2CAEB8 staff_lang
+0C2CAEBC staff_alpha
+0C2CAEC0 rank_on
+0C2CAEC4 font
+0C2CAEFC face
+0C2CAF34 face_frame
+0C2CAF6C title
+0C2CAFA4 line
+0C2CAFDC rank_y
+0C2CAFE0 font_step
+0C2CAFE4 rank_fade
+0C2CAFEC rank_dim
+0C2CAFF0 rank_time
+0C2CAFF4 rank_time_max
+0C2CAFF8 rank_step
+0C2CB004 attract_first
+0C2CB008 attract_time
+0C2CB00C attract_no
+0C2CB00D demo_stg_no
+0C2CB010 view_time
+0C2CB014 rank_demo_on
+0C2CB018 rank_kind
+0C2CB01C rank_demo_step
+0C2CB024 rank_use
+0C2CB030 rank_use_sum
+0C2CC060 task_tbl
+0C2CC0F0 cur_task
+0C2CC0F4 main_sp
+0C2CC0F8 task_stack
+0C560008 common_script

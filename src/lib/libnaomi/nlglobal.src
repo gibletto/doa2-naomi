@@ -1,0 +1,111 @@
+; nlglobal: libnaomi's shared variables: the surfaces, the vertex and texture state, and the
+; background's vertices.
+
+          .SECTION  D,DATA,ALIGN=8
+          .EXPORT   __nbStrip_
+          .EXPORT   __vertex_
+          .EXPORT   __vertex_BG_
+          .EXPORT   _nl_target
+          .EXPORT   _renderBusy
+          .EXPORT   _nl_vertex_buffer
+          .EXPORT   _nl_back_context
+          .EXPORT   _nl_palette_mode
+          .EXPORT   _PrimarySurfaceDesc
+          .EXPORT   _BackSurfaceDesc
+          .EXPORT   _VertexBufferDesc
+          .EXPORT   __Vertex_
+          .EXPORT   __nbVertex_
+          .EXPORT   __ctVertex_
+          .EXPORT   __vertexType_
+          .EXPORT   __vertexSize_
+          .EXPORT   __vertexContext_
+          .EXPORT   __Vertex_BG_
+          .EXPORT   __color_
+          .EXPORT   __packed_color_
+          .EXPORT   __intensity_
+          .EXPORT   __modified_color_
+          .EXPORT   __modified_packed_color_
+          .EXPORT   __modified_intensity_
+          .EXPORT   __fogTable_
+          .EXPORT   _nl_texture_param
+          .EXPORT   _nl_texture_max
+          .EXPORT   _nl_vertex_context
+          .EXPORT   _nl_vertex_context_ptr
+          .EXPORT   _nl_vertex_context_depth
+          .EXPORT   _nl_vertex
+          .EXPORT   _nl_lit
+          .EXPORT   _nl_objput_param
+
+__nbStrip_:
+          .DATA.L   0
+__vertex_:
+          .DATA.L   __Vertex_
+__vertex_BG_:
+          .DATA.L   __Vertex_BG_
+          .ALIGN    8
+
+          .SECTION  B,DATA,ALIGN=8
+
+_nl_target:
+          .RES.B    4
+_renderBusy:
+          .RES.B    4
+_nl_vertex_buffer:
+          .RES.B    32
+_nl_back_context:
+          .RES.B    192
+_nl_palette_mode:
+          .RES.B    4
+_PrimarySurfaceDesc:
+          .RES.B    32
+_BackSurfaceDesc:
+          .RES.B    32
+_VertexBufferDesc:
+          .RES.B    32
+__Vertex_:
+          .RES.B    12800
+__nbVertex_:
+          .RES.B    4
+__ctVertex_:
+          .RES.B    4
+__vertexType_:
+          .RES.B    4
+__vertexSize_:
+          .RES.B    4
+__vertexContext_:
+          .RES.B    4
+__Vertex_BG_:
+          .RES.B    192
+__color_:
+          .RES.B    16
+__packed_color_:
+          .RES.B    4
+__intensity_:
+          .RES.B    4
+__modified_color_:
+          .RES.B    16
+__modified_packed_color_:
+          .RES.B    4
+__modified_intensity_:
+          .RES.B    4
+__fogTable_:
+          .RES.B    512
+_nl_texture_param:
+          .RES.B    4
+_nl_texture_max:
+          .RES.B    4
+_nl_vertex_context:
+          .RES.B    1536
+_nl_vertex_context_ptr:
+          .RES.B    4
+_nl_vertex_context_depth:
+          .RES.B    4
+_nl_vertex:
+          .RES.B    192
+_nl_lit:
+          .RES.B    192
+_nl_objput_param:
+          .RES.B    44
+          .ALIGN    8
+
+          .END

@@ -1,0 +1,292 @@
+; nlmodelCM: the material chunks, in assembler: a colour of bytes becomes the floats (0-1) of the
+; material buffer. D is diffuse, S specular, DS both; _I also multiplies by the light's colour.
+
+          .SECTION  P$32,CODE,ALIGN=32
+          .EXPORT   _nlModelDraw_CM_DS_I
+          .EXPORT   _nlModelDraw_CM_D_I
+          .EXPORT   _nlModelDraw_CM_S_I
+          .EXPORT   _nlModelDraw_CM_AF_I
+          .EXPORT   _nlModelDraw_CM_D
+          .EXPORT   _nlModelDraw_CM_S
+          .EXPORT   _nlModelDraw_CM_DS
+          .EXPORT   _nlModelDraw_CM_AF
+          .IMPORT   _MaterialBuffer, _Material_alpha_255, _Material_int_alpha, _nl_light
+
+_nlModelDraw_CM_DS_I:
+          mov.l     light_24_adr,r2
+          mova      one_255th,r0
+          add       #4,r4
+          fmov      @r0,fr7
+          mov.w     @r4+,r5
+          mov.w     @r4+,r6
+          fmov      @r2+,fr4
+          fmov      @r2+,fr5
+          fmov      @r2,fr6
+          swap.w    r5,r0
+          fmul      fr7,fr4
+          xtrct     r6,r0
+          fmul      fr7,fr5
+          mov.l     r0,@(96,gbr)
+          fmul      fr7,fr6
+          extu.b    r5,r2
+          lds       r2,fpul
+          shlr8     r5
+          float     fpul,fr0
+          mov.l     materialbuffer_12_adr,r1
+          extu.b    r5,r5
+          lds       r5,fpul
+          float     fpul,fr1
+          fmul      fr6,fr0
+          mov.w     @r4+,r5
+          extu.b    r6,r2
+          lds       r2,fpul
+          float     fpul,fr2
+          shlr8     r6
+          fmul      fr5,fr1
+          fmov      fr0,@r1
+          extu.b    r6,r6
+          lds       r6,fpul
+          float     fpul,fr0
+          mov.w     @r4+,r6
+          extu.b    r5,r2
+          fmul      fr4,fr2
+          shlr8     r5
+          lds       r2,fpul
+          extu.b    r5,r5
+          fmov      fr1,@-r1
+          float     fpul,fr1
+          lds       r5,fpul
+          fmul      fr7,fr0
+          fmov      fr2,@-r1
+          extu.b    r6,r6
+          float     fpul,fr2
+          lds       r6,fpul
+          fmov      fr0,@-r1
+          float     fpul,fr0
+          add       #28,r1
+          fmul      fr6,fr1
+          fmul      fr5,fr2
+          fmul      fr4,fr0
+          fmov      fr1,@r1
+          fmov      fr2,@-r1
+          rts
+          fmov      fr0,@-r1
+          .ALIGN    32
+
+_nlModelDraw_CM_D_I:
+          mov.l     light_24_adr,r2
+          mova      one_255th,r0
+          add       #4,r4
+          fmov      @r0,fr7
+          mov.w     @r4+,r5
+          mov.w     @r4+,r6
+          fmov      @r2+,fr4
+          fmov      @r2+,fr5
+          fmov      @r2,fr6
+          swap.w    r5,r0
+          fmul      fr7,fr4
+          xtrct     r6,r0
+          fmul      fr7,fr5
+          mov.l     r0,@(96,gbr)
+          fmul      fr7,fr6
+          mov.l     materialbuffer_12_adr,r1
+          extu.b    r5,r2
+          lds       r2,fpul
+          shlr8     r5
+          float     fpul,fr0
+          extu.b    r5,r5
+          lds       r5,fpul
+          extu.b    r6,r2
+          float     fpul,fr1
+          lds       r2,fpul
+          fmul      fr6,fr0
+          float     fpul,fr2
+          shlr8     r6
+          fmul      fr5,fr1
+          extu.b    r6,r6
+          fmov      fr0,@r1
+          fmul      fr6,fr2
+          lds       r6,fpul
+          float     fpul,fr0
+          fmov      fr1,@-r1
+          fmul      fr7,fr0
+          fmov      fr2,@-r1
+          rts
+          fmov      fr0,@-r1
+          .ALIGN    32
+
+_nlModelDraw_CM_S_I:
+          mov.l     light_24_adr,r2
+          mova      one_255th,r0
+          add       #4,r4
+          fmov      @r0,fr7
+          mov.l     materialbuffer_28_adr,r1
+          fmov      @r2+,fr4
+          fmov      @r2+,fr5
+          fmov      @r2,fr6
+          mov.w     @r4+,r5
+          fmul      fr7,fr4
+          mov.w     @r4+,r6
+          fmul      fr7,fr5
+          extu.b    r5,r2
+          fmul      fr7,fr6
+          lds       r2,fpul
+          float     fpul,fr0
+          shlr8     r5
+          extu.b    r5,r5
+          fmul      fr6,fr0
+          lds       r5,fpul
+          float     fpul,fr1
+          extu.b    r6,r6
+          lds       r6,fpul
+          float     fpul,fr2
+          fmul      fr5,fr1
+          fmov      fr0,@r1
+          fmul      fr4,fr2
+          fmov      fr1,@-r1
+          rts
+          fmov      fr2,@-r1
+
+; nlModelDraw_CM_AF_I: an ambient chunk, which is skipped.
+_nlModelDraw_CM_AF_I:
+          rts
+          add       #4,r4
+
+_nlModelDraw_CM_D:
+          add       #4,r4
+          mov.w     @r4+,r5
+          mov.w     @r4+,r6
+          swap.w    r5,r0
+          xtrct     r5,r0
+          extu.b    r5,r2
+          mov.l     r0,@(96,gbr)
+          mova      one_255th,r0
+          shlr8     r5
+          lds       r2,fpul
+          extu.b    r5,r5
+          fmov      @r0,fr7
+          float     fpul,fr0
+          lds       r5,fpul
+          extu.b    r6,r2
+          float     fpul,fr1
+          lds       r2,fpul
+          fmul      fr7,fr0
+          mov.l     materialbuffer_12_adr,r1
+          shlr8     r6
+          float     fpul,fr2
+          extu.b    r6,r6
+          fmul      fr7,fr1
+          lds       r6,fpul
+          float     fpul,fr4
+          fmul      fr7,fr2
+          fmov      fr0,@r1
+          fmul      fr7,fr4
+          fmov      fr1,@-r1
+          fmov      fr2,@-r1
+          rts
+          fmov      fr4,@-r1
+
+_nlModelDraw_CM_S:
+          add       #4,r4
+          mov.w     @r4+,r5
+          mova      one_255th,r0
+          mov.w     @r4+,r6
+          fmov      @r0,fr7
+          extu.b    r5,r2
+          mov.l     materialbuffer_28_adr,r1
+          shlr8     r5
+          lds       r2,fpul
+          float     fpul,fr0
+          extu.b    r5,r5
+          lds       r5,fpul
+          float     fpul,fr1
+          extu.b    r6,r6
+          lds       r6,fpul
+          float     fpul,fr2
+          fmul      fr7,fr0
+          fmul      fr7,fr1
+          fmul      fr7,fr2
+          fmov      fr0,@r1
+          fmov      fr1,@-r1
+          rts
+          fmov      fr2,@-r1
+          .ALIGN    32
+
+_nlModelDraw_CM_DS:
+          add       #4,r4
+          mov.w     @r4+,r5
+          mova      one_255th,r0
+          mov.w     @r4+,r6
+          fmov      @r0,fr7
+          swap.w    r5,r0
+          xtrct     r6,r0
+          extu.b    r5,r2
+          mov.l     r0,@(96,gbr)
+          shlr8     r5
+          lds       r2,fpul
+          extu.b    r5,r5
+          mov.l     materialbuffer_12_adr,r1
+          float     fpul,fr0
+          extu.b    r6,r2
+          lds       r5,fpul
+          shlr8     r6
+          float     fpul,fr1
+          lds       r2,fpul
+          extu.b    r6,r6
+          float     fpul,fr2
+          mov.w     @r4+,r5
+          fmul      fr7,fr0
+          lds       r6,fpul
+          float     fpul,fr4
+          mov.l     material_int_alpha_adr,r0
+          shll16    r6
+          shll8     r6
+          mov.l     r6,@r0
+          mov.l     material_alpha_255_adr,r0
+          fmov      fr4,@r0
+          mov.w     @r4+,r6
+          fmul      fr7,fr1
+          extu.b    r5,r2
+          fmul      fr7,fr2
+          lds       r2,fpul
+          fmul      fr7,fr4
+          fmov      fr0,@r1
+          float     fpul,fr0
+          shlr8     r5
+          fmov      fr1,@-r1
+          extu.b    r5,r5
+          lds       r5,fpul
+          extu.b    r6,r6
+          float     fpul,fr1
+          fmov      fr2,@-r1
+          lds       r6,fpul
+          fmov      fr4,@-r1
+          float     fpul,fr2
+          add       #28,r1
+          fmul      fr7,fr0
+          fmul      fr7,fr1
+          fmul      fr7,fr2
+          fmov      fr0,@r1
+          fmov      fr1,@-r1
+          rts
+          fmov      fr2,@-r1
+          .ALIGN    32
+
+; nlModelDraw_CM_AF: an ambient chunk, which is skipped.
+_nlModelDraw_CM_AF:
+          rts
+          add       #4,r4
+light_24_adr:
+          .DATA.L   _nl_light+24
+one_255th:
+          .DATA.L   H'3B808080
+materialbuffer_12_adr:
+          .DATA.L   _MaterialBuffer+12
+materialbuffer_28_adr:
+          .DATA.L   _MaterialBuffer+28
+material_int_alpha_adr:
+          .DATA.L   _Material_int_alpha
+material_alpha_255_adr:
+          .DATA.L   _Material_alpha_255
+
+          .END

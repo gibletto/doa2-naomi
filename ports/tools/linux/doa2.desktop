@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Dead or Alive 2
+Comment=The arcade game
+Exec=doa2
+Icon=doa2
+Categories=Game;
+Terminal=false

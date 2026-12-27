@@ -1,0 +1,419 @@
+; nlmodelCS_VC: a model's strips of triangles with colours of its own, in assembler.
+
+          .SECTION  P$32,CODE,ALIGN=32
+          .EXPORT   _nlModelDraw_CS_VC
+          .IMPORT   _nlClipNear_VC, _nl_forced_trans_flag, _nl_forced_trans_packed_alpha, _nl_lit_ptr
+
+; nlModelDraw_CS_VC: draws a chunk of triangle strips. r4 is the chunk, r13 the vertices turned to
+; the screen, r10 the nearest depth's bits and r12 the store queue; a strip that is cut by the near
+; plane goes to nlClipNear. The three routines of the table picked at the start send a triangle's
+; first, second and next vertex.
+_nlModelDraw_CS_VC:
+          mov.l     r14,@-r15
+          sts.l     pr,@-r15
+          pref      @r4
+          mov       r4,r14
+          add       #4,r14
+          mov.l     lit_ptr_adr,r4
+          mov.l     @r4,r4
+          mov.l     trans_flag_ptr,r0
+          mov.l     @r0,r0
+          tst       r0,r0
+          bf        pick_alpha
+          mov.l     opaque_ptr,r0
+          bra       first_strip
+          lds       r0,mach
+pick_alpha:
+          mov.l     alpha_ptr,r0
+          bra       first_strip
+          lds       r0,mach
+          .ALIGN    4
+lit_ptr_adr:
+          .DATA.L   _nl_lit_ptr
+trans_flag_ptr:
+          .DATA.L   _nl_forced_trans_flag
+opaque_ptr:
+          .DATA.L   opaque_funcs
+alpha_ptr:
+          .DATA.L   alpha_funcs
+strip_short:
+          bra       strip_done
+          dt        r11
+first_strip:
+          fschg
+          mov.w     @r14+,r11
+next_strip:
+          mov       r14,r8
+          mov.w     @(2,r14),r0
+          add       #8,r14
+          pref      @r14
+          shll2     r0
+          mov.w     @r8+,r7
+          shll2     r0
+          fmov      @(r0,r13),fr8
+          add       r13,r0
+          mov.l     @(8,r0),r3
+          add       #8,r0
+          fmov      @r0,fr10
+          cmp/pz    r7
+          bt/s      first_vertex
+          mov       #-1,r5
+          not       r5,r5
+          neg       r7,r7
+first_vertex:
+          cmp/hi    r10,r3
+          movt      r4
+          cmp/pz    r3
+          movt      r9
+          bf        first_in
+          not       r5,r5
+first_in:
+          mov.w     @r14,r0
+          dt        r7
+          bt/s      strip_short
+          nop
+          shll2     r0
+          shll2     r0
+          fmov      @(r0,r13),fr12
+          add       r13,r0
+          mov.l     @(8,r0),r3
+          add       #6,r14
+          pref      @r14
+          add       #8,r0
+          fmov      @r0,fr14
+          cmp/hi    r10,r3
+          rotcl     r4
+          cmp/pz    r3
+          add       #-6,r8
+          bf        second_in
+          not       r5,r5
+second_in:
+          rotcl     r9
+new_run:
+          mov       #0,r6
+          mov       r4,r0
+find_visible:
+          dt        r7
+          mov.w     @r14,r1
+          bt/s      strip_short
+          mov       #4,r2
+          fmov      fr8,fr4
+          fmov      fr10,fr6
+          tst       r2,r9
+          subc      r2,r2
+          fmov      fr14,fr10
+          shll2     r1
+          fmov      fr12,fr8
+          shll2     r1
+          add       r13,r1
+          mov.l     @(8,r1),r3
+          add       #6,r14
+          fmov      @r1+,fr12
+          xor       r2,r5
+          fmov      @r1+,fr14
+          cmp/hi    r10,r3
+          pref      @r14
+          rotcl     r0
+          cmp/pz    r3
+          and       #7,r0
+          bf/s      find_side
+          nop
+          not       r5,r5
+find_side:
+          rotcl     r9
+          cmp/eq    #7,r0
+          bt/s      find_visible
+          add       #6,r8
+          fmov      fr12,fr0
+          fsub      fr5,fr1
+          fsub      fr8,fr0
+          fmul      fr0,fr1
+          fldi0     fr2
+          fsub      fr1,fr2
+          fmov      fr12,fr0
+          fsub      fr9,fr1
+          fsub      fr4,fr0
+          cmp/pz    r5
+          fmac      fr0,fr1,fr2
+          bt/s      find_facing
+          fldi0     fr0
+          fneg      fr2
+find_facing:
+          fcmp/gt   fr0,fr2
+          bf/s      find_visible
+          nop
+          cmp/eq    #0,r0
+          fschg
+          bf/s      clip_first
+          mov       r12,r6
+          sts       mach,r1
+          mov.l     @(0,r1),r1
+          jsr       @r1
+          mov       r0,r4
+          sts       mach,r1
+          mov.l     @(4,r1),r1
+          jsr       @r1
+          nop
+          sts       mach,r1
+          mov.l     @(8,r1),r1
+          jsr       @r1
+          nop
+          mov       #4,r2
+          mov.w     @r14,r0
+run_vertex:
+          dt        r7
+          fschg
+          bt/s      strip_end
+          tst       r2,r9
+          shll2     r0
+          fmov      fr8,fr4
+          fmov      fr10,fr6
+          subc      r2,r2
+          fmov      fr12,fr8
+          fmov      fr14,fr10
+          shll2     r0
+          fmov      @(r0,r13),fr12
+          add       r13,r0
+          mov.l     @(8,r0),r3
+          add       #6,r14
+          pref      @r14
+          xor       r2,r5
+          add       #8,r0
+          fmov      @r0,fr14
+          fmov      fr12,fr0
+          fsub      fr5,fr1
+          fsub      fr8,fr0
+          fmul      fr0,fr1
+          fldi0     fr2
+          fsub      fr1,fr2
+          fmov      fr12,fr0
+          fsub      fr9,fr1
+          cmp/pz    r3
+          fsub      fr4,fr0
+          bf/s      run_side
+          rotcl     r9
+          not       r5,r5
+run_side:
+          fmac      fr0,fr1,fr2
+          cmp/hi    r10,r3
+          rotcl     r4
+          cmp/pz    r5
+          bt/s      run_facing_2
+run_facing:
+          fldi0     fr0
+          fneg      fr2
+run_facing_2:
+          fcmp/gt   fr0,fr2
+          add       #6,r8
+          bf/s      end_run
+          fschg
+          tst       r4,r4
+          bf        clip_next
+          sts       mach,r1
+          mov.l     @(8,r1),r1
+          jsr       @r1
+          nop
+          mov       #4,r2
+          bra       run_vertex
+          mov.w     @r14,r0
+clip_first:
+          mov.l     clip_ptr,r2
+          jsr       @r2
+          mov       r0,r4
+          bra       new_run
+          fschg
+clip_next:
+          mov       #-1,r0
+          mov.l     r0,@r12
+          pref      @r12
+          add       #32,r12
+          mov.l     clip_ptr,r2
+          jsr       @r2
+          mov       #1,r4
+          bra       new_run
+          fschg
+end_run:
+          mov       #-1,r0
+          fschg
+          mov.l     r0,@r12
+          pref      @r12
+          bra       new_run
+          add       #32,r12
+clip_ptr:
+          .DATA.L   _nlClipNear_VC
+strip_end:
+          tst       r6,r6
+          bt/s      strip_done
+          dt        r11
+          mov       #-1,r0
+          mov.l     r0,@r12
+          pref      @r12
+          add       #32,r12
+strip_done:
+          bt        model_done
+          bra       next_strip
+model_done:
+          nop
+          fschg
+          stc       r3_bank,r3
+          mov.l     r12,@r3
+          mov       r14,r4
+          lds.l     @r15+,pr
+          rts
+          mov.l     @r15+,r14
+          .ALIGN    16
+          .DATA.L   H'FF000038
+opaque_funcs:
+          .DATA.L   opaque_first
+          .DATA.L   opaque_second
+          .DATA.L   opaque_next
+alpha_funcs:
+          .DATA.L   alpha_first
+          .DATA.L   alpha_second
+          .DATA.L   alpha_next
+          .ALIGN    32
+opaque_first:
+          mov.w     @(2,r8),r0
+          swap.w    r0,r2
+          add       #12,r12
+          mov.w     @(4,r8),r0
+          xtrct     r0,r2
+          fmov      fr6,@r12
+          mov       #0,r0
+          mov.l     r0,@(16,r12)
+          mov.l     r2,@(12,r12)
+          fmul      fr3,fr1
+          fmov      fr5,@-r12
+          mov       #0,r0
+          fmov      fr4,@-r12
+          mov.l     r6,@-r12
+          rts
+          mov.l     r0,@(16,r12)
+opaque_second:
+          pref      @r12
+          add       #8,r8
+          mov.w     @r8+,r0
+          add       #44,r12
+          shll16    r0
+          mov.w     @r8+,r2
+          xtrct     r2,r0
+          fmov      fr10,@r12
+          mov       #1,r1
+          mov.l     r1,@(16,r12)
+          mov.l     r0,@(12,r12)
+          fmov      fr9,@-r12
+          mov       #0,r0
+          fmov      fr8,@-r12
+          add       #-12,r8
+          mov.l     r6,@-r12
+          rts
+          mov.l     r0,@(16,r12)
+opaque_next:
+          pref      @r12
+          add       #14,r8
+          mov.w     @r8+,r0
+          add       #44,r12
+          shll16    r0
+          mov.w     @r8+,r2
+          xtrct     r2,r0
+          fmov      fr14,@r12
+          mov       #0,r1
+          mov.l     r1,@(16,r12)
+          mov.l     r0,@(12,r12)
+          fmov      fr13,@-r12
+          add       #-18,r8
+          fmov      fr12,@-r12
+          mov       #0,r0
+          mov.l     r6,@-r12
+          rts
+          mov.l     r0,@(16,r12)
+          .ALIGN    32
+alpha_first:
+          mov.w     @(2,r8),r0
+          swap.w    r0,r2
+          add       #12,r12
+          mov.w     @(4,r8),r0
+          mov.l     alpha_255_ptr,r1
+          mov.l     @r1,r1
+          extu.w    r0,r3
+          shlr8     r3
+          mulu.w    r1,r3
+          sts       macl,r3
+          shlr8     r3
+          shll8     r3
+          and       #255,r0
+          or        r3,r0
+          xtrct     r0,r2
+          fmov      fr6,@r12
+          mov.l     r2,@(12,r12)
+          mov       #0,r0
+          mov.l     r0,@(16,r12)
+          fmov      fr5,@-r12
+          mov       #0,r0
+          fmov      fr4,@-r12
+          mov.l     r6,@-r12
+          rts
+          mov.l     r0,@(16,r12)
+          .DATA.W   0
+alpha_255_ptr:
+          .DATA.L   _nl_forced_trans_packed_alpha
+alpha_second:
+          pref      @r12
+          add       #8,r8
+          add       #44,r12
+          mov.w     @r8+,r2
+          swap.w    r2,r2
+          mov.w     @r8+,r0
+          mov.l     alpha_second_2,r1
+          mov.l     @r1,r1
+          extu.w    r0,r3
+          shlr8     r3
+          mulu.w    r1,r3
+          sts       macl,r3
+          shlr8     r3
+          shll8     r3
+          and       #255,r0
+          or        r3,r0
+          xtrct     r0,r2
+          fmov      fr10,@r12
+          mov.l     r2,@(12,r12)
+          fmov      fr9,@-r12
+          mov       #0,r0
+          fmov      fr8,@-r12
+          add       #-12,r8
+          mov.l     r6,@-r12
+          rts
+          mov.l     r0,@(16,r12)
+alpha_second_2:
+          .DATA.L   _nl_forced_trans_packed_alpha
+alpha_next:
+          pref      @r12
+          add       #14,r8
+          mov.w     @r8+,r2
+          swap.w    r2,r2
+          add       #44,r12
+          mov.w     @r8+,r0
+          mov.l     alpha_next_2,r1
+          mov.l     @r1,r1
+          extu.w    r0,r3
+          shlr8     r3
+          mulu.w    r1,r3
+          sts       macl,r3
+          shlr8     r3
+          shll8     r3
+          and       #255,r0
+          or        r3,r0
+          xtrct     r0,r2
+          fmov      fr14,@r12
+          mov.l     r2,@(12,r12)
+          fmov      fr13,@-r12
+          add       #-18,r8
+          fmov      fr12,@-r12
+          mov       #0,r0
+          mov.l     r6,@-r12
+          rts
+          mov.l     r0,@(16,r12)
+alpha_next_2:
+          .DATA.L   _nl_forced_trans_packed_alpha
+
+          .END

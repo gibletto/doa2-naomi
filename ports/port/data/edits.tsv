@@ -1,0 +1,134 @@
+# The edits host_copy.py makes in the host's copies: file, text, its replacement, times it is there
+# the main loop's waits let time pass
+main.c	while( nlSysMetricsCpuPowerGet() < CPU_FRAME ) ;	while( nlSysMetricsCpuPowerGet() < CPU_FRAME ) if( host_poll() ) break ;	1
+main.c	while( vsync_cnt == 0 ) ;	while( vsync_cnt == 0 ) host_poll() ;	1
+# a frame is never late here, so the library's drawing is never switched off: that wrote on its code
+main.c	#define CODE_SWAP( func, code ) {	#define CODE_SWAP( func, code ) if( 0 ) {	1
+main.c	\tfunc( CCR, CCR_KEEP, CCR_ICI ) ;\n	\n	1
+# past the end of backup, which has one element: what follows it on the board isn't what follows it here
+main.c	\tBACKUP *bk ;\n	\tBACKUP *bk ; static BACKUP backup_past ;\n	1
+main.c	backup[1].date_boot.	backup_past.date_boot.	6
+# the host's own variable arguments
+nlprint.c	typedef char *va_list;	typedef __builtin_va_list va_list;	1
+nlprint.c	#define va_start( ap, last )\t( ( ap ) = ( ( (long)&( last ) + 4 ) & 3 ) ? (char *)&( last ) + 8 : (char *)&( last ) + 4 )	#define va_start( ap, last )\t__builtin_va_start( ap, last )	1
+nlprint.c	#define va_end( ap )	#define va_end( ap )\t__builtin_va_end( ap )	1
+# the SH-4's shad shifts by the low five bits, and by 32 when they are 0
+nlfog.c	mant >>= -exp;	mant = -exp & 31 ? mant >> ( -exp & 31 ) : 0;	1
+nlxmtr.c	NLMATRIX nl_unit_matrix_ = {\n	NLMATRIX nl_unit_matrix_ = {{\n	1
+nlxmtr.c	{ 0.0f, 0.0f, 0.0f, 1.0f }\n};\n\nSint8	{ 0.0f, 0.0f, 0.0f, 1.0f }\n}};\n\nSint8	1
+# written through com_wk before it is set: the boot ROM on the board, which takes no writes
+# player 2's is a record past pl_info: on the board a byte of player 1's matrix, the next thing in work.c
+com.c	cmd_info[cmd_pl].att_landed == 1	( cmd_pl ? ( { extern MATRIX pl_mtx[] ; ( (Uint8 *)pl_mtx )[0x39] ; } ) : cmd_info->att_landed ) == 1	2
+com.c	\tcom_wk->unk_F4 = 0 ;\n\tcom_wk->log_late = 0 ;\n	\tif( com_wk ) com_wk->unk_F4 = 0 ;\n\tif( com_wk ) com_wk->log_late = 0 ;\n	1
+# a sum of constants, which gcc rounds to nearest: as SHC has it
+ground.c	FALL_RATE( 0.08F )	0x1.4816eep-4f	1
+ground.c	FALL_RATE( 0.16F )	0x1.47e28p-3f	1
+ground.c	FALL_RATE( 0.64F )	0x1.47bb2ep-1f	1
+# a fence whose middle is a sum gcc folds to nearest
+stg15.c	FENCE_AT( -26.105f, -3.806f, -25.9f, -1.029f, 73, 74 ),	{ { -26.105f, 0.0f, -3.806f }, { -25.9f, 0.0f, -1.029f }, { ( -26.105f + -25.9f ) * 0.5f, 0.0f, -0x1.3570a2p+1f }, { 0x1.6374cp+0f, 0.0f, -26.105f - ( -26.105f + -25.9f ) * 0.5f }, 73, 74 },	1
+# routines that give a float, declared as giving something else: the x87 keeps what nobody takes. len_xyz leaves 8 in r0
+camkind.c	extern Sint32 len_xyz(	extern Float len_xyz(	1
+camkind.c	len[j] = len_xyz( now->pos.x, now->pos.y, now->pos.z, pl_info[j].x, bone_move[j][0][0].y, pl_info[j].z )	len[j] = 8	1
+# called without the curve it writes to, which here is its caller's stack
+partner.c	static void partner_mot_play( volatile TAG_CURVE c )	static void partner_mot_play( void )	1
+partner.c	\tc.slope = 0.0f ;\n\tc.to = 0.0f ;\n\tc.slope_to = 0.0f ;\n		1
+# a vertical blank in the middle of a long frame, for a run compared with an emulator (naomi_board.c)
+nlmath.c	\tnl_random_next = nl_random_next * 0x41c64e6d + 0x3039;	\t{ extern int host_rand_left; extern void host_rand_blank( void ); if( host_rand_left > 0 && --host_rand_left == 0 ) host_rand_blank(); }\n\tnl_random_next = nl_random_next * 0x41c64e6d + 0x3039;	1
+# order of evaluation, left to right as SHC has it
+camkind.c	#define SQ( t, x )\t\t( ( ( t ) = ( x ) ) * ( t ) )	#define SQ( t, x )\t\t( ( t ) = ( x ), ( t ) * ( t ) )	1
+hitmap.c	( ( b = p++ )->x0 * hit_nz + b->z0 )	( b = p++, b->x0 * hit_nz + b->z0 )	2
+main.c	( *p ++ << 8 ) + *p ++ ;	( p[0] << 8 ) + p[1], p += 2 ;	1
+# a variable never set. HAYABUSA's: the side as eff_in_step has it, but not 0: in the ROM it is the stack pointer (the turns are a guess)
+poseeff.c	turn_z = near_turn_z[side] ;	turn_z = near_turn_z[p->side] ;	1
+poseeff.c	\t\tif( p->kind == EFF_IN ) {\n\t\t\ttime = 40 ;	\t\tside = -1 ;\n\t\tif( p->kind == EFF_IN ) {\n\t\t\ttime = 40 ;	1
+poseeff.c	q->ang_add = follow_turn[side] ;	q->ang_add = follow_turn[p->side] ;	2
+poseeff.c	q->ang_add = near_turn[side] ;	q->ang_add = near_turn[p->side] ;	1
+# the address the calls before it left in its register
+stg28.c	else if( kind == TEX_SPRAY ) adr = tex_spray[step_spray[no] / 4] ;	else if( kind == TEX_SPRAY ) adr = tex_spray[step_spray[no] / 4] ;\n\t\telse adr = tex_brook[step_brook / 4] ;	1
+# the gate shut: fr15 in the ROM, which stg09_main has set to 0
+stg09.c	else if( frame < RIDE_SHUT ) x = -30.0f + ( frame - RIDE_TOP ) * 0.25f ;	else if( frame < RIDE_SHUT ) x = -30.0f + ( frame - RIDE_TOP ) * 0.25f ;\n\telse x = 0.0f ;	1
+# a development board's mark: its second texture is a return address
+hud.c	spr->tex = old->tex ;		1
+# an argument too few, or too many, for a prototype
+conte.c	\t\t\tload_cancel() ;	\t\t\tload_cancel( 0 ) ;	1
+conte.c	load_stg_req( 0, 0, stg_no[0] ) ;	load_stg_req( 0, 0 ) ;	1
+# read four places past its end as the scenes' smoke fades out: zeros follow it on the board
+screen.c	\t115, 115, 115,\n} ;	\t115, 115, 115, 0, 0, 0, 0,\n} ;	1
+# read one place past their ends: on the board a stage 4 table's 3, 4 and 5 (0 as floats), then 37, then 0
+stg03.c	static VECTOR flame_pos[FLAME_MAX] = {	static VECTOR flame_pos[FLAME_MAX + 1] = {	1
+stg14.c	static Sint32 anim_no1[ANIM_MAX] = {	static Sint32 anim_no1[ANIM_MAX + 1] = {\n\t[ANIM_MAX] = 37, [0] =	1
+stg14.c	static Sint32 anim_no2[ANIM_MAX] = {	static Sint32 anim_no2[ANIM_MAX + 1] = {	1
+# asked with slot -1 too, for the byte before stg_no: 0 on the board, and stage 0 has no such texture
+stg.c	if( stg_env[stg_no[slot]].no != ENV_NONE ) {	if( slot >= 0 && stg_env[stg_no[slot]].no != ENV_NONE ) {	2
+# 0 until the first replay is begun: on the board that is the boot ROM, which takes no writes
+hud.c	replay_to->clock = tm ;	if( replay_to ) replay_to->clock = tm ;	1
+# netplay's state: what the game changes outside its variables is named first, so that an older state can put it back
+# (port/net/state.c): a model's vertices, a replay, a file about to be made ready where it lies
+pldraw.c	static void strip_color_set( Sint32 *obj, Sint32 no, Float *color, Sint32 *key, Sint32 shade )\n{\n	static void strip_color_set( Sint32 *obj, Sint32 no, Float *color, Sint32 *key, Sint32 shade )\n{\n\tstate_model( obj ) ;\n	1
+pldraw.c	\t\t\tif( i == no ) {\n	\t\t\tif( i == no ) {\n\t\t\t\tstate_ram( obj, STRIP_HEAD * sizeof( Sint32 ) ) ;\n	1
+pldraw.c	\t\tp = chr_obj[slot][obj_no] ;\n	\t\tp = chr_obj[slot][obj_no] ;\n\t\tstate_model( p ) ;\n	1
+plsway.c	\t\t\tobj = ( Uint8 * )sway_obj[no] ;\n	\t\t\tobj = ( Uint8 * )sway_obj[no] ;\n\t\t\tstate_model( ( Sint32 * )obj ) ;\n	2
+plsway.c	\t\t\tobj = ( Uint8 * )sway_obj[r->obj[1]] ;\n	\t\t\tobj = ( Uint8 * )sway_obj[r->obj[1]] ;\n\t\t\tstate_model( ( Sint32 * )obj ) ;\n	1
+plsway.c	\tobj = sway_obj[no] ;\n\tif( r->obj[0] == OBJ_SKIN_PART ) {	\tobj = sway_obj[no] ;\n\tstate_model( obj ) ;\n\tif( r->obj[0] == OBJ_SKIN_PART ) {	1
+plsway.c	\tobj = sway_obj[c->model] ;\n	\tobj = sway_obj[c->model] ;\n\tstate_model( obj ) ;\n	2
+screen.c	void obj_v_fit2( Sint32 *obj )\n{\n	void obj_v_fit2( Sint32 *obj )\n{\n\tstate_model( obj ) ;\n	1
+envpart.c	\t\tdata = p->data ;\n	\t\tdata = p->data ;\n\t\t\tstate_skin( slot, p->obj ) ;\n	1
+plput.c	\t\t\t\t\tif( back == 0 ) s->tcw = 	\t\t\t\t\tstate_ram( &s->tcw, 4 ) ;\n\t\t\t\t\t\tif( back == 0 ) s->tcw = 	1
+stg.c	\t\ts->tsp = ( s->tsp & ~TSP_FOG ) | fog ;	\t\tstate_ram( &s->tsp, 4 ) ;\n\t\t\ts->tsp = ( s->tsp & ~TSP_FOG ) | fog ;	1
+stg.c	void obj_uv_scroll( Sint32 *obj, Float u, Float v, STG_UV *uv )\n{\n	void obj_uv_scroll( Sint32 *obj, Float u, Float v, STG_UV *uv )\n{\n\tstate_model( obj ) ;\n	1
+stg03.c	\t\ts->tcw = tcw ;\n	\t\tstate_ram( &s->tcw, 4 ) ;\n\t\ts->tcw = tcw ;\n	1
+stg05.c	static void obj_uv_add( Sint32 *obj, STG_UV *uv )\n{\n	static void obj_uv_add( Sint32 *obj, STG_UV *uv )\n{\n\tstate_model( obj ) ;\n	1
+stg14.c	static void shape_morph( Sint32 *obj )\n{\n	static void shape_morph( Sint32 *obj )\n{\n\tstate_model( obj ) ;\n	1
+stg14.c	static void shape_set( Sint32 *obj, STG_VTX *v )\n{\n	static void shape_set( Sint32 *obj, STG_VTX *v )\n{\n\tstate_model( obj ) ;\n	1
+stg15.c	static void obj_uv_move( Sint32 *obj, Float u, Float v )\n{\n	static void obj_uv_move( Sint32 *obj, Float u, Float v )\n{\n\tstate_model( obj ) ;\n	1
+stg15.c	static void obj_uv_put( Sint32 *obj, Float *tbl, Sint32 max, Sint32 is_v )\n{\n	static void obj_uv_put( Sint32 *obj, Float *tbl, Sint32 max, Sint32 is_v )\n{\n\tstate_model( obj ) ;\n	1
+stg15.c	\t\ts->tcw = tcw ;\n	\t\tstate_ram( &s->tcw, 4 ) ;\n\t\ts->tcw = tcw ;\n	1
+stg16.c	static void obj_uv_move( Sint32 *obj, Float u, Float v )\n{\n	static void obj_uv_move( Sint32 *obj, Float u, Float v )\n{\n\tstate_model( obj ) ;\n	1
+stg16.c	static void obj_uv_put( Sint32 *obj, Float *tbl, Sint32 max, Sint32 is_v )\n{\n	static void obj_uv_put( Sint32 *obj, Float *tbl, Sint32 max, Sint32 is_v )\n{\n\tstate_model( obj ) ;\n	1
+stg16.c	\t\ts->tcw = tcw ;\n	\t\tstate_ram( &s->tcw, 4 ) ;\n\t\ts->tcw = tcw ;\n	1
+stg24.c	static void obj_tex_shrink( Sint32 *obj )\n{\n	static void obj_tex_shrink( Sint32 *obj )\n{\n\tstate_model( obj ) ;\n	1
+stg24.c	\t\ts->tcw = tcw ;\n	\t\tstate_ram( &s->tcw, 4 ) ;\n\t\ts->tcw = tcw ;\n	1
+nlobjputmlpr.c	void nlObjPutMLPreCalcLight( NLOBJ *obj )\n{\n	void nlObjPutMLPreCalcLight( NLOBJ *obj )\n{\n\tstate_model( obj ) ;\n	1
+nlobjputmlpr.c	void nlObjPutMLPreCalcLightRestore( NLOBJ *obj )\n{\n	void nlObjPutMLPreCalcLightRestore( NLOBJ *obj )\n{\n\tstate_model( obj ) ;\n	1
+replay.c	\trec_clear() ;\n	\tstate_ram( replay_to, sizeof( REPLAY ) ) ;\n\trec_clear() ;\n	1
+replay.c	void replay_copy( REPLAY *to, REPLAY *from, Sint32 no, Sint32 n )\n{\n	void replay_copy( REPLAY *to, REPLAY *from, Sint32 no, Sint32 n )\n{\n\tstate_ram( to, n * sizeof( REPLAY ) ) ;\n	1
+reloc.c	\tbase = ( Uint32 )mot_adr[slot] ;\n	\tstate_files() ;\n\tbase = ( Uint32 )mot_adr[slot] ;\n	1
+chr_load.c	void chr_model_reloc( Sint32 slot )\n{\n	void chr_model_reloc( Sint32 slot )\n{\n\tstate_files() ;\n	1
+chr_load.c	void stg_model_reloc( Sint32 slot )\n{\n	void stg_model_reloc( Sint32 slot )\n{\n\tstate_files() ;\n	1
+# the players' task asks with cmd_pl at 2, past both records: what lies there on the board (the ARM's layout has other bytes)
+command.c	\t\topp = &pl_info[cmd_pl ^ 1] ;\n\t\t\tif( com_work[cmd_pl].roll ) {\n\t\t\t\tcom_work[cmd_pl].roll = 0 ;	\t\tUint8 *roll = cmd_pl < PL_MAX ? &com_work[cmd_pl].roll : &guard_trg[1].guard ;\n\t\t\t{ extern MATRIX pl_mtx[] ; opp = cmd_pl < PL_MAX ? &pl_info[cmd_pl ^ 1] : ( PL_INFO * )( ( Uint8 * )pl_mtx + 0x64 ) ; }\n\t\t\tif( *roll ) {\n\t\t\t\t*roll = 0 ;	1
+# KASUMI's costume 4 (the select screen's fourth, with buttons 2 and 3 held at the start) has a cloth without places: the board reads
+# its boot ROM at address 0 for the ways its columns start, 1 mm out from the middle. Zeros here
+plsway.c	\tpos = c->pos ;\n\tfor( i = 0 ; i < c->col_num ; i ++, pos ++, col ++ ) {	\tstatic VECTOR no_pos[CLOTH_COL_MAX] ;\n\tpos = c->pos != NULL ? c->pos : no_pos ;\n\tfor( i = 0 ; i < c->col_num ; i ++, pos ++, col ++ ) {	1
+# a frame run again that nobody sees (port/net/state_sway.c); a model's colours change once, so an older state has to put them back
+plput.c	\tno = draw_bone[slot] ;\n\tif( *no == PART_NONE ) return ;\n	\t{ extern int state_unseen( void ) ; if( state_unseen() ) return ; }\n\tno = draw_bone[slot] ;\n\tif( *no == PART_NONE ) return ;\n	1
+plput.c	\tno = draw_eye[slot] ;\n	\t{ extern int state_unseen( void ) ; if( state_unseen() ) return ; }\n\tno = draw_eye[slot] ;\n	1
+plput.c	\t\tcolor = tbl->color[shine - 1] ;\n	\t\tcolor = tbl->color[shine - 1] ;\n\t\tstate_model( ( int * )obj ) ;\n	1
+# a test of the view that only says whether to draw: nobody sees it in a frame run again (stg13.c's shards and plsway.c go by theirs)
+stg00.c	if( !nlObjPutCheckSideCulling( o ) ) continue ;	if( state_unseen() || !nlObjPutCheckSideCulling( o ) ) continue ;	3
+stg03.c	if( !nlObjPutCheckSideCulling( o ) ) continue ;	if( state_unseen() || !nlObjPutCheckSideCulling( o ) ) continue ;	2
+stg05.c	if( !nlObjPutCheckSideCulling( obj ) ) continue ;	if( state_unseen() || !nlObjPutCheckSideCulling( obj ) ) continue ;	1
+stg15.c	if( !nlObjPutCheckSideCulling( o ) ) continue ;	if( state_unseen() || !nlObjPutCheckSideCulling( o ) ) continue ;	4
+stg24.c	if( !nlObjPutCheckSideCulling( o ) ) continue ;	if( state_unseen() || !nlObjPutCheckSideCulling( o ) ) continue ;	4
+stg13.c	if( !nlObjPutCheckSideCulling( o ) ) continue ; \\\n	if( state_unseen() || !nlObjPutCheckSideCulling( o ) ) continue ; \\\n	1
+stg12.c	if( nlObjPutCheckSideCulling( obj ) == 0 ) continue ;	if( state_unseen() || nlObjPutCheckSideCulling( obj ) == 0 ) continue ;	2
+stg16.c	if( nlObjPutCheckSideCulling( obj ) == 0 ) continue ;	if( state_unseen() || nlObjPutCheckSideCulling( obj ) == 0 ) continue ;	3
+# the rest that writes to a model: the drawing has to be past it (port/nl/nl_late.h), and an older state has to put it back
+strip.h	#define STG_TEX_SET( s, adr )\t( s )->tcw = ( ( s )->tcw & ~STG_TEX_ADR ) | ( ( adr ) & STG_TEX_ADR )	#define STG_TEX_SET( s, adr )\tstate_ram( &( s )->tcw, 4 ), ( s )->tcw = ( ( s )->tcw & ~STG_TEX_ADR ) | ( ( adr ) & STG_TEX_ADR )	1
+stg.c	void obj_blend_set( Sint32 *obj, Sint32 src, Sint32 dst )\n{\n	void obj_blend_set( Sint32 *obj, Sint32 src, Sint32 dst )\n{\n\tstate_model( obj ) ;\n	1
+stg.c	Sint32 obj_shadow_set( Sint32 *obj, Sint32 on )\n{\n	Sint32 obj_shadow_set( Sint32 *obj, Sint32 on )\n{\n\tstate_model( obj ) ;\n	1
+stg.c	\t\t\ts->tsp &= ~( 15 << TSP_MIP_D ) ;\n	\t\t\tif( ( s->tsp & ( 15 << TSP_MIP_D ) ) != d ) state_ram( &s->tsp, 4 ) ;\n\t\t\ts->tsp &= ~( 15 << TSP_MIP_D ) ;\n	1
+stg.c	static void obj_mono( Sint32 *obj )\n{\n	static void obj_mono( Sint32 *obj )\n{\n\tstate_model( obj ) ;\n	1
+screen.c	void obj_v_fit( Sint32 *obj )\n{\n	void obj_v_fit( Sint32 *obj )\n{\n\tstate_model( obj ) ;\n	1
+screen.c	void obj_vtx_set( Sint32 *obj, STG_VTX *vtx )\n{\n	void obj_vtx_set( Sint32 *obj, STG_VTX *vtx )\n{\n\tstate_model( obj ) ;\n	1
+screen.c	void obj_flip_off( Sint32 *obj )\n{\n	void obj_flip_off( Sint32 *obj )\n{\n\tstate_model( obj ) ;\n	1
+stg18.c	void obj_repeat_set( Sint32 *obj )\n{\n	void obj_repeat_set( Sint32 *obj )\n{\n\tstate_model( obj ) ;\n	1
+stg04.c	static void flame_set( Sint32 *obj, STG_VTX *v )\n{\n	static void flame_set( Sint32 *obj, STG_VTX *v )\n{\n\tstate_model( obj ) ;\n	1
+screen.c	void warp_init( void )\n{\n	void warp_init( void )\n{\n\tstate_model( efc_obj[OBJ_WARP] ) ;\n	1
+screen.c	void warp_main( void )\n{\n	void warp_main( void )\n{\n\tstate_model( efc_obj[OBJ_WARP] ) ;\n	1
+stg15.c	\tp = OBJ_STRIP( obj ) ;\n\twhile( p->pcw ) {\n\t\tSTG_STRIP_KIND( p )	\tstate_model( obj ) ;\n\tp = OBJ_STRIP( obj ) ;\n\twhile( p->pcw ) {\n\t\tSTG_STRIP_KIND( p )	1
+stg22.c	\tp = OBJ_STRIP( obj ) ;\n\twhile( p->pcw ) {\n\t\tSTG_STRIP_KIND( p )	\tstate_model( obj ) ;\n\tp = OBJ_STRIP( obj ) ;\n\twhile( p->pcw ) {\n\t\tSTG_STRIP_KIND( p )	1
+stg15.c	\tofs = is_v ? VTX_V : VTX_U ;\n\tobj += OBJ_HEAD ;\n\ti = 0 ;\n\twhile( *obj ) {\n\t\tif( *obj < 0 ) {\n\t\t\ttsp	\tstate_model( obj ) ;\n\tofs = is_v ? VTX_V : VTX_U ;\n\tobj += OBJ_HEAD ;\n\ti = 0 ;\n\twhile( *obj ) {\n\t\tif( *obj < 0 ) {\n\t\t\ttsp	1
+stg16.c	\tofs = is_v ? VTX_V : VTX_U ;\n\tobj += OBJ_HEAD ;\n\ti = 0 ;\n\twhile( *obj ) {\n\t\tif( *obj < 0 ) {\n\t\t\ttsp	\tstate_model( obj ) ;\n\tofs = is_v ? VTX_V : VTX_U ;\n\tobj += OBJ_HEAD ;\n\ti = 0 ;\n\twhile( *obj ) {\n\t\tif( *obj < 0 ) {\n\t\t\ttsp	1
+plsway.c	\tobj = stg_obj[slot][data->obj[0]] ;\n	\tobj = stg_obj[slot][data->obj[0]] ;\n\tstate_model( obj ) ;\n	1
+screen.c	\tobj = efc_obj[OBJ_BEAM] ;\n	\tobj = efc_obj[OBJ_BEAM] ;\n\tstate_model( obj ) ;\n	1

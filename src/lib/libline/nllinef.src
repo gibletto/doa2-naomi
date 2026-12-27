@@ -1,0 +1,15 @@
+; nllinef: the head of a strip of lines, opaque and translucent, as nlline sends it to the tile
+; accelerator: the parameter control, ISP/TSP, TSP and texture control words, then the face colour.
+
+          .SECTION  D,DATA,ALIGN=8
+          .EXPORT   _nlli_opaque_line
+          .EXPORT   _nlli_transl_line
+
+_nlli_opaque_line:
+          .DATA.L   H'80000002, H'83000000, H'20080440, H'04000000
+          .DATA.L   H'FFFFFFFF, H'FFFFFFFF, H'FFFFFF05, H'3F800000
+_nlli_transl_line:
+          .DATA.L   H'82000002, H'83000000, H'94180440, H'04000000
+          .DATA.L   H'FFFFFFFF, H'FFFFFFFF, H'FFFFFF05, H'3F800000
+
+          .END

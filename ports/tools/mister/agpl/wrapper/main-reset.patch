@@ -1,0 +1,30 @@
+diff --git a/fpga_io.cpp b/fpga_io.cpp
+--- a/fpga_io.cpp
++++ b/fpga_io.cpp
+@@ -665,6 +665,15 @@
+ 	fpga_gpo_write(reset ? gpo | 0x40000000 : gpo | 0x80000000);
+ }
+ 
++// the end of fpga_core_reset(1) while Main runs: the core takes the word 2 only after a 0
++void fpga_core_release()
++{
++	uint32_t gpo = fpga_gpo_read() & ~0xC0000000;
++	fpga_gpo_write(gpo);
++	usleep(10);
++	fpga_gpo_write(gpo | 0x80000000);
++}
++
+ int is_fpga_ready(int quick)
+ {
+ 	if (quick)
+diff --git a/fpga_io.h b/fpga_io.h
+--- a/fpga_io.h
++++ b/fpga_io.h
+@@ -25,6 +25,7 @@
+ int fpga_get_io_type();
+ 
+ void fpga_core_reset(int reset);
++void fpga_core_release();
+ void fpga_core_write(uint32_t offset, uint32_t value);
+ uint32_t fpga_core_read(uint32_t offset);
+ int fpga_core_id();

@@ -1,0 +1,29 @@
+; nlPalette: the palette a model uses, chosen in the library's work (GBR), in assembler.
+
+          .SECTION  P,CODE,ALIGN=32
+          .EXPORT   _nlSelectPalette
+          .EXPORT   _nlModelDraw_CT_PID
+
+; nlSelectPalette: makes r4 the offset that is added to every palette number of a model.
+_nlSelectPalette:
+          mov       r4,r0
+          rts
+          mov.w     r0,@(2,gbr)
+
+; nlModelDraw_CT_PID: a model's palette chunk: the texture word of the next headers gets palette
+; (number + offset).
+_nlModelDraw_CT_PID:
+          mov.w     @(2,gbr),r0
+          add       #6,r4
+          mov.w     @r4+,r1
+          mov       #21,r2
+          add       r0,r1
+          mov.l     @(24,gbr),r0
+          add       r1,r1
+          shll2     r1
+          mov.w     @(r0,r1),r0
+          shld      r2,r0
+          rts
+          mov.l     r0,@(8,gbr)
+
+          .END

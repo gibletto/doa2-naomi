@@ -1,0 +1,10 @@
+; The lighting of libnaomi, which the program has after libindex: a library of its own here. What its library
+; was called isn't known.
+create build\lib\liblight.lib
+add build\obj\nllight.obj
+add build\obj\nllight_trans.obj
+add build\obj\nlltcalc.obj
+add build\obj\nlltcalc2.obj
+add build\obj\nlltchke.obj
+add build\sdk\3\libnaomi.lib(nlmsta)
+exit

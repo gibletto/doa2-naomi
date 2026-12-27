@@ -1,0 +1,91 @@
+; nlSystemWork: the library's work, which GBR holds while it draws, in Sega's section for work aligned
+; to a cache line. Its first byte is set when a palette changes.
+
+          .SECTION  B$32,DATA,ALIGN=32
+          .EXPORT   _NLSystemWork_
+          .EXPORT   _PaletteMode
+          .EXPORT   _PaletteOffset
+          .EXPORT   _NbPalette
+          .EXPORT   _nl_vertex_depth
+          .EXPORT   _PaletteGroup
+          .EXPORT   _DrawFuncTable
+          .EXPORT   _ScreenTransFunc
+          .EXPORT   _LightTransFunc
+          .EXPORT   _nl_Palette_lst
+          .EXPORT   _nl_nearClipDist
+          .EXPORT   _nl_farClipDist
+          .EXPORT   _nl_invNearClipDist
+          .EXPORT   _nl_scale_factor
+          .EXPORT   _nl_vertex_ptr
+          .EXPORT   _nl_vertex_end_ptr
+          .EXPORT   _nl_vertex_work
+          .EXPORT   _nl_lit_ptr
+          .EXPORT   _nl_lit_end_ptr
+          .EXPORT   _nl_lit_work
+          .EXPORT   _nl_model_buff_flag
+          .EXPORT   _OpaqueWritePtr
+          .EXPORT   _OpaqueModifireVolumeWritePtr
+          .EXPORT   _TranslucentWritePtr
+          .EXPORT   _TranslucentModifireVolumeWritePtr
+          .EXPORT   _PunchThroughWritePtr
+          .EXPORT   _PunchThroughModifireVolumeWritePtr
+          .EXPORT   _nlDiffuseColor
+
+_NLSystemWork_:
+          .RES.B    1
+_PaletteMode:
+          .RES.B    1
+_PaletteOffset:
+          .RES.B    2
+_NbPalette:
+          .RES.B    2
+_nl_vertex_depth:
+          .RES.B    2
+_PaletteGroup:
+          .RES.B    4
+_DrawFuncTable:
+          .RES.B    4
+_ScreenTransFunc:
+          .RES.B    4
+_LightTransFunc:
+          .RES.B    4
+_nl_Palette_lst:
+          .RES.B    4
+_nl_nearClipDist:
+          .RES.B    4
+_nl_farClipDist:
+          .RES.B    4
+_nl_invNearClipDist:
+          .RES.B    4
+_nl_scale_factor:
+          .RES.B    4
+_nl_vertex_ptr:
+          .RES.B    4
+_nl_vertex_end_ptr:
+          .RES.B    4
+_nl_vertex_work:
+          .RES.B    4
+_nl_lit_ptr:
+          .RES.B    4
+_nl_lit_end_ptr:
+          .RES.B    4
+_nl_lit_work:
+          .RES.B    4
+_nl_model_buff_flag:
+          .RES.B    4
+_OpaqueWritePtr:
+          .RES.B    4
+_OpaqueModifireVolumeWritePtr:
+          .RES.B    4
+_TranslucentWritePtr:
+          .RES.B    4
+_TranslucentModifireVolumeWritePtr:
+          .RES.B    4
+_PunchThroughWritePtr:
+          .RES.B    4
+_PunchThroughModifireVolumeWritePtr:
+          .RES.B    4
+_nlDiffuseColor:
+          .RES.B    4
+
+          .END
