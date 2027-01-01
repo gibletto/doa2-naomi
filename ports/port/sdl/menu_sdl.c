@@ -12,6 +12,7 @@
 #include "sdl_front.h"
 
 #include "aica.h"
+#include "blur.h"
 #include "config.h"
 #include "naomi_host.h"
 #include "prof.h"
@@ -57,7 +58,7 @@ enum {
     PAGES
 };
 enum {
-    ROW_DEFAULTS = ACTIONS, ROW_RENDERER, ROW_PICTURE, ROW_HUD, ROW_SCALE, ROW_FULL,
+    ROW_DEFAULTS = ACTIONS, ROW_RENDERER, ROW_PICTURE, ROW_HUD, ROW_BLUR, ROW_SCALE, ROW_FULL,
     ROW_RATE, ROW_VSYNC, ROW_VRR, ROW_PROFILE, ROW_SOUND, ROW_OUTPUT, ROW_MODE, ROW_VOLUME, ROW_WORDS, ROW_FREEPLAY,
     ROW_REGION, ROW_STARTUP, ROW_TEST, ROW_RESTART, ROW_UPDATE, ROW_CHECK, ROW_DONE, ROW_EXIT, ROWS
 };
@@ -402,6 +403,8 @@ static const char* setting(int a, char* buf, size_t size) {
                  renderer_note != NULL ? tr(renderer_note) : "");
     } else if (a == ROW_HUD) {
         snprintf(buf, size, "%s", tr(hud()));
+    } else if (a == ROW_BLUR) {
+        snprintf(buf, size, "%s", tr(blur_names[blur_style()]));
     } else if (a == ROW_SCALE) {
         snprintf(buf, size, "%s", tr(scales[scale_now()].name));
     } else if (a == ROW_FULL) {
@@ -547,6 +550,7 @@ static const char* row_name(int a) {
     case ROW_RENDERER: return "RENDERER";
     case ROW_PICTURE: return "PICTURE";
     case ROW_HUD: return "HUD";
+    case ROW_BLUR: return "K.O. BLUR";
     case ROW_SCALE: return "SCALE";
     case ROW_FULL: return "FULL SCREEN";
     case ROW_RATE: return "RATE";
@@ -1096,6 +1100,8 @@ static void act(int up, int down, int left, int right, int enter, int reset, int
         change_picture(right ? 1 : -1);
     } else if ((left || right || enter) && row == ROW_HUD) {
         change_hud(left ? -1 : 1);
+    } else if ((left || right || enter) && row == ROW_BLUR) {
+        blur_style_set((blur_style() + 1) % BLUR_STYLES);
     } else if ((left || right || enter) && row == ROW_SCALE) {
         change_scale(left ? -1 : 1);
     } else if ((left || right || enter) && row == ROW_FULL) {

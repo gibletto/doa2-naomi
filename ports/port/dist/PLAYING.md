@@ -56,6 +56,8 @@ take the `#` off the start of its line and set the value. Some of them:
   480). If one can't start, the game takes the next by itself.
 - `resolution`: `auto` (as large as it's shown) or 1 to 12 times 640 by 480; `aa`: 1 to 4 times that again, for smoother edges.
 - `sprites`: `sharp`, `smooth`, `pixel` or `arcade`; `hud`: `arcade` (the arcade's own pixels, the default), `smooth` or `sharp`.
+- `ko_blur`: the blur of the blow that ends a match, `arcade` (the default) or `clear`: the fighters stay sharp and the picture
+  streaks outward.
 - `scale`: `integer` (whole multiples, the default), `fit` or `stretch`. `pillars = off`: plain black around the picture.
 - `fullscreen`: `off`, `desktop` or `exclusive`, which has the least delay. `vsync`: `auto`, `on` or `off`. `vrr`: `auto`, `on` or `off`.
 - `rate`: `arcade` (59.79 frames a second, the default), `arcade15` (59.01, the board at 15 kHz), `dc` (59.94), or a number from 57 to 61.

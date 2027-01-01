@@ -11,7 +11,7 @@ enum {
     OPT_TAG_POINT, OPT_TAG_LIFE, OPT_SURV_LEVEL, OPT_SURV_LIFE, OPT_SURV_TIME, OPT_VS_POINT, OPT_VS_LIFE, OPT_VS_TIME,
     OPT_VS_STAGE, OPT_VS_FINISH, OPT_NATION, OPT_SPEAKER, OPT_BGM, OPT_SE, OPT_VOICE, OPT_SYS,
     OPT_GAME,                                   /* those before it are the arcade's own, in its backup */
-    OPT_VOLUME = OPT_GAME, OPT_TEXTURES, OPT_FREEPLAY,
+    OPT_VOLUME = OPT_GAME, OPT_TEXTURES, OPT_FREEPLAY, OPT_BLUR,
     OPT_VALUES,
     OPT_TEST = OPT_VALUES, OPT_DEFAULTS         /* asks, with no value */
 };

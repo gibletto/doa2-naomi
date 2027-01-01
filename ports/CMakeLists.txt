@@ -220,7 +220,7 @@ foreach(part begin gen end)
 endforeach()
 # the game as one relocatable, its data between the two spans' ends
 add_custom_command(OUTPUT ${OUT}/arc.o
-    COMMAND ${CMAKE_C_COMPILER} -r -nostdlib -Wl,-d @${OUT}/host_alias.rsp @${OUT}/begin.rsp @${OUT}/game_objects.rsp
+    COMMAND ${CMAKE_C_COMPILER} -r -nostdlib -Wl,-d -Wl,--wrap=nlRenderTextureBegin @${OUT}/host_alias.rsp @${OUT}/begin.rsp @${OUT}/game_objects.rsp
             @${OUT}/gen.rsp @${OUT}/end.rsp -o ${OUT}/arc.o
     DEPENDS arc_begin arc_gen arc_end $<TARGET_OBJECTS:arc_begin> $<TARGET_OBJECTS:arc_gen> $<TARGET_OBJECTS:arc_end>
             ${OUT}/game_objects.rsp ${OUT}/host_alias.rsp
@@ -276,7 +276,7 @@ else()
     # and here
     set_source_files_properties(${PORT}/render/rd_gpu.c PROPERTIES COMPILE_OPTIONS -O3)
 endif()
-add_executable(doa2 ${FRONT} ${PORT}/sdl/script.c ${PORT}/sdl/config.c ${PORT}/net/net_ask.c ${OUT}/arc.o ${OUT}/host.o ${OUT}/state_out.c)
+add_executable(doa2 ${FRONT} ${PORT}/render/blur.c ${PORT}/sdl/script.c ${PORT}/sdl/config.c ${PORT}/net/net_ask.c ${OUT}/arc.o ${OUT}/host.o ${OUT}/state_out.c)
 # the game has a snd_frame of its own
 target_compile_definitions(doa2 PRIVATE snd_frame=host_snd_frame)
 target_compile_definitions(doa2_host PRIVATE snd_frame=host_snd_frame)
@@ -338,6 +338,8 @@ if(NOT CVS2_MISTER)
 endif()
 target_link_libraries(doa2 PRIVATE doa2_board doa2_ext m)
 target_link_options(doa2 PRIVATE @${OUT}/host_defsyms.rsp)
+# the game's calls that port/render/blur.c looks at first
+target_link_options(doa2 PRIVATE -Wl,--wrap=kmRenderTexture -Wl,--wrap=obj_put_lit_a)
 if(NOT WIN32 AND NOT LINUX_X86)
     # a division by 0 gives 0 (port/sys/divzero_arm.c)
     foreach(f idiv uidiv idivmod uidivmod)

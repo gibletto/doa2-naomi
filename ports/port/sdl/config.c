@@ -125,6 +125,8 @@ static const struct {
     { "aa", "1", ON_PC, "The GPU's: 1 to 4, auto drawn that many times larger again, filtered down" },
     { "sprites", "sharp", ON_PC, "The GPU's sprites: sharp, smooth, pixel (the nearest texel) or arcade, each from the arcade's 640 by 480" },
     { "hud", "arcade", ON_PC, "The gauges, words and menus, by the GPU or GL: arcade (the arcade's own pixels), smooth or sharp" },
+    { "ko_blur", "arcade", ON_PC, "The blur of the blow that ends a match: arcade (the arcade's own) or clear (the fighters stay sharp and the picture\n"
+      "streaks outward) (F1's K.O. BLUR)" },
     { "profile", "off", ON_MISTER, "Where each frame's time goes, for finding out why it is slow: off, or log (doa2-profile.txt, written at the end)" },
     { "update_check", "on", ON_PC, "Whether a newer release is out: on or off. At each start it asks GitHub for the latest release's version\n"
       "(GitHub sees your IP address). A newer one shows in F1. It's downloaded and installed only when you pick UPDATE NOW" },
@@ -139,6 +141,8 @@ static const struct {
       "and leaves the old ones as they are. Saves and settings are still saved" },
     { "stage_textures", "smaller", ON_MISTER, "The stage's textures: smaller (one level, but not the ground's, on the five stages the core draws slowest), all\n"
       "(the same on every stage) or arcade (the arcade's own size)" },
+    { "ko_blur", "clear", ON_MISTER, "The blur of the blow that ends a match: clear (the fighters stay sharp and the picture streaks outward; the scene is\n"
+      "drawn once a frame, not twice) or arcade (the arcade's own)" },
     { "second_core", "on", ON_MISTER, "The drawing's work on the MiSTer's second processor, beside the game's: on (fewer late frames), or off (all on one,\n"
       "as before)" },
     { "catch_up", "leave", ON_MISTER, "When finished frames wait in a row for the screen, which makes the buttons answer later, the row is made shorter by:\n"

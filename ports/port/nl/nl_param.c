@@ -305,12 +305,12 @@ void nl_param_tex_make(int no, uint32_t bytes, int can) {
     levels[no] = can && tex_at[no] != 0 ? LEVELS_CAN : LEVELS_NOT;
 }
 
-void nl_param_tex_load(int no, const void* data, uint32_t bytes) {
+void nl_param_tex_load(int no, const void* data, uint32_t skip, uint32_t bytes) {
     if (tex_at[no] != 0) {
         if (nl_vram_wait != NULL) {
             nl_vram_wait();
         }
-        memcpy(nl_vram + tex_at[no], data, bytes);
+        memcpy(nl_vram + tex_at[no] + skip, data, bytes);
         if (nl_vram_wrote != NULL) {
             nl_vram_wrote();
         }
@@ -371,6 +371,15 @@ void nl_param_head(NL_HEAD* h, uint32_t pcw, uint32_t isp, uint32_t tsp, uint32_
     h->w[1] = (isp & 0xFC1FFFFFu) | (h->w[0] >> 3 & 1) << 25 | (h->w[0] >> 2 & 1) << 24 | (h->w[0] >> 1 & 1) << 23 |
               (h->w[0] & 1) << 22;
     h->w[2] = tsp;
+}
+
+void nl_param_whole(NL_HEAD* h, uint32_t tsp, uint32_t tcw) {
+    const NL_TEX* t = h->w[3] >> 31 ? (const NL_TEX*)nl_tex_find(tcw) : NULL;
+    if (t != NULL && levels[t - nl_tex] == LEVELS_MADE) {
+        h->w[3] = (tcw & 0xFFE00000u) | tex_at[t - nl_tex] >> 3;
+        h->w[2] = (h->w[2] & ~(15u << 8)) | (tsp & 15u << 8);
+    }
+    h->want = 0;
 }
 
 uint32_t nl_param_smaller(const NL_HEAD* h, uint32_t tsp) {

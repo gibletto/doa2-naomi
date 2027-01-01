@@ -8,7 +8,7 @@ v=${1:?usage: package.sh VERSION OUTDIR} out=${2:?usage: package.sh VERSION OUTD
 port=$(cd "$(dirname "$0")/../.." && pwd)
 exe=${PND_EXE:-$port/build/mister/doa2-pinedra} wrapper=${WRAPPER:-$port/build/mister/MiSTer_DOA2}
 name=doa2-mister-$v
-sha=${WRAPPER_SHA:-79b5738ceab833661a269dce0e8cc9d074eeecf7257ab1c0a3b5b5006536077d}
+sha=${WRAPPER_SHA:-b45ef1db5d237bb9ea57308358e1c2d1635a89afe77448f6cfdc2344e79cb913}
 t=$(sh "$port/tools/when.sh")
 grep -q "netplay on" "$exe" || { echo "$exe is a build without netplay: not what a player gets" >&2; exit 1; }
 [ -s "$wrapper" ] || { echo "$wrapper is missing or empty: no package" >&2; exit 1; }

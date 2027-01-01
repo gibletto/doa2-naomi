@@ -99,13 +99,19 @@ static uint16_t mean(int format, const uint16_t* t) {
     return (uint16_t)((a + 2) >> 2 << 12 | (r + a / 2) / a << 8 | (g + a / 2) / a << 4 | (b + a / 2) / a);
 }
 
-/* where a level of N by N begins: the smaller ones first, a texel before the first */
+/* where a level of N by N begins, the smaller ones first: a VQ texture's words after one, as the chip reads them */
 static uint32_t offset(uint32_t n) {
     uint32_t t = 1, s;
     for (s = 1; s < n; s <<= 1) {
         t += s * s;
     }
     return t;
+}
+
+/* the same in texels: the chip has three before the first. A file has one, and Kamui loads it a word further on */
+#define LOADED 2
+static uint32_t plain_offset(uint32_t n) {
+    return LOADED + offset(n);
 }
 
 static uint8_t made[(1 + MOST * MOST * 4 / 3 + 16) * 2];
@@ -119,8 +125,8 @@ static struct {
 
 static int plain_step(void) {
     uint16_t* o = (uint16_t*)made;
-    const uint16_t* from = o + offset((uint32_t)job.n * 2);
-    uint16_t* to = o + offset((uint32_t)job.n);
+    const uint16_t* from = o + plain_offset((uint32_t)job.n * 2);
+    uint16_t* to = o + plain_offset((uint32_t)job.n);
     int i;
     for (i = 0; i < PIECE && job.at < job.n * job.n; i++, job.at++) {
         to[job.at] = mean(job.format, from + 4 * job.at);
@@ -294,9 +300,9 @@ uint32_t nl_mip_begin(int vq, int format, int width, uint8_t** book, uint8_t** t
         *texels = made + BOOK + offset((uint32_t)width / 2);        /* words: as offset has it for texels */
         return BOOK + offset((uint32_t)width);
     }
-    made[0] = made[1] = 0;
-    *texels = made + 2 * offset((uint32_t)width);
-    return 2 * offset((uint32_t)width * 2);
+    memset(made, 0, 2 * plain_offset(1));
+    *texels = made + 2 * plain_offset((uint32_t)width);
+    return 2 * plain_offset((uint32_t)width * 2);
 }
 
 int nl_mip_step(void) {
@@ -314,5 +320,5 @@ const uint8_t* nl_mip_make(int vq, int format, int width, const uint8_t* data) {
     }
     while (!nl_mip_step()) {
     }
-    return made;
+    return vq ? made : made + 2 * LOADED;
 }

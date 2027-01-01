@@ -59,6 +59,11 @@ extern NLLIGHT nl_light[16];
 extern float nl_global_ambient[4];
 extern int32_t nl_lightOn;
 extern uint8_t stg_no[2];       /* the game's: each stage slot's stage */
+#define FIGHTERS 4              /* its CHR_SLOT_MAX */
+#define MODELS 256              /* its MODEL_OBJ_MAX */
+#define NO_PART 0xFF            /* its PART_NONE */
+extern uint8_t draw_eye[FIGHTERS][2];                   /* each fighter's eyes, */
+extern const uint8_t* chr_obj[FIGHTERS][MODELS];        /* numbers of its models */
 extern int32_t nl_light_mode;
 extern void (*nl_objput_vtx_mode)(void);
 float inv_camera_vec[3];                /* the way back to the camera, for the half vector */
@@ -1088,6 +1093,19 @@ static int smaller_stage(const uint8_t* obj) {
     return at >= 0x0C6A0000 && at < 0x0C9A0000 && nl_mip_stage(stg_no[at >= 0x0C820000]);
 }
 
+/* a fighter's eye: an iris is a few texels, and is lost in a smaller level, which leaves the eye white */
+static int is_eye(const uint8_t* obj) {
+    int i, k;
+    for (i = 0; i < FIGHTERS; i++) {
+        for (k = 0; k < 2 && draw_eye[i][0] != NO_PART; k++) {
+            if (chr_obj[i][draw_eye[i][k]] == obj) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 /* a model's note, the lights that are on after it where it is lit by several */
 typedef struct {
     const uint8_t* obj;
@@ -1096,6 +1114,7 @@ typedef struct {
     float light[3], specular[3];
     int ml;
     int stage;              /* of a stage whose textures are smaller */
+    int eye;                /* its texture is drawn whole */
     MTX xm;                 /* the current matrix, in nl_load_turned_round's order */
     uint32_t on;
     float ambient[3];
@@ -1159,6 +1178,9 @@ static void model(const MODEL* m) {
                 p.box[0] = p.boxed ? 32.0f * b[0] : 0.0f, p.box[1] = p.boxed ? 32.0f * b[1] : 0.0f;
                 p.box[2] = p.boxed ? 32.0f * (b[2] + 1) : 640.0f, p.box[3] = p.boxed ? 32.0f * (b[3] + 1) : 480.0f;
                 nl_param_head(&p.head, pcw, g->isp, tsp, g->tex);
+                if (m->eye) {
+                    nl_param_whole(&p.head, tsp, g->tex);
+                }
                 p.as_is = p.head.w[2];
                 send_runs(&p, at + 80);
             } else {
@@ -1221,7 +1243,7 @@ static void put_model(const uint8_t* obj, float trnsl, int ml) {
     MODEL* m;
     size_t size, copied;
     int i, n = 0;
-    const int stage = smaller_stage(obj);   /* before a copy takes its place */
+    const int stage = smaller_stage(obj), eye = nl_send && is_eye(obj);  /* before a copy takes its place */
     nl_scale_factor = 1.0f;
     if (rd_discard) {
         return;
@@ -1236,7 +1258,7 @@ static void put_model(const uint8_t* obj, float trnsl, int ml) {
         m->own = obj;
         obj = memcpy((uint8_t*)m + size, obj, copied);
     }
-    m->obj = obj, m->trnsl = trnsl, m->scale = scale, m->ml = ml, m->stage = stage;
+    m->obj = obj, m->trnsl = trnsl, m->scale = scale, m->ml = ml, m->stage = stage, m->eye = eye;
     memcpy(m->light, &nl_objput_param[P_LIGHT], sizeof m->light);
     memcpy(m->specular, &nl_objput_param[P_SPECULAR], sizeof m->specular);
     m->xm = nl_xm;

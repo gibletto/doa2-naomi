@@ -33,15 +33,15 @@ Apart from MiSTer.ini and its dated copies, it only writes these:
 No game data comes with it. Put MAME's `doa2m` set, `doa2m.zip` or `doa2m.7z`, in `games/doa2/roms`, on the SD card, a
 USB drive or a network share. To use some other folder, set `DOA2_ROM=` in `games/doa2/env.txt`.
 
-In the menu, "DOA2 (Pinedra)" under _Other starts the game. The screen stays black while the set is read: a 7z takes
+In the menu, "DOA2 (Pinedra)" under _Other starts the game. A bar shows how far it is with reading the set: a 7z takes
 about half a minute, a zip without compression about twelve seconds. To leave, hold Start and Coin (Select on
 a new pad) for two seconds, or go back to the menu from the OSD (F12). In a match online that leaves the match only. If something's missing, the game says so and goes back to
 the menu, and `games/doa2/logs/last-run.log` has the details.
 
 ## Controls
 
-Set the buttons once in the OSD (System, Define joystick buttons), like for any core. It asks for the game's own
-buttons in order: Free, Punch, Kick, Coin, Start, Test, Service, Pause. A pad you haven't set up yet plays like this:
+Set the buttons once in the OSD (System, Define DOA2 Pinedra buttons), like for any core. It asks for the game's
+own buttons in order: Free, Punch, Kick, Coin, Start, Test, Service, Pause. A pad you haven't set up yet plays like this:
 
 | Button | |
 |--------|-------|
@@ -51,6 +51,9 @@ buttons in order: Free, Punch, Kick, Coin, Start, Test, Service, Pause. A pad yo
 | A      | kick  |
 | Select | coin  |
 | Start  | start |
+
+Go through the whole list: the buttons are saved once it's done. A short press of the pad's OSD button skips one you don't need,
+and Enter on a keyboard finishes early. Holding the OSD button cancels, and nothing you set is kept.
 
 Free is the game's own name for its third button: it guards, and with a direction it holds, which turns the other's blow against them.
 Test, Service and Pause aren't on any button until you set them. Test opens the arcade's test menu. The first pad is
@@ -95,8 +98,8 @@ Four pages of the OSD (left and right turn them where a line has no value):
   its own values, as its test menu has them. The next fight takes a change; "Finish" (how many versus matches in a row a player
   may win), marked with a star, waits for a restart.
 - **Volume** is the whole game's, 0 to 100. The speaker, music, effects and voices are the arcade's own, from -64 to 63.
-- **Textures** (a star too) and **Free play** are kept in `doa2.cfg`, as is the volume. For the first see "The backgrounds'
-  sharpness".
+- **Textures** (a star too), **K.O. blur** and **Free play** are kept in `doa2.cfg`, as is the volume. For the first see "The
+  backgrounds' sharpness".
 - **Test menu** starts the arcade's own, for the rest of its settings; its "EXIT" starts the game again.
 - **Default settings** puts the arcade's settings back as they come.
 
@@ -114,6 +117,8 @@ each; you can also make it yourself, a `name = value` a line. Without the file e
 - `rate`, `screen`: see "Speed and the screen".
 - `catch_up = hold`: when finished frames wait in a row for the screen, the game stands still for one refresh to make the row
   shorter. As it comes (`leave`), one picture isn't shown instead, where the view changes anyway, and the game itself goes on.
+- `ko_blur = arcade`: the arcade's own blur at the blow that ends a match, which draws the scene twice a frame. As it comes
+  (`clear`), the scene is drawn once, the fighters stay sharp and the picture streaks outward.
 - `second_core = off`: all the work on one processor. As it comes, the drawing's work is on the ARM's second one, and fewer frames are late.
 - `net_mode`, `net_delay`, `net_prediction`, `net_stats`, `net_direct`: netplay's, most of them on its page too.
 - `log = off`: no logs, and the old ones stay as they are.

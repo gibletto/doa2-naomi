@@ -5,6 +5,7 @@
 
 #include <string.h>
 
+#include "blur.h"
 #include "config.h"
 #include "mister_joy.h"
 #include "mister_set.h"
@@ -35,6 +36,8 @@ static void change(int which, int value) {
     } else if (which == OPT_FREEPLAY) {
         host_freeplay = value != 0;
         config_set("freeplay", value ? "on" : "off");
+    } else if (which == OPT_BLUR && value >= 0 && value < BLUR_STYLES) {
+        blur_style_set(value);
     } else if (which == OPT_DEFAULTS) {
         game_set_defaults();
     }
@@ -76,6 +79,7 @@ int mister_set_turn(int online, int test_mode) {
     joy->set_value[OPT_VOLUME] = (int8_t)snd_volume();
     joy->set_value[OPT_TEXTURES] = (int8_t)textures_now();
     joy->set_value[OPT_FREEPLAY] = host_freeplay != 0;
+    joy->set_value[OPT_BLUR] = (int8_t)blur_style();
     state |= game_set_get(OPT_VS_FINISH) != game_set_finish() ? SETS_NEW_FINISH : 0;
     state |= textures_now() != textures_begun ? SETS_NEW_TEXTURES : 0;
     __sync_synchronize();

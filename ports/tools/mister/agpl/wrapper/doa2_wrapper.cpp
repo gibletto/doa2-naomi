@@ -3,6 +3,8 @@
 // setname). It keeps the OSD and the pads (passed to the game through shared
 // memory) and goes back to the menu core when the game ends.
 
+#include <ctype.h>
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <linux/kd.h>
@@ -275,6 +277,120 @@ uint64_t now_ms()
 	struct timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
 	return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+// The set being read, half a minute for a 7z, shown as Main's ProgressMessage shows a load: the name and a bar, here with
+// the size. How far it is comes from the system, the game's place in the file it has open. Drawn again each second, or the
+// message's own timeout hides it.
+struct load_t
+{
+	enum { WAITS, READS, READ } state;
+	char at[32], fd[16], name[28];	// the process that has the set open: the game, which its launcher started
+	uint64_t done, total;		// bytes
+	int step;
+	uint64_t looked, drawn;
+} g_load;
+
+bool load_name(const char *at, const char *fd, char *name, size_t size)
+{
+	char path[64], file[512];
+	snprintf(path, sizeof(path), "%s/fd/%s", at, fd);
+	ssize_t n = readlink(path, file, sizeof(file) - 1);
+	if (n <= 0) return false;
+	file[n] = 0;
+	const char *base = strrchr(file, '/'), *dot = strrchr(file, '.');
+	if (!base || !dot || (strcasecmp(dot, ".7z") && strcasecmp(dot, ".zip"))) return false;
+	snprintf(name, size, "%.*s", (int)size - 1, base + 1);
+	return true;
+}
+
+// the launcher's process, or one it started, with the set open
+bool load_find(pid_t pid)
+{
+	DIR *procs = opendir("/proc");
+	bool found = false;
+	while (dirent *p = procs && !found ? readdir(procs) : nullptr)
+	{
+		if (!isdigit((unsigned char)p->d_name[0])) continue;
+		char path[64], line[256] = {};
+		int parent = 0;
+		snprintf(path, sizeof(path), "/proc/%.10s/stat", p->d_name);
+		FILE *f = fopen(path, "re");
+		if (!f) continue;
+		if (fgets(line, sizeof(line), f) && strrchr(line, ')')) sscanf(strrchr(line, ')') + 1, " %*c %d", &parent);
+		fclose(f);
+		if (parent != pid && atoi(p->d_name) != pid) continue;
+		snprintf(g_load.at, sizeof(g_load.at), "/proc/%.10s", p->d_name);
+		snprintf(path, sizeof(path), "%s/fd", g_load.at);
+		DIR *fds = opendir(path);
+		while (dirent *d = fds && !found ? readdir(fds) : nullptr)
+		{
+			if (!load_name(g_load.at, d->d_name, g_load.name, sizeof(g_load.name))) continue;
+			snprintf(g_load.fd, sizeof(g_load.fd), "%.10s", d->d_name);
+			found = true;
+		}
+		if (fds) closedir(fds);
+	}
+	if (procs) closedir(procs);
+	return found;
+}
+
+// looks again how far it is; READ once the file is closed, or the game has begun without being seen to read one
+void load_look(pid_t pid)
+{
+	if (g_load.state == load_t::WAITS)
+	{
+		if (g_joy && g_joy->set_state) g_load.state = load_t::READ;
+		else if (load_find(pid)) g_load.state = load_t::READS;
+	}
+	if (g_load.state != load_t::READS) return;
+	char path[64], name[28];
+	struct stat st;
+	unsigned long long pos = 0;
+	snprintf(path, sizeof(path), "%s/fd/%s", g_load.at, g_load.fd);
+	if (!load_name(g_load.at, g_load.fd, name, sizeof(name)) || stat(path, &st))
+	{
+		g_load.state = load_t::READ;
+		g_load.done = g_load.total;
+		return;
+	}
+	g_load.total = st.st_size;
+	snprintf(path, sizeof(path), "%s/fdinfo/%s", g_load.at, g_load.fd);
+	FILE *f = fopen(path, "re");
+	if (!f) return;
+	// an archive's list is at its end, and is read first: that jump isn't how far it is
+	if (fscanf(f, "pos: %llu", &pos) == 1 && pos > g_load.done && pos - g_load.done < g_load.total / 4) g_load.done = pos;
+	fclose(f);
+}
+
+const int kLoadCells = 27, kLoadParts = 6, kLoadSteps = kLoadCells * kLoadParts - 1;
+
+void load_text(char *text, size_t size)
+{
+	static const char glyph[kLoadParts] = { '\x8C', '\x8E', '\x8F', '\x90', '\x91', '\x7F' };
+	char bar[kLoadCells + 1] = {};
+	int full = g_load.step / kLoadParts;
+	for (int i = 0; i <= full; i++) bar[i] = i < full ? '\x7F' : glyph[g_load.step % kLoadParts];
+	snprintf(text, size, "\n\n %s\n %s\n\n %u of %u MB", g_load.name, bar, (unsigned)(g_load.done >> 20),
+		(unsigned)(g_load.total >> 20));
+}
+
+void load_show(pid_t pid)
+{
+	uint64_t now = now_ms();
+	if (g_load.state == load_t::READ || now - g_load.looked < 100) return;
+	g_load.looked = now;
+	load_look(pid);
+	if (!g_load.total) return;
+	int step = (int)(g_load.done * kLoadSteps / g_load.total);
+	bool read = g_load.state == load_t::READ;
+	if (!read && g_load.drawn && step == g_load.step && now - g_load.drawn < 1000) return;
+	g_load.step = step;
+	if (!g_load.drawn || read) logf("%s: %s", g_load.name, read ? "read" : "being read");
+	g_load.drawn = now;
+	char text[160];
+	load_text(text, sizeof(text));
+	InfoMessage(text, read ? 500 : 2000, "Loading");
 }
 
 // Main's video poll, every 500 ms as user_io_poll runs it: the core's mode read
@@ -597,7 +713,7 @@ int restart_act(int, int)
 }
 
 // Game settings, four pages of the OSD's: the arcade's own, as its test menu words them and saves them, and with them the
-// volume (doa2.cfg's volume=), the stages' textures (stage_textures=) and free play (freeplay=). The game does all of it,
+// volume (doa2.cfg's volume=), the stages' textures (stage_textures=), free play (freeplay=) and the blur (ko_blur=). The game does it,
 // asked through the shared page. It takes what a fight needs as the fight is set up, and the sound's at once; two wait for
 // a restart, with a "*". Off in online play, where both sides play the session's, and in the test menu
 const char *const kLevels[] = { "Beginner", "Normal", "Hard", "Very hard" };
@@ -607,6 +723,7 @@ const char *const kNations[] = { "Japan", "USA", "Export" };
 const char *const kSpeakers[] = { "Stereo", "Mono" };
 const char *const kTextures[] = { "Smaller", "All smaller", "Arcade" };
 const char *const kOffOn[] = { "Off", "On" };
+const char *const kBlurs[] = { "Arcade", "Clear" };
 
 // by DOA2_SET_*. words, or a number shown with plus added, 0 as Off where off; step: a volume, not round
 struct SetLine { const char *name; int min, max; const char *const *words; int plus; bool off; const char *unit; int step; };
@@ -621,6 +738,7 @@ const SetLine kSetLines[DOA2_SET_VALUES] = {
 	{ "Music", -64, 63, nullptr, 0, false, "", 4 }, { "Effects", -64, 63, nullptr, 0, false, "", 4 },
 	{ "Voices", -64, 63, nullptr, 0, false, "", 4 }, { "System voice", -64, 63, nullptr, 0, false, "", 4 },
 	{ "Volume", 0, 100, nullptr, 0, true, "", 5 }, { "Textures*", 0, 2, kTextures }, { "Free play", 0, 1, kOffOn },
+	{ "K.O. blur", 0, 1, kBlurs },
 };
 
 // each page's lines: DOA2_SET_*s, titles, gaps, and the line to the next page
@@ -635,9 +753,9 @@ const int kSetPages[][16] = {
 	{ kTitle(4), DOA2_SET_VS_POINT, DOA2_SET_VS_LIFE, DOA2_SET_VS_TIME, DOA2_SET_VS_STAGE, DOA2_SET_VS_FINISH, SET_GAP,
 		DOA2_SET_NATION, SET_GAP, SET_NEXT },
 	{ DOA2_SET_VOLUME, DOA2_SET_SPEAKER, DOA2_SET_BGM, DOA2_SET_SE, DOA2_SET_VOICE, DOA2_SET_SYS, DOA2_SET_TEXTURES,
-		DOA2_SET_FREEPLAY, SET_GAP, DOA2_SET_TEST, DOA2_SET_DEFAULTS, SET_RESTART, SET_NEXT },
+		DOA2_SET_BLUR, DOA2_SET_FREEPLAY, SET_GAP, DOA2_SET_TEST, DOA2_SET_DEFAULTS, SET_RESTART, SET_NEXT },
 };
-const int kSetCounts[] = { 11, 11, 10, 13 };
+const int kSetCounts[] = { 11, 11, 10, 14 };
 constexpr int SET_PAGES = 4;
 const char *const kSetNext[SET_PAGES] = { "Tag battle, survival", "Versus, language", "Sound, test menu", "Story, time attack" };
 
@@ -796,6 +914,7 @@ pid_t game_start()
 		g_reset_seen = g_joy->reset_asked;
 	}
 	if (g_joy) g_joy->pause_state = DOA2_PAUSE_RUNNING, g_joy->net_can = 0, g_joy->net_state = DOA2_NET_OFF, g_joy->set_state = 0;
+	g_load = {};
 	int log;
 	if (logs_off()) log = open("/dev/null", O_WRONLY | O_CLOEXEC);
 	else
@@ -905,6 +1024,7 @@ int game_wait(pid_t pid)
 			}
 		}
 		core_reset_poll();
+		load_show(pid);
 		pause_label();
 		if (g_said && menu_present() == 0)
 		{

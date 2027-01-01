@@ -11,6 +11,7 @@
 #include <strings.h>
 #include <unistd.h>
 
+#include "blur.h"
 #include "config.h"
 #include "mister_front.h"
 #include "mister_reset.h"
@@ -252,6 +253,177 @@ static void texels(uint16_t* to, const uint32_t* from, int n) {
     }
 }
 
+/* The blur's picture (blur.h) is one that was shown, at half its size: every other line, and two pixels of a line made one.
+   What stands on the screen in front of the scene (words, gauges) would leave a trail, and is taken out. It is taken at the
+   next frame but one's start, when the core has long done it and the drawing's thread has nothing else yet; two places in
+   the game's texture by turns, as the core may still read the last one's */
+#define HALF_WIDTH (RD_WIDTH / 2)
+#define HALF_HEIGHT (RD_HEIGHT / 2)
+#define MARKS 96
+typedef struct {
+    int x0, y0, x1, y1;             /* the half picture's pixels, the ends in it */
+} MARK;
+static struct {
+    uint32_t frame;                 /* the kit's number of it; 0: none */
+    MARK box[MARKS];
+    int n;
+} shown[2];                         /* by its frame's number */
+static uint32_t shown_taken;        /* the last taken, */
+static int shown_in;                /* into this texture */
+#define SHOWN_PLACE 256             /* the second's first line in the texture */
+
+/* n pixels of the framebuffer's, an even number, as half as many */
+static void texels_half(uint16_t* to, const uint32_t* from, int n) {
+    int x = 0;
+#ifdef __ARM_NEON
+    for (; x + 16 <= n; x += 16) {
+        uint8x16x4_t c = vld4q_u8((const uint8_t*)(from + x));
+        uint16x8_t a = vshlq_n_u16(vpaddlq_u8(c.val[2]), 7);
+        a = vsriq_n_u16(a, vshlq_n_u16(vpaddlq_u8(c.val[1]), 7), 5);
+        a = vsriq_n_u16(a, vshlq_n_u16(vpaddlq_u8(c.val[0]), 7), 11);
+        vst1q_u16(to + x / 2, a);
+    }
+#endif
+    for (; x < n; x += 2) {
+        uint32_t a = from[x], b = from[x + 1];
+        uint32_t rb = (a & 0xFF00FF) + (b & 0xFF00FF), g = (a >> 8 & 0xFF) + (b >> 8 & 0xFF);
+        to[x / 2] = (uint16_t)((rb >> 9 & 0xF800) | (g << 2 & 0x7E0) | (rb >> 4 & 0x1F));
+    }
+}
+
+/* the marks' pixels go: each stretch of them down a column is what is above it, going over into what is below */
+static void marks_fill(uint16_t (*p)[HALF_WIDTH], const MARK* box, int n) {
+    static uint8_t in[HALF_HEIGHT][HALF_WIDTH];
+    int i, x, y;
+    memset(in, 0, sizeof in);
+    for (i = 0; i < n; i++) {
+        const MARK* m = &box[i];
+        for (y = m->y0; y <= m->y1; y++) {
+            memset(&in[y][m->x0], 1, (size_t)(m->x1 - m->x0 + 1));
+        }
+    }
+    for (i = 0; i < n; i++) {
+        const MARK* m = &box[i];
+        for (x = m->x0; x <= m->x1; x++) {
+            int from = m->y0, to = m->y0, above, below;
+            uint32_t s, t;
+            if (!in[from][x]) {
+                continue;           /* another's too, and done with it */
+            }
+            while (from > 0 && in[from - 1][x]) {
+                from--;
+            }
+            while (to < HALF_HEIGHT - 1 && in[to + 1][x]) {
+                to++;
+            }
+            above = from > 0 ? from - 1 : to + 1, below = to < HALF_HEIGHT - 1 ? to + 1 : from - 1;
+            if (above >= HALF_HEIGHT || below < 0) {
+                continue;
+            }
+            s = p[above][x], t = p[below][x];
+            s = (s | s << 16) & 0x7E0F81F, t = (t | t << 16) & 0x7E0F81F;       /* room between the colours */
+            for (y = from; y <= to; y++) {
+                uint32_t k = (uint32_t)((y - from + 1) * 32 / (to - from + 2)), c = (s * (32 - k) + t * k) >> 5 & 0x7E0F81F;
+                p[y][x] = (uint16_t)(c | c >> 16);
+                in[y][x] = 0;
+            }
+        }
+    }
+}
+
+static int mark_add(MARK* box, int n, float x0, float y0, float x1, float y1) {
+    MARK m;
+    if (!(x1 > 0 && y1 > 0 && x0 < RD_WIDTH && y0 < RD_HEIGHT && x1 > x0 && y1 > y0) || n == MARKS) {
+        return n;
+    }
+    m.x0 = x0 < 2 ? 0 : (int)x0 / 2 - 1, m.y0 = y0 < 2 ? 0 : (int)y0 / 2 - 1;
+    m.x1 = x1 > RD_WIDTH - 4 ? HALF_WIDTH - 1 : (int)x1 / 2 + 1, m.y1 = y1 > RD_HEIGHT - 4 ? HALF_HEIGHT - 1 : (int)y1 / 2 + 1;
+    if ((m.x1 - m.x0 + 1) * (m.y1 - m.y0 + 1) <= HALF_WIDTH * HALF_HEIGHT / 4) {        /* else a fade or a flash: the picture's own */
+        box[n++] = m;
+    }
+    return n;
+}
+
+/* the marks in a list: flat, facing the screen, nearer than anything of the scene's; the chip's sprites */
+static int marks_find(int list, MARK* box, int found) {
+    enum { MARK_DEPTH = 3, POLYGON = 4, SPRITE = 5, VERTEX = 7 };
+    uint32_t n, i;
+    const uint8_t* p = nl_param_list(list, &n);
+    float x0 = 0, y0 = 0, x1 = 0, y1 = 0, z = 0;
+    int sprite = 0, corners = 0, flat = 1;
+    for (i = 0; i + 32 <= n; i += 32) {
+        float v[16];
+        uint32_t w;
+        int k, last, count;
+        memcpy(&w, p + i, 4);
+        if (w >> 29 == POLYGON || w >> 29 == SPRITE) {
+            sprite = w >> 29 == SPRITE;
+            continue;
+        }
+        if (w >> 29 != VERTEX || (sprite && i + 64 > n)) {
+            continue;
+        }
+        memcpy(v, p + i, sprite ? 64 : 32);
+        count = sprite ? 4 : 1, last = sprite || (w >> 28 & 1);
+        for (k = 0; k < count; k++) {
+            float x = v[1 + 3 * k], y = v[2 + 3 * k];
+            if (corners++ == 0) {
+                x0 = x1 = x, y0 = y1 = y, z = v[3], flat = 1;
+            }
+            x0 = x < x0 ? x : x0, x1 = x > x1 ? x : x1, y0 = y < y0 ? y : y0, y1 = y > y1 ? y : y1;
+            flat = flat && (k == 3 || v[3 + 3 * k] == z);
+        }
+        if (last) {
+            if (flat && z > MARK_DEPTH && z != BLUR_DEPTH) {
+                found = mark_add(box, found, x0, y0, x1, y1);
+            }
+            corners = 0;
+        }
+        i += sprite ? 32 : 0;
+    }
+    return found;
+}
+
+/* for the frame that begins: the one before the last sent */
+static void run_shown(const void* d) {
+    static uint16_t half[HALF_HEIGHT][HALF_WIDTH] __attribute__((aligned(64)));
+    static uint32_t row[RD_WIDTH] __attribute__((aligned(64)));
+    const uint32_t frame = begun - 1, at = pnd_fb(frame % 3);
+    const uint8_t* fb = NULL;
+    const __typeof__(shown[0])* s = &shown[frame & 1];
+    const int no = *(const int*)d, pitch = nl_tex[no].tex.width * 2;
+    uint8_t* to = nl_param_tex_at(no);
+    uint64_t from;
+    int y;
+    if (to == NULL || s->frame != frame || frame == 0 || shown_taken == frame) {
+        return;
+    }
+    to += (frame & 1) * SHOWN_PLACE * pitch;
+    PROF_START(t);
+    from = mister_us();
+    until_done(frame);
+    dev_fence_wait(dv, frame);
+    kept.waited += mister_us() - from, from = mister_us();
+#ifndef DOA2_VR2_DRY
+    fb = dev_direct(dv, at);
+#endif
+    for (y = 0; y < HALF_HEIGHT; y++) {
+        const uint32_t line = (uint32_t)y * 2 * RD_WIDTH * 4;
+        if (fb == NULL) {
+            dev_read(dv, at + line, row, sizeof row);
+        }
+        texels_half(half[y], fb != NULL ? (const uint32_t*)(fb + line) : row, RD_WIDTH);
+    }
+    marks_fill(half, s->box, s->n);
+    for (y = 0; y < HALF_HEIGHT; y++) {
+        memcpy(to + y * pitch, half[y], sizeof half[y]);
+    }
+    wrote();
+    shown_taken = frame, shown_in = no;
+    kept.n++, kept.copied += mister_us() - from;
+    PROF_STOP(PZ_READBACK, t);
+}
+
 /* the picture on its way, if there is one, is in its texture. Only the pixels the texture takes are read, straight from
    the core's memory where that reads in bursts (the kit's write-combined mapping) */
 static void kept_take(void) {
@@ -352,10 +524,15 @@ static void frame_close(int to_texture) {
 /* the frame's last lists, at the rounding a front end has */
 static void run_close(const void* d) {
     uint32_t bytes, mode = host_float_mode();
+    const int noted = *(const int*)d;       /* the blur may want its picture, or that of the frame before its first */
     int k, n = 0;
-    (void)d;
     nl_param_profile();
     frame_close(0);
+    if (noted) {
+        __typeof__(shown[0])* s = &shown[begun & 1];
+        s->frame = begun;
+        s->n = marks_find(NL_LIST_TR, s->box, marks_find(NL_LIST_PT, s->box, 0));
+    }
     for (k = 0; k < NL_LISTS; k++) {
         nl_param_list(k, &bytes);
         n += (int)(bytes / 32);
@@ -408,6 +585,48 @@ static int capture(uint8_t* to, int width, int height) {
     nl_late_go(NULL);
     closed++;
     return 1;
+}
+
+/* ---- the blur's board (blur.h) ---- */
+
+typedef struct {
+    int no, age;
+} BOARD;
+
+static void run_board(const void* d) {
+    const BOARD* b = d;
+    const uint8_t* at = nl_param_tex_at(b->no);
+    const uint32_t frame = begun + (begun == ended);            /* this one's number, begun yet or not */
+    RD_VTX v[BLUR_STRIPS][BLUR_STRIP];
+    NL_HEAD head;
+    int i, k;
+    if (at == NULL || shown_taken != frame - 2 || shown_in != b->no) {
+        return;                     /* no picture of two frames ago */
+    }
+    memset(&head, 0, sizeof head);
+    head.list = NL_LIST_TR;
+    head.w[0] = 4u << 29 | 2u << 24 | 8u | 2u;                  /* a polygon, textured, gouraud */
+    head.w[1] = (uint32_t)RD_GEQUAL << 29 | 1u << 26 | 1u << 25 | 1u << 23;     /* no depth written, no culling */
+    head.w[2] = (uint32_t)RD_SRC_ALPHA << 29 | (uint32_t)RD_INV_SRC_ALPHA << 26 | (uint32_t)RD_FOG_NONE << 22 | 1u << 20 | 3u << 15 |
+                1u << 13 | 4u << 8 | (uint32_t)RD_MODULATE_ALPHA << 6 | 6u << 3 | 6u;       /* filtered; 512 by 512 */
+    head.w[3] = 1u << 27 | 1u << 26 | (uint32_t)(at - nl_vram) >> 3;
+    blur_board(v, b->age, 2);
+    for (i = 0; i < BLUR_STRIPS; i++) {
+        NL_TV* t = nl_param_room(&head, BLUR_STRIP);
+        for (k = 0; t != NULL && k < BLUR_STRIP; k++) {
+            const RD_VTX* p = &v[i][k];
+            t[k] = (NL_TV){ k == BLUR_STRIP - 1 ? 0xF0000000u : 0xE0000000u, p->x, p->y, p->z, p->u / (2 * 512),
+                            (p->v / 2 + (frame & 1) * SHOWN_PLACE) / 512, p->base, 0 };
+        }
+    }
+}
+
+static void board_put(int no, int age) {
+    BOARD* b;
+    nl_param_open_put();
+    b = nl_late_put(run_board, sizeof *b);
+    *b = (BOARD){ no, age };
+    nl_late_go(NULL);
 }
 
 /* ---- the screen ---- */
@@ -601,6 +820,8 @@ static void run_over(const void* d) {
     nl_param_picture(NL_LIST_TR, (uint32_t)o->no * OVER_ROOM, o->width, o->height, o->x, o->y, o->width, o->height);
 }
 
+static int field_shown(void);
+
 static void over_draw(void) {
     if (over.on) {
         OVER* o;
@@ -645,13 +866,23 @@ void mister_gl_page(const uint32_t* rgb) {
     rd_discard = discard;
 }
 
+static uint32_t kept_at;                /* the last frame of the blur, */
+static int kept_in;                     /* and the texture its pictures go into */
+
 void mister_gl_draw(void) {
     static unsigned n;
     static int every = -1;
     uint32_t done, cycles;
+    int *noted, blurred = blur_kept();
     over_draw();
     nl_param_regs_put();
-    nl_late_put(run_close, 0);
+    noted = nl_late_put(run_close, sizeof *noted);
+    *noted = blur_style() == BLUR_CLEAR && !field_shown();
+    if (blurred != 0) {
+        kept_at = closed + 1, kept_in = blurred;
+        nl_late_back();             /* the game goes on while a long one is drawn, as after a way back */
+    }
+    blur_draw = field_shown() ? NULL : board_put;       /* a field has half the picture's lines */
     nl_late_go(NULL);
     closed++;
     nl_late_frame();
@@ -753,7 +984,7 @@ static void queue_measured(int behind) {
 }
 
 /* the next refresh of the screen, or at once where the frame took longer than one */
-void mister_gl_swap(void) {
+static void swap(void) {
     static unsigned n;
     static uint32_t sent;
     static int push, off = -1;
@@ -828,6 +1059,14 @@ void mister_gl_swap(void) {
         }
     }
     begun_at[(closed + 1) & 7] = seen;
+}
+
+void mister_gl_swap(void) {
+    swap();
+    if (kept_at != 0 && closed - kept_at < 2) {
+        *(int*)nl_late_put(run_shown, sizeof(int)) = kept_in;
+        nl_late_go(NULL);
+    }
 }
 
 int mister_gl_vsynced(void) {

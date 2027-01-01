@@ -50,6 +50,7 @@ typedef struct {
     uint32_t w[8];
 } NL_HEAD;
 void nl_param_head(NL_HEAD* h, uint32_t pcw, uint32_t isp, uint32_t tsp, uint32_t tcw);
+void nl_param_whole(NL_HEAD* h, uint32_t tsp, uint32_t tcw);   /* the header of the same words, without the smaller levels made here */
 uint32_t nl_param_smaller(const NL_HEAD* h, uint32_t tsp);     /* tsp, its w[2], for the texture one level smaller; the same where it has no levels */
 void nl_param_run(NL_HEAD* h, int cull, int flat);  /* a strip's own way of culling and shading */
 
@@ -86,7 +87,7 @@ void nl_param_read(void);
 
 /* textures */
 void nl_param_tex_make(int no, uint32_t bytes, int can);      /* can: smaller levels could be made for it */
-void nl_param_tex_load(int no, const void* data, uint32_t bytes);
+void nl_param_tex_load(int no, const void* data, uint32_t skip, uint32_t bytes);   /* skip: bytes of its place left before it */
 void nl_param_tex_free(int no);
 uint8_t* nl_param_tex_at(int no);                    /* its place, NULL: none */
 void nl_param_tex_none(void);

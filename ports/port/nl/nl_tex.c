@@ -145,6 +145,11 @@ void nl_tex_let_go(NL_TEX* t) {
     t->tex.texels = t->sent = NULL;
 }
 
+/* where the chip reads it: with levels and no code book, a word further on than the file begins, as Kamui loads it */
+static uint32_t skip_of(const NL_TEX* t) {
+    return t->kind == KM_TWIDDLED_MM ? 4 : 0;
+}
+
 /* before it changes: what was sent of it */
 void nl_tex_keep(int no) {
     NL_TEX* t = &nl_tex[no];
@@ -153,8 +158,13 @@ void nl_tex_keep(int no) {
         nl_vram_wait();             /* a picture on its way into it (capture) is there */
     }
     if (at != NULL && (t->sent = malloc((size_t)t->bytes + 16)) != NULL) {
-        memcpy(t->sent, at, (size_t)t->bytes + 16);
+        memcpy(t->sent, at + skip_of(t), (size_t)t->bytes + 16 - skip_of(t));
     }
+}
+
+static void send_tex(int no, const void* data) {
+    uint32_t skip = skip_of(&nl_tex[no]);
+    nl_param_tex_load(no, data, skip, (uint32_t)nl_tex[no].bytes + 16 - skip);
 }
 
 static int levels_can(int kind, int format, int width, int height) {
@@ -172,7 +182,7 @@ void nl_tex_back(int no) {
     if (t->used) {
         nl_param_tex_make(no, (uint32_t)t->bytes + 16, levels_can(t->kind, t->tex.format, t->tex.width, t->tex.height));
         if (t->sent != NULL) {
-            nl_param_tex_load(no, t->sent, (uint32_t)t->bytes + 16);
+            send_tex(no, t->sent);
         }
     }
 }
@@ -250,7 +260,7 @@ int kmLoadTexture(KMSURFACEDESC* d, const void* data) {
         }
     }
     if (nl_send) {
-        nl_param_tex_load((int)i, data, (uint32_t)t->bytes + 16);
+        send_tex((int)i, data);
     }
     if (nl_send == NL_SEND_CORE) {
         PROF_STOP(PZ_NL_TEX, t0);

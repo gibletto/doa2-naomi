@@ -145,7 +145,7 @@ static const char* const ja[][2] = {
     { "SKIP F2/HOLD BACK   FINISH ESC/HOLD START", "F2/BACK長押し 飛ばす   ESC/START長押し 終了" },
     /* DISPLAY */
     { "SCREEN", "画面" }, { "TIMING", "タイミング" }, { "RENDERER", "レンダラー" }, { "PICTURE", "画質" },
-    { "HUD", "ゲージ表示" },
+    { "HUD", "ゲージ表示" }, { "K.O. BLUR", "K.O.ブラー" }, { "clear", "クリア" },
     { "SCALE", "拡大" }, { "FULL SCREEN", "フルスクリーン" }, { "RATE", "速度" }, { "VSYNC", "垂直同期" }, { "VRR", "VRR" },
     { "PROFILE", "処理時間" }, { "log", "記録" }, { "LOG AND LINE", "記録と画面表示" },
     { "NO VULKAN OR D3D12", "VULKAN、D3D12なし" }, { "NO OPENGL", "OPENGLなし" },
